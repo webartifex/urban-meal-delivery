@@ -103,6 +103,7 @@ dev = [
     "flake8-debugger (>=4.1.2,<5.0.0)",
     "flake8-docstrings (>=1.7.0,<2.0.0)",
     "flake8-errmsg (>=0.7.0,<0.8.0)",
+    "flake8-executable (>=2.1.3,<3.0.0)",
     "flake8-implicit-str-concat (>=0.7.0,<0.8.0)",
     "flake8-pyproject (>=1.2.4,<2.0.0)",
     "flake8-pytest-style (>=2.2.0,<3.0.0)",
@@ -230,6 +231,8 @@ select = [
     "D1", "D2", "D3", "D4",
     # flake8-errmsg => Shorter tracebacks
     "EM",
+    # flake8-executable => Consistent shebangs and executable bits
+    "EXE",
     # flake8-implicit-str-concat => Unified string concatenation
     "ISC",
     # flake8-pytest-style => Enforce a consistent style with pytest
@@ -520,6 +523,8 @@ select = [
     "E", "W",
     # flake8-errmsg => Shorter tracebacks
     "EM",
+    # flake8-executable => Consistent shebangs and executable bits
+    "EXE",
     # pyflakes => Basic errors
     "F",
     # flake8-boolean-trap => Keyword-only flags
