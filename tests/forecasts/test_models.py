@@ -131,8 +131,8 @@ class TestGenericForecastingModelProperties:
             train_horizon=test_config.LONG_TRAIN_HORIZON,
         )
 
-        assert not result["actual"].isnull().any()
-        assert not result["prediction"].isnull().any()
+        assert not result["actual"].isna().any()
+        assert not result["prediction"].isna().any()
 
     @pytest.mark.db
     @pytest.mark.r

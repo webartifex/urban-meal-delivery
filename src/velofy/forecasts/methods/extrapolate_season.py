@@ -36,7 +36,7 @@ def predict(
         ValueError: if `training_ts` contains `NaN` values or some predictions
             could not be made for time steps in the `forecast_interval`
     """
-    if training_ts.isnull().any():
+    if training_ts.isna().any():
         raise ValueError("`training_ts` must not contain `NaN` values")
 
     extrapolated_ts = pd.Series(index=forecast_interval, dtype=float)
@@ -60,7 +60,7 @@ def predict(
             idx += seasonal_lag
 
     # Sanity check.
-    if extrapolated_ts.isnull().any():  # pragma: no cover
+    if extrapolated_ts.isna().any():  # pragma: no cover
         raise ValueError("missing predictions in the `forecast_interval`")
 
     return pd.DataFrame(

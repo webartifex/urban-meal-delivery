@@ -65,7 +65,7 @@ class HorizontalETSModel(base.ForecastingModelABC):
         predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks.
-        if predictions.isnull().sum().any():  # pragma: no cover
+        if predictions.isna().sum().any():  # pragma: no cover
             raise RuntimeError("missing predictions in hets model")
         if predict_at not in predictions.index:  # pragma: no cover
             raise RuntimeError("missing prediction for `predict_at`")
@@ -121,7 +121,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
-                "prediction": training_ts.values.mean(),
+                "prediction": training_ts.to_numpy().mean(),
                 "low80": float("NaN"),
                 "high80": float("NaN"),
                 "low95": float("NaN"),
@@ -131,9 +131,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
         )
 
         # Sanity checks.
-        if (
-            predictions[["actual", "prediction"]].isnull().any().any()
-        ):  # pragma: no cover
+        if predictions[["actual", "prediction"]].isna().any().any():  # pragma: no cover
             raise RuntimeError("missing predictions in hsma model")
         if predict_at not in predictions.index:  # pragma: no cover
             raise RuntimeError("missing prediction for `predict_at`")

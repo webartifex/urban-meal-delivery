@@ -93,7 +93,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
     """
     # Validate all arguments and set default values.
 
-    if time_series.isnull().any():
+    if time_series.isna().any():
         raise ValueError("`time_series` must not contain `NaN` values")
 
     if ns % 2 == 0 or ns < 7:

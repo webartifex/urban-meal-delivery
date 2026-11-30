@@ -39,7 +39,7 @@ def predict(
     # Re-seed R every time it is used to ensure reproducibility.
     robjects.r("set.seed(42)")
 
-    if training_ts.isnull().any():
+    if training_ts.isna().any():
         raise ValueError("`training_ts` must not contain `NaN` values")
 
     # Copy the data from Python to R.

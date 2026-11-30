@@ -73,7 +73,7 @@ class TrivialModel(base.ForecastingModelABC):
         )
 
         # Sanity checks.
-        if predictions["actual"].isnull().any():  # pragma: no cover
+        if predictions["actual"].isna().any():  # pragma: no cover
             raise RuntimeError("missing actuals in trivial model")
         if predict_at not in predictions.index:  # pragma: no cover
             raise RuntimeError("missing prediction for `predict_at`")
