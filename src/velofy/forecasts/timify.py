@@ -141,7 +141,7 @@ class OrderHistory:
                     start_at;
                 """,  # noqa:S608
             ),
-            con=db.connection,
+            con=db.session.connection(),
             index_col=["pixel_id", "start_at"],
         )
 

@@ -17,7 +17,7 @@ class TestAggregateOrders:
     """
 
     @pytest.fixture
-    def addresses_mock(self, mocker, monkeypatch):
+    def addresses_mock(self, db_session, mocker, monkeypatch):
         """A `Mock` whose `.return_value` are to be set ...
 
         ... to the addresses that are gridified. The addresses are
@@ -29,7 +29,7 @@ class TestAggregateOrders:
         query = (
             mock.query.return_value.join.return_value.filter.return_value.all  # noqa:E501
         )
-        monkeypatch.setattr(db, "session", mock)
+        monkeypatch.setattr(db_session, "query", mock.query)
 
         return query
 
