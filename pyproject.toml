@@ -374,18 +374,10 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 
 module = [
-    "folium.*",
     "geopy.*",
     "googlemaps.*",
-    "matplotlib.*",
-    "nox.*",
-    "numpy.*",
-    "ordered_set.*",
-    "packaging",
     "pandas",
-    "pytest",
     "rpy2.*",
-    "sqlalchemy.*",
     "statsmodels.*",
     "utm.*",
 ]
