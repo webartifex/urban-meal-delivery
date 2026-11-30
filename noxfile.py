@@ -200,6 +200,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-comprehensions",
         "flake8-debugger",
         "flake8-docstrings",
+        "flake8-implicit-str-concat",
         "flake8-pyproject",
         "flake8-pytest-style",
         "flake8-quotes",

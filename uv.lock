@@ -998,6 +998,15 @@ wheels = [
 ]
 
 [[package]]
+name = "flake8-implicit-str-concat"
+version = "0.7.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/83/cb6050d37bd7bcf01dc81ac20d3db96ffc41aca7f73f81fbf61223d5aa03/flake8_implicit_str_concat-0.7.0.tar.gz", hash = "sha256:492d6d1097ec51ca9e712bef9c5b2e8345867dfa8c744a12bf4ef014fdb18561", size = 9876, upload-time = "2026-07-24T12:15:18.04Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f8/3a/f4906c442afbfea281d7e03322c1761670dca950a4ef4abf1cab218fbc96/flake8_implicit_str_concat-0.7.0-py3-none-any.whl", hash = "sha256:fdabd6c6a314678364053b4a8682495692a43c22f229358e801f711999340d8b", size = 5998, upload-time = "2026-07-24T12:15:16.906Z" },
+]
+
+[[package]]
 name = "flake8-plugin-utils"
 version = "1.3.3"
 source = { registry = "https://pypi.org/simple" }
@@ -3811,6 +3820,7 @@ dev = [
     { name = "flake8-comprehensions" },
     { name = "flake8-debugger" },
     { name = "flake8-docstrings" },
+    { name = "flake8-implicit-str-concat" },
     { name = "flake8-pyproject" },
     { name = "flake8-pytest-style" },
     { name = "flake8-quotes" },
@@ -3879,6 +3889,7 @@ dev = [
     { name = "flake8-comprehensions", specifier = ">=3.17.0,<4.0.0" },
     { name = "flake8-debugger", specifier = ">=4.1.2,<5.0.0" },
     { name = "flake8-docstrings", specifier = ">=1.7.0,<2.0.0" },
+    { name = "flake8-implicit-str-concat", specifier = ">=0.7.0,<0.8.0" },
     { name = "flake8-pyproject", specifier = ">=1.2.4,<2.0.0" },
     { name = "flake8-pytest-style", specifier = ">=2.2.0,<3.0.0" },
     { name = "flake8-quotes", specifier = ">=3.4.0,<4.0.0" },
