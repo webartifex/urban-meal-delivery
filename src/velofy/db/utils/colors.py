@@ -31,9 +31,7 @@ def make_random_cmap(
             for _ in range(n_colors)
         ]
 
-        rgb_colors = []
-        for color in hsv_colors:
-            rgb_colors.append(colorsys.hsv_to_rgb(*color))
+        rgb_colors = [colorsys.hsv_to_rgb(*color) for color in hsv_colors]
 
     else:
         low = 0.0

@@ -243,6 +243,8 @@ select = [
     # ========================================
     # `ruff` only (no working `flake8` plugin)
     # ========================================
+    # Perflint => No performance anti-patterns
+    # "PERF",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     # "PTH",
     # pyupgrade => Modern syntax for the targeted Python version
@@ -513,6 +515,8 @@ select = [
     "I",
     # flake8-import-conventions => Unified import aliases
     "ICN",
+    # Perflint => No performance anti-patterns
+    "PERF",
     # Pylint's refactoring rules => simpler and smaller functions
     "PLR",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
