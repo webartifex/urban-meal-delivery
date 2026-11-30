@@ -409,7 +409,7 @@ env = [
 ]
 
 filterwarnings = [
-    "ignore:::patsy.*",
+    "error",  # Turn all warnings into errors
 ]
 
 markers = [
