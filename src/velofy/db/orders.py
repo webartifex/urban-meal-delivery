@@ -527,7 +527,7 @@ class Order(meta.Base):
     @property
     def corrected(self) -> bool:
         """If any timestamp was corrected as compared to the original data."""
-        return (
+        return bool(
             self.scheduled_delivery_at_corrected  # => too much logic
             or self.cancelled_at_corrected
             or self.restaurant_notified_at_corrected
@@ -537,7 +537,7 @@ class Order(meta.Base):
             or self.courier_accepted_at_corrected
             or self.pickup_at_corrected
             or self.left_pickup_at_corrected
-            or self.delivery_at_corrected
+            or self.delivery_at_corrected,
         )
 
     # Timing-related properties
