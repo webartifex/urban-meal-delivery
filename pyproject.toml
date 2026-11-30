@@ -260,6 +260,8 @@ select = [
     # ========================================
     # flake8-blind-except => No blind `except Exception:`
     # "BLE",
+    # flynt => F-strings instead of `str.join()`
+    # "FLY",
     # refurb => Modern idioms
     # "FURB",
     # NumPy-specific rules => Modern `numpy` APIs
@@ -556,6 +558,8 @@ select = [
     "BLE",
     # eradicate => No commented-out code
     "ERA",
+    # flynt => F-strings instead of `str.join()`
+    "FLY",
     # refurb => Modern idioms
     "FURB",
     # isort => Imports are sorted
