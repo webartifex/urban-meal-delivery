@@ -3,3 +3,54 @@
 
 # Use double quotes
 ea8f1a13e34bfce01ea66951311e5f5fb5ab967f
+
+# Use the `sa` alias for `sqlalchemy` everywhere
+e30b3efbe8fc719f7d1d5bef32c69df67884f4d7
+
+# Use `sa.func` instead of importing `func`
+78e052b668d029204daeb17d0ded3938156f1f2b
+
+# Import the `postgresql` dialect as `psql`
+9d3af5e44719c88e4115c429d38e9e795de5bf05
+
+# Import `sqlalchemy.ext.hybrid` as `sa_hybrid`
+0b2a1197a2b089120f66ae2c8c365fac983192f4
+
+# Use builtin generics and `X | None`
+c6518f6b39386a7c803d0c2792fdae6d61436064
+
+# Import `typing` as `t` ...
+9c3b52befb51f91026accb9d4d3e0874ef6c3d23
+
+# Use the `nox` module import
+f0c617955bc8e9d46cd4126e0a334f1a28cc7849
+
+# Import `datetime` as `dt` everywhere
+5ca16ae47c63c06ac67b11908f813a544c377670
+
+# Import `googlemaps` as `gm` everywhere
+d660f0cc4ed6d9e62d0fe7c6d618322d57a1b049
+
+# Import `geopy.distance` as `geo_distance` everywhere
+07660ecff980932d082f82c43575fbfafc1172fe
+
+# Import `click.testing` as `cli_testing`
+07e90b7851e3c585270edf84b94fbb2998e51c46
+
+# Import `statsmodels.tsa.api` as `tsa`
+9b844b16e777ef643ea20f93f9fe415ecc51ff20
+
+# Import `rpy2.rinterface_lib.callbacks` as `r_callbacks`
+8bca30c83630a7136cba9c427d6bcc1dbffb2b7a
+
+# Import `rpy2.robjects.packages` as `r_packages`
+e9743eaa013362cd4e79b19dd7dd0c25ede11e73
+
+# Import `alembic.command` as `alembic_cmd`
+dc45c689c40ccfe98c2148f9ba08612612121083
+
+# Import `alembic.config` as `alembic_config`
+de5e49b497cc8f5904637fa5d913e2f8b331f2e8
+
+# Import `velofy.config` as `pkg_config` everywhere
+cf2534f41e9e535b8f68a38bb3e0ebadf3fb19b3
