@@ -520,7 +520,7 @@ def clean_cwd(session: nox.Session) -> None:
         session.run("rm", "-rf", path)
 
 
-def _expand(*patterns: str) -> cabc.Generator[pathlib.Path, None, None]:
+def _expand(*patterns: str) -> cabc.Generator[pathlib.Path]:
     """Expand glob patterns into (resolved) paths.
 
     Args:

@@ -231,6 +231,11 @@ select = [
     "N8",
     # pydoclint => docstring matches implementation
     "DOC",
+    # ========================================
+    # `ruff` only (no working `flake8` plugin)
+    # ========================================
+    # pyupgrade => Modern syntax for the targeted Python version
+    # "UP",
 ]
 
 # By default, flake8 ignores some errors.
@@ -489,6 +494,8 @@ select = [
     "PLR",
     # flake8-print => no `print()`
     "T20",
+    # pyupgrade => Modern syntax for the targeted Python version
+    "UP",
 ]
 
 extend-ignore = [
