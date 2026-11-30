@@ -8,6 +8,7 @@ from matplotlib import colors
 
 def make_random_cmap(
     n_colors: int,
+    *,
     bright: bool = True,  # pragma: no cover
 ) -> colors.LinearSegmentedColormap:
     """Create a random `Colormap` with `n_colors` different colors.

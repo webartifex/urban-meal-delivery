@@ -158,6 +158,7 @@ class Pixel(meta.Base):
 
     def draw(  # noqa:C901,PLR0912
         self,
+        *,
         restaurants: bool = True,
         order_counts: bool = False,  # pragma: no cover
     ) -> folium.Map:

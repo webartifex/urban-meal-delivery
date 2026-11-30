@@ -8,7 +8,12 @@ from click import core as cli_core
 import velofy
 
 
-def show_version(ctx: cli_core.Context, _param: t.Any, value: bool) -> None:
+def show_version(
+    ctx: cli_core.Context,
+    _param: t.Any,
+    # `click` passes all arguments to callbacks positionally
+    value: bool,  # noqa:FBT001
+) -> None:
     """Show the package's version."""
     # If --version / -V is NOT passed in,
     # continue with the command.

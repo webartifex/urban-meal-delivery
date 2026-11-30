@@ -183,7 +183,7 @@ class Path(meta.Base):
         return paths
 
     @classmethod
-    def from_order(cls, order: db.Order, google_maps: bool = False) -> Path:
+    def from_order(cls, order: db.Order, *, google_maps: bool = False) -> Path:
         """Calculate the path for an `Order` object.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.

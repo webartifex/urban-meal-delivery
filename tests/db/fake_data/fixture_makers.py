@@ -77,7 +77,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
     # Reset the identifiers before every test.
     factories.AdHocOrderFactory.reset_sequence(1)
 
-    def func(scheduled=False, restaurant=None, courier=None, **kwargs):
+    def func(*, scheduled=False, restaurant=None, courier=None, **kwargs):
         """Create a new `Order` object.
 
         Each `Order` is made by a new `Customer` with a unique `Address` for delivery.
@@ -122,7 +122,7 @@ def make_replay_order(make_order, simulation):
     # Reset the identifiers before every test.
     factories.ReplayedOrderFactory.reset_sequence(1)
 
-    def func(scheduled=False, order=None, **kwargs):
+    def func(*, scheduled=False, order=None, **kwargs):
         """Create a new `ReplayedOrder` object.
 
         Each `ReplayOrder` is made by a new `Customer` with a unique `Address`.

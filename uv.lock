@@ -923,6 +923,18 @@ wheels = [
 ]
 
 [[package]]
+name = "flake8-boolean-trap"
+version = "1.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flake8" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/4f/8ba91d20f54227fa791c4a8e52b9c9b8330f1093da1666de16d4fc8621c7/flake8_boolean_trap-1.0.1.tar.gz", hash = "sha256:603becf640de095fa8ef5e7f8d9945c525ea6913a75df27408be380fd7e0cb3f", size = 4524, upload-time = "2023-07-17T17:01:05.094Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e5/4a/98ecacb66251c8afc8bb9d364995688215f33b451d58be8817b03e4d23b5/flake8_boolean_trap-1.0.1-py3-none-any.whl", hash = "sha256:8c21b1ce2591028750c7a61760df525361b26ef02bf0e8032082dc7fd0d0f377", size = 4430, upload-time = "2023-07-17T17:01:03.636Z" },
+]
+
+[[package]]
 name = "flake8-broken-line"
 version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3839,6 +3851,7 @@ dev = [
     { name = "flake8-annotations" },
     { name = "flake8-bandit" },
     { name = "flake8-black" },
+    { name = "flake8-boolean-trap" },
     { name = "flake8-broken-line" },
     { name = "flake8-bugbear" },
     { name = "flake8-builtins" },
@@ -3910,6 +3923,7 @@ dev = [
     { name = "flake8-annotations", specifier = ">=3.3.1,<4.0.0" },
     { name = "flake8-bandit", specifier = ">=4.1.1,<5.0.0" },
     { name = "flake8-black", specifier = ">=0.5.0,<0.6.0" },
+    { name = "flake8-boolean-trap", specifier = ">=1.0.1,<2.0.0" },
     { name = "flake8-broken-line", specifier = ">=1.0.0,<2.0.0" },
     { name = "flake8-bugbear", specifier = ">=26.11.22,<27.0.0" },
     { name = "flake8-builtins", specifier = ">=3.2.0,<4.0.0" },

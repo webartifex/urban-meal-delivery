@@ -194,6 +194,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-annotations",
         "flake8-bandit",
         "flake8-black",
+        "flake8-boolean-trap",
         "flake8-broken-line",
         "flake8-bugbear",
         "flake8-builtins",
