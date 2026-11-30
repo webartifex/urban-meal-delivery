@@ -232,25 +232,13 @@ class Forecast(meta.Base):
             low95 = data.loc[timestamp_idx, "low95"]
             high95 = data.loc[timestamp_idx, "high95"]
 
-            if math.isnan(low80):
-                low80 = None
-            else:
-                low80 = float(round(low80, 5))
+            low80 = None if math.isnan(low80) else float(round(low80, 5))
 
-            if math.isnan(high80):
-                high80 = None
-            else:
-                high80 = float(round(high80, 5))
+            high80 = None if math.isnan(high80) else float(round(high80, 5))
 
-            if math.isnan(low95):
-                low95 = None
-            else:
-                low95 = float(round(low95, 5))
+            low95 = None if math.isnan(low95) else float(round(low95, 5))
 
-            if math.isnan(high95):
-                high95 = None
-            else:
-                high95 = float(round(high95, 5))
+            high95 = None if math.isnan(high95) else float(round(high95, 5))
 
             forecasts.append(
                 cls(

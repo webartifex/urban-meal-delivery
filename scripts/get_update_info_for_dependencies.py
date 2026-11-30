@@ -100,10 +100,7 @@ def make_comment(
 
     is_latest = pinned_version == latest_version
 
-    if is_latest:
-        comment = "up-to-date"
-    else:
-        comment = f"< {latest_version:<8}"
+    comment = "up-to-date" if is_latest else f"< {latest_version:<8}"
 
     if years_since_release > PKG_CONSIDERED_OLD:
         comment += f"       {years_since_release} years ago"

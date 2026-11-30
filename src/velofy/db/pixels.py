@@ -177,10 +177,7 @@ class Pixel(meta.Base):
         info_text = f"Pixel({self.n_x}|{self.n_y})"
 
         # Make the `Pixel`s look like a checkerboard.
-        if (self.n_x + self.n_y) % 2:
-            color = "#808000"
-        else:
-            color = "#ff8c00"
+        color = "#808000" if (self.n_x + self.n_y) % 2 else "#ff8c00"
 
         marker = folium.Rectangle(
             bounds=bounds,

@@ -580,9 +580,7 @@ class OrderHistory:
         # For now, we only make forecasts with 7 and 8 weeks
         # as the training horizon (note:4f79e8fa).
         if train_horizon in {7, 8}:
-            if add >= 25:  # = "high demand"
-                return models.HorizontalETSModel(order_history=self)
-            elif add >= 10:  # = "medium demand"
+            if add >= 10:  # = "high" or "medium demand"
                 return models.HorizontalETSModel(order_history=self)
             elif add >= 2.5:  # = "low demand"
                 return models.HorizontalSMAModel(order_history=self)

@@ -1052,6 +1052,18 @@ wheels = [
 ]
 
 [[package]]
+name = "flake8-simplify"
+version = "0.31.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flake8" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/57/3f/484e219a4ecc0242d36135ebe220470633dca035dcea9ce17ad72639db56/flake8_simplify-0.31.1.tar.gz", hash = "sha256:3830f39afed7dc76d6a6f4db006f5a460e1cb8ebe82e08c1d99c5f4e24fab26d", size = 19888, upload-time = "2026-10-06T14:52:31.849Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/11/58/0d4fd5b09de83c42e785b08c21b4bcd3e8f196284293a128037280475e40/flake8_simplify-0.31.1-py3-none-any.whl", hash = "sha256:642c1688a7308e00c6b2b2eb47b0cc66e6ee8440227b8540bab7d05e382279cc", size = 27446, upload-time = "2026-10-06T14:52:30.657Z" },
+]
+
+[[package]]
 name = "flake8-todos"
 version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3791,6 +3803,7 @@ dev = [
     { name = "flake8-pytest-style" },
     { name = "flake8-quotes" },
     { name = "flake8-sfs" },
+    { name = "flake8-simplify" },
     { name = "flake8-todos" },
     { name = "flake8-unused-arguments" },
     { name = "flynt" },
@@ -3857,6 +3870,7 @@ dev = [
     { name = "flake8-pytest-style", specifier = ">=2.2.0,<3.0.0" },
     { name = "flake8-quotes", specifier = ">=3.4.0,<4.0.0" },
     { name = "flake8-sfs", specifier = ">=1.0.1,<2.0.0" },
+    { name = "flake8-simplify", specifier = ">=0.31.1,<0.32.0" },
     { name = "flake8-todos", specifier = ">=0.3.1,<0.4.0" },
     { name = "flake8-unused-arguments", specifier = ">=0.0.14,<0.1.0" },
     { name = "flynt", specifier = ">=1.0.6,<2.0.0" },
