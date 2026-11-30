@@ -264,6 +264,8 @@ select = [
     # "FLY",
     # refurb => Modern idioms
     # "FURB",
+    # flake8-logging-format => Lazy `logging` messages
+    # "G",
     # NumPy-specific rules => Modern `numpy` APIs
     # "NPY",
     # Perflint => No performance anti-patterns
