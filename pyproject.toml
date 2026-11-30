@@ -273,6 +273,8 @@ select = [
     # "NPY",
     # Perflint => No performance anti-patterns
     # "PERF",
+    # pygrep-hooks => Specific "# noqa" and "# type: ignore" comments
+    # "PGH",
     # Pylint => Fewer bugs and simpler code
     # "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
@@ -577,6 +579,8 @@ select = [
     "NPY",
     # Perflint => No performance anti-patterns
     "PERF",
+    # pygrep-hooks => Specific "# noqa" and "# type: ignore" comments
+    "PGH",
     # Pylint => Fewer bugs and simpler code
     "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
