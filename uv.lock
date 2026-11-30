@@ -1040,6 +1040,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/dd/57/a173e3eb86072b7ee77650aca496b15d6886367d257f58ea9de5276e330a/flake8-quotes-3.4.0.tar.gz", hash = "sha256:aad8492fb710a2d3eabe68c5f86a1428de650c8484127e14c43d0504ba30276c", size = 14107, upload-time = "2024-02-10T21:58:22.357Z" }
 
 [[package]]
+name = "flake8-return"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flake8-plugin-utils" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/83/49/43ee60c21b61fbec8e86858b2dac7d11a9bdd9958fd7f59077387b6a7197/flake8-return-1.2.0.tar.gz", hash = "sha256:68dfa56582cd704febd02ad86dcf5df67e38e0836d62f1ceae7930d76d3dd955", size = 10033, upload-time = "2022-10-28T09:37:12.507Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f0/8c/6aece77ad2d0d68d8f6e8d5471fd06638de11df656db7d76de810815c437/flake8_return-1.2.0-py3-none-any.whl", hash = "sha256:1f07af12954ed03ebe2c2aac2418f78b55374e9929d4956109664588f31582a1", size = 10121, upload-time = "2022-10-28T09:37:14.468Z" },
+]
+
+[[package]]
 name = "flake8-sfs"
 version = "1.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -3802,6 +3814,7 @@ dev = [
     { name = "flake8-pyproject" },
     { name = "flake8-pytest-style" },
     { name = "flake8-quotes" },
+    { name = "flake8-return" },
     { name = "flake8-sfs" },
     { name = "flake8-simplify" },
     { name = "flake8-todos" },
@@ -3869,6 +3882,7 @@ dev = [
     { name = "flake8-pyproject", specifier = ">=1.2.4,<2.0.0" },
     { name = "flake8-pytest-style", specifier = ">=2.2.0,<3.0.0" },
     { name = "flake8-quotes", specifier = ">=3.4.0,<4.0.0" },
+    { name = "flake8-return", specifier = ">=1.2.0,<2.0.0" },
     { name = "flake8-sfs", specifier = ">=1.0.1,<2.0.0" },
     { name = "flake8-simplify", specifier = ">=0.31.1,<0.32.0" },
     { name = "flake8-todos", specifier = ">=0.3.1,<0.4.0" },
