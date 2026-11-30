@@ -77,7 +77,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
     # Reset the identifiers before every test.
     factories.AdHocOrderFactory.reset_sequence(1)
 
-    def func(scheduled=False, restaurant=None, courier=None, **kwargs):
+    def func(*, scheduled=False, restaurant=None, courier=None, **kwargs):
         """Create a new `Order` object.
 
         Each `Order` is made by a new `Customer` with a unique `Address` for delivery.
@@ -105,7 +105,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
             customer=make_customer(),  # assume a unique `Customer` per order
             courier=courier,
             pickup_address=restaurant.address,  # no `Address` history
-            delivery_address=make_address(),  # unique `Customer` => new `Address`
+            delivery_address=make_address(),  # unique `Customer` => New `Address`
             **kwargs,
         )
 
@@ -122,7 +122,7 @@ def make_replay_order(make_order, simulation):
     # Reset the identifiers before every test.
     factories.ReplayedOrderFactory.reset_sequence(1)
 
-    def func(scheduled=False, order=None, **kwargs):
+    def func(*, scheduled=False, order=None, **kwargs):
         """Create a new `ReplayedOrder` object.
 
         Each `ReplayOrder` is made by a new `Customer` with a unique `Address`.
@@ -141,9 +141,12 @@ def make_replay_order(make_order, simulation):
         """
         if scheduled:
             if order and order.ad_hoc is False:
-                raise RuntimeError("`order` must be scheduled")
-            elif order is None:
+                msg = "`order` must be scheduled"
+                raise RuntimeError(msg)
+
+            if order is None:
                 order = make_order(scheduled=True)
+
         elif order is None:
             order = make_order()
 

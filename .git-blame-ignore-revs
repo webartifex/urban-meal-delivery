@@ -54,3 +54,6 @@ de5e49b497cc8f5904637fa5d913e2f8b331f2e8
 
 # Import `velofy.config` as `pkg_config` everywhere
 cf2534f41e9e535b8f68a38bb3e0ebadf3fb19b3
+
+# Capitalize the explanations after "=>"
+0090145b654c098cc464aed757e6c1fdda7487bd

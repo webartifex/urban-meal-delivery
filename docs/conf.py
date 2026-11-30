@@ -5,7 +5,7 @@ import velofy
 
 project = velofy.__pkg_name__
 author = velofy.__author__
-copyright = f"2020, {author}"
+project_copyright = f"2020, {author}"
 version = release = velofy.__version__
 
 extensions = [

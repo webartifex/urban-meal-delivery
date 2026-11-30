@@ -147,9 +147,9 @@ class Path(meta.Base):
         paths = []
 
         # We consider all 2-tuples of `Address`es. The symmetric graph is ...
-        for first, second in itertools.combinations(addresses, 2):
+        for pair in itertools.combinations(addresses, 2):
             # ... implicitly enforced by a precedence constraint for the `.id`s.
-            first, second = (first, second) if first.id < second.id else (second, first)
+            first, second = sorted(pair, key=lambda address: address.id)
 
             # If there is no `Path` object in the database ...
             path = (
@@ -183,7 +183,7 @@ class Path(meta.Base):
         return paths
 
     @classmethod
-    def from_order(cls, order: db.Order, google_maps: bool = False) -> Path:
+    def from_order(cls, order: db.Order, *, google_maps: bool = False) -> Path:
         """Calculate the path for an `Order` object.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.
@@ -270,7 +270,8 @@ class Path(meta.Base):
         underlying attributes (i.e., `._directions`) are to be changed.
         """
         if not self._directions:
-            raise RuntimeError("_directions is not set")
+            msg = "_directions is not set"
+            raise RuntimeError(msg)
 
         points = [utils.Location(*point) for point in json.loads(self._directions)]
         for point in points:

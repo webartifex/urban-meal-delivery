@@ -135,7 +135,7 @@ os.environ.setdefault("UV_PYTHON_PREFERENCE", "only-managed")
 
 # Where to keep temporary files (e.g., the constraints file in `install_pinned()`)
 tempfile.tempdir = ".cache/tmp"
-os.makedirs(tempfile.tempdir, exist_ok=True)
+pathlib.Path(tempfile.tempdir).mkdir(parents=True, exist_ok=True)
 
 
 @nox.session(name="format", python=MAIN_PYTHON)
@@ -191,26 +191,40 @@ def lint_code(session: nox.Session) -> None:
         # because otherwise it treats missing packages as `Any`
         ".",
         "flake8",
+        "flake8-2020",
         "flake8-annotations",
         "flake8-bandit",
         "flake8-black",
+        "flake8-boolean-trap",
         "flake8-broken-line",
         "flake8-bugbear",
+        "flake8-builtins",
         "flake8-commas",
         "flake8-comprehensions",
         "flake8-debugger",
         "flake8-docstrings",
+        "flake8-errmsg",
+        "flake8-executable",
+        "flake8-implicit-str-concat",
+        "flake8-logging",
+        "flake8-pie",
         "flake8-pyproject",
         "flake8-pytest-style",
         "flake8-quotes",
+        "flake8-raise",
+        "flake8-return",
         "flake8-sfs",
+        "flake8-simplify",
+        "flake8-tidy-imports",
         "flake8-todos",
         "flake8-unused-arguments",
         "isort",
         "mypy",
+        "pandas-vet",
         "pep8-naming",
         "pydoclint[flake8]",
         "ruff",
+        "tryceratops",
     )
 
     # Interpret extra arguments as `locations` of source files
@@ -315,7 +329,7 @@ def build_docs(session: nox.Session) -> None:
     # Verify that all external links return 200 OK
     session.run("sphinx-build", "-b", "linkcheck", DOCS_LOCATION, DOCS_BUILD)
 
-    session.log(f"Docs are available at {os.getcwd()}/{DOCS_BUILD}index.html")
+    session.log(f"Docs are available at {pathlib.Path.cwd()}/{DOCS_BUILD}index.html")
 
 
 @nox.session(name="venv", python=MAIN_PYTHON, venv_backend="none")
@@ -520,7 +534,7 @@ def clean_cwd(session: nox.Session) -> None:
         session.run("rm", "-rf", path)
 
 
-def _expand(*patterns: str) -> cabc.Generator[pathlib.Path, None, None]:
+def _expand(*patterns: str) -> cabc.Generator[pathlib.Path]:
     """Expand glob patterns into (resolved) paths.
 
     Args:
@@ -552,7 +566,7 @@ def do_not_accept_arguments(session: nox.Session, *, raise_error: bool = True) -
 
 def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
     """Do not reuse a session with the "-r" or "-R" flags."""
-    if session._runner.venv._reused:
+    if session._runner.venv._reused:  # noqa:SLF001
         msg = 'be run without the "-r" and "-R" flags'
 
         if raise_error:
@@ -640,10 +654,9 @@ def skip_install(session: nox.Session) -> bool:
     """
     # Same logic to skip package installation as in core `nox`
     # See: https://github.com/wntrblm/nox/blob/2026.10.20/nox/sessions.py#L905
-    venv = session._runner.venv
-    if session._runner.global_config.no_install and venv._reused:
-        return True
-    return False
+    no_install = session._runner.global_config.no_install  # noqa:SLF001
+    venv_reused = session._runner.venv._reused  # noqa:SLF001
+    return bool(no_install and venv_reused)
 
 
 if MAIN_PYTHON not in SUPPORTED_PYTHONS:

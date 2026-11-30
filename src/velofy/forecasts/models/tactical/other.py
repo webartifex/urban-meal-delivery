@@ -53,11 +53,11 @@ class TrivialModel(base.ForecastingModelABC):
 
         # Sanity checks.
         if frequency != 7:  # pragma: no cover
-            raise RuntimeError("`frequency` should be `7`")
+            msg = "`frequency` should be `7`"
+            raise RuntimeError(msg)
         if len(actuals_ts) != 1:  # pragma: no cover
-            raise RuntimeError(
-                "the trivial model can only predict one step into the future",
-            )
+            msg = "the trivial model can only predict one step into the future"
+            raise RuntimeError(msg)
 
         # The "prediction" is simply `0.0`.
         predictions = pd.DataFrame(
@@ -73,9 +73,11 @@ class TrivialModel(base.ForecastingModelABC):
         )
 
         # Sanity checks.
-        if predictions["actual"].isnull().any():  # pragma: no cover
-            raise RuntimeError("missing actuals in trivial model")
+        if predictions["actual"].isna().any():  # pragma: no cover
+            msg = "missing actuals in trivial model"
+            raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            raise RuntimeError("missing prediction for `predict_at`")
+            msg = "missing prediction for `predict_at`"
+            raise RuntimeError(msg)
 
         return predictions

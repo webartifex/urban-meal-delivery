@@ -1,5 +1,7 @@
 """Tests for the `velofy.forecasts.models` sub-package."""
 
+import typing as t
+
 import pandas as pd
 import pytest
 
@@ -45,7 +47,7 @@ class TestGenericForecastingModelProperties:
 
         assert isinstance(result, str)
 
-    unique_model_names = set()
+    unique_model_names: t.ClassVar[set[str]] = set()
 
     def test_each_model_has_a_unique_name(self, model_cls, order_history):
         """The `*Model.name` values must be unique across all `*Model`s.
@@ -131,8 +133,8 @@ class TestGenericForecastingModelProperties:
             train_horizon=test_config.LONG_TRAIN_HORIZON,
         )
 
-        assert not result["actual"].isnull().any()
-        assert not result["prediction"].isnull().any()
+        assert not result["actual"].isna().any()
+        assert not result["prediction"].isna().any()
 
     @pytest.mark.db
     @pytest.mark.r

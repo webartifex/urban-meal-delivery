@@ -149,6 +149,7 @@ class City(meta.Base):
 
     def draw_restaurants(
         self,
+        *,
         order_counts: bool = False,  # pragma: no cover
     ) -> folium.Map:
         """Draw all restaurants on the`.map`.

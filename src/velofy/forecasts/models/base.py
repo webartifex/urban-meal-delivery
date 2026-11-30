@@ -118,6 +118,7 @@ class ForecastingModelABC(abc.ABC):
                 return forecast
 
         # ..., however, we put in a loud error, just in case.
-        raise RuntimeError(  # pragma: no cover
-            "`Forecast` for `predict_at` was not returned by `*Model.predict()`",
+        msg = (  # pragma: no cover
+            "`Forecast` for `predict_at` was not returned by `*Model.predict()`"
         )
+        raise RuntimeError(msg)  # pragma: no cover

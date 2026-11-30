@@ -156,7 +156,7 @@ class TestProperties:
         result = location.zone_details
 
         zone, band = result
-        assert ZONE == f"{zone}{band}"
+        assert f"{zone}{band}" == ZONE
 
 
 class TestRelateTo:

@@ -64,7 +64,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
     TIME_STEP: length of one time step in minutes; defaults to `60`
 
     TRAIN_HORIZON: length of the training horizon; defaults to `8`
-    """  # noqa:D412,D417 => formatted as `click` help text
+    """  # noqa:D412,D417 => Formatted as `click` help text
     # Input validation.
 
     try:
@@ -90,8 +90,8 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
     click.echo(
         "Parameters: "
-        + f"city={city}, grid.side_length={side_length}, "
-        + f"time_step={time_step}, train_horizon={train_horizon}",
+        f"city={city}, grid.side_length={side_length}, "
+        f"time_step={time_step}, train_horizon={train_horizon}",
     )
 
     # Load the historic order data.
@@ -132,7 +132,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
             )
             click.echo(
                 f"Predicting pixel #{pixel.id} in {city} "
-                + f"for {predict_day} with {model.name}",
+                f"for {predict_day} with {model.name}",
             )
 
             # Only loop over the time steps corresponding to working hours.

@@ -34,13 +34,14 @@ def predict(
     """
     # Initialize R only if it is actually used.
     # For example, the nox session "ci-tests-fast" does not use it.
-    from velofy import init_r  # noqa:F401
+    from velofy import init_r  # noqa:F401,PLC0415
 
     # Re-seed R every time it is used to ensure reproducibility.
     robjects.r("set.seed(42)")
 
-    if training_ts.isnull().any():
-        raise ValueError("`training_ts` must not contain `NaN` values")
+    if training_ts.isna().any():
+        msg = "`training_ts` must not contain `NaN` values"
+        raise ValueError(msg)
 
     # Copy the data from Python to R.
     robjects.globalenv["data"] = robjects.r["ts"](
@@ -48,7 +49,7 @@ def predict(
         frequency=frequency,
     )
 
-    model = "ZZZ" if bool(seasonal_fit) else "ZZN"
+    model = "ZZZ" if seasonal_fit else "ZZN"
     n_steps_ahead = len(forecast_interval)
 
     # Make the predictions in R.

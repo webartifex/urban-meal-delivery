@@ -1150,7 +1150,7 @@ class TestProperties:
 
 @pytest.mark.db
 @pytest.mark.no_cover
-def test_make_random_orders(  # noqa:C901
+def test_make_random_orders(
     db_session,
     make_address,
     make_courier,

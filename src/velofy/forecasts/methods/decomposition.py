@@ -93,70 +93,79 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
     """
     # Validate all arguments and set default values.
 
-    if time_series.isnull().any():
-        raise ValueError("`time_series` must not contain `NaN` values")
+    if time_series.isna().any():
+        msg = "`time_series` must not contain `NaN` values"
+        raise ValueError(msg)
 
     if ns % 2 == 0 or ns < 7:
-        raise ValueError("`ns` must be odd and `>= 7`")
+        msg = "`ns` must be odd and `>= 7`"
+        raise ValueError(msg)
 
     default_nt = math.ceil((1.5 * frequency) / (1 - (1.5 / ns)))
     if nt is not None:
         if nt % 2 == 0 or nt < default_nt:
-            raise ValueError(
+            msg = (
                 "`nt` must be odd and `>= (1.5 * frequency) / [1 - (1.5 / ns)]`, "
-                + f"which is {default_nt}",
+                f"which is {default_nt}"
             )
+            raise ValueError(msg)
     else:
         nt = default_nt
-        if nt % 2 == 0:  # pragma: no cover => hard to construct edge case
+        if nt % 2 == 0:  # pragma: no cover => Hard to construct edge case
             nt += 1
 
     if nl is not None:
         if nl % 2 == 0 or nl < frequency:
-            raise ValueError("`nl` must be odd and `>= frequency`")
+            msg = "`nl` must be odd and `>= frequency`"
+            raise ValueError(msg)
     elif frequency % 2 == 0:
         nl = frequency + 1
-    else:  # pragma: no cover => hard to construct edge case
+    else:  # pragma: no cover => Hard to construct edge case
         nl = frequency
 
     if ds not in {0, 1}:
-        raise ValueError("`ds` must be either `0` or `1`")
+        msg = "`ds` must be either `0` or `1`"
+        raise ValueError(msg)
     if dt not in {0, 1}:
-        raise ValueError("`dt` must be either `0` or `1`")
+        msg = "`dt` must be either `0` or `1`"
+        raise ValueError(msg)
     if dl not in {0, 1}:
-        raise ValueError("`dl` must be either `0` or `1`")
+        msg = "`dl` must be either `0` or `1`"
+        raise ValueError(msg)
 
     if js is not None:
         if js <= 0:
-            raise ValueError("`js` must be positive")
+            msg = "`js` must be positive"
+            raise ValueError(msg)
     else:
         js = math.ceil(ns / 10)
 
     if jt is not None:
         if jt <= 0:
-            raise ValueError("`jt` must be positive")
+            msg = "`jt` must be positive"
+            raise ValueError(msg)
     else:
         jt = math.ceil(nt / 10)
 
     if jl is not None:
         if jl <= 0:
-            raise ValueError("`jl` must be positive")
+            msg = "`jl` must be positive"
+            raise ValueError(msg)
     else:
         jl = math.ceil(nl / 10)
 
     if ni <= 0:
-        raise ValueError("`ni` must be positive")
+        msg = "`ni` must be positive"
+        raise ValueError(msg)
 
     if no < 0:
-        raise ValueError("`no` must be non-negative")
-    elif no > 0:
-        robust = True
-    else:
-        robust = False
+        msg = "`no` must be non-negative"
+        raise ValueError(msg)
+    robust = no > 0
 
     # Initialize R only if it is actually used.
     # For example, the nox session "ci-tests-fast" does not use it.
-    from velofy import init_r  # noqa:F401
+    from velofy import init_r  # noqa:F401,PLC0415
 
     # Re-seed R every time it is used to ensure reproducibility.
     robjects.r("set.seed(42)")

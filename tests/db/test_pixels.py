@@ -121,9 +121,7 @@ class TestProperties:
     def _restaurants_mock(self, mocker, monkeypatch, restaurant):
         """A `Mock` whose `.return_value` is `[restaurant]`."""
         mock = mocker.Mock()
-        query = (
-            mock.query.return_value.join.return_value.filter.return_value.all  # noqa:E501
-        )
+        query = mock.query.return_value.join.return_value.filter.return_value.all
         query.return_value = [restaurant]
         monkeypatch.setattr(db, "session", mock)
 

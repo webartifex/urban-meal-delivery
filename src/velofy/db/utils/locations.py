@@ -94,13 +94,17 @@ class Location:
         """The UTM zone of the location as the zone number and the band."""
         return self._zone, self._band
 
+    # Explicitly unhashable, the default for classes defining only `__eq__()`
+    __hash__ = None  # type: ignore[assignment]
+
     def __eq__(self, other: object) -> bool:
         """Check if two `Location` objects are the same location."""
         if not isinstance(other, Location):
             return NotImplemented
 
         if self.zone != other.zone:
-            raise ValueError("locations must be in the same zone, including the band")
+            msg = "locations must be in the same zone, including the band"
+            raise ValueError(msg)
 
         return (self.easting, self.northing) == (other.easting, other.northing)
 
@@ -111,7 +115,8 @@ class Location:
         The origin, which defines the `(0, 0)` coordinate, is set with `.relate_to()`.
         """
         if self._normalized_easting is None:
-            raise RuntimeError("an origin to relate to must be set first")
+            msg = "an origin to relate to must be set first"
+            raise RuntimeError(msg)
 
         return self._normalized_easting
 
@@ -122,7 +127,8 @@ class Location:
         The origin, which defines the `(0, 0)` coordinate, is set with `.relate_to()`.
         """
         if self._normalized_northing is None:
-            raise RuntimeError("an origin to relate to must be set first")
+            msg = "an origin to relate to must be set first"
+            raise RuntimeError(msg)
 
         return self._normalized_northing
 
@@ -137,13 +143,16 @@ class Location:
         properties, the `other` origin may only be set once!
         """
         if self._normalized_easting is not None:
-            raise RuntimeError("the `other` origin may only be set once")
+            msg = "the `other` origin may only be set once"
+            raise RuntimeError(msg)
 
         if not isinstance(other, Location):
-            raise TypeError("`other` is not a `Location` object")
+            msg = "`other` is not a `Location` object"
+            raise TypeError(msg)
 
         if self.zone != other.zone:
-            raise ValueError("`other` must be in the same zone, including the band")
+            msg = "`other` must be in the same zone, including the band"
+            raise ValueError(msg)
 
         self._normalized_easting = self.easting - other.easting
         self._normalized_northing = self.northing - other.northing

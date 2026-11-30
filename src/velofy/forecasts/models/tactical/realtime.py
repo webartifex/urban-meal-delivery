@@ -57,7 +57,7 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
         decomposed_training_ts = methods.decomposition.stl(
             time_series=training_ts,
             frequency=frequency,
-            # "Periodic" `ns` parameter => same seasonal component value
+            # "Periodic" `ns` parameter => Same seasonal component value
             # for observations of the same lag.
             ns=999,
         )
@@ -114,10 +114,13 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
 
         # Sanity checks.
         if len(predictions) != 1:  # pragma: no cover
-            raise RuntimeError("real-time models should predict exactly one time step")
-        if predictions.isnull().sum().any():  # pragma: no cover
-            raise RuntimeError("missing predictions in rtarima model")
+            msg = "real-time models should predict exactly one time step"
+            raise RuntimeError(msg)
+        if predictions.isna().sum().any():  # pragma: no cover
+            msg = "missing predictions in rtarima model"
+            raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            raise RuntimeError("missing prediction for `predict_at`")
+            msg = "missing prediction for `predict_at`"
+            raise RuntimeError(msg)
 
         return predictions

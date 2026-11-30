@@ -91,6 +91,7 @@ class Restaurant(meta.Base):
 
     def draw(
         self,
+        *,
         customers: bool = True,
         order_counts: bool = False,  # pragma: no cover
     ) -> folium.Map:

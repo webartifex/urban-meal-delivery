@@ -12,7 +12,8 @@ from velofy import db
 
 # Disable the --sql option, a.k.a, the "offline mode".
 if context.is_offline_mode():
-    raise NotImplementedError("The --sql option is not implemented in this project")
+    msg = "The --sql option is not implemented in this project"
+    raise NotImplementedError(msg)
 
 
 # Set up the default Python logger from the alembic.ini file.
@@ -21,14 +22,11 @@ log_config.fileConfig(context.config.config_file_name)
 
 def include_object(obj, _name, type_, _reflected, _compare_to):
     """Only include the clean schema into --autogenerate migrations."""
-    if (
+    return not (
         type_ in {"table", "column"}
-        and hasattr(obj, "schema")  # => fix for rare edge case
+        and hasattr(obj, "schema")  # => Fix for rare edge case
         and obj.schema != pkg_config.CLEAN_SCHEMA
-    ):
-        return False
-
-    return True
+    )
 
 
 # Without a `pool`, the `connection` really closes after the migrations

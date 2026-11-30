@@ -52,7 +52,8 @@ class HorizontalETSModel(base.ForecastingModelABC):
 
         # Sanity check.
         if frequency != 7:  # pragma: no cover
-            raise RuntimeError("`frequency` should be `7`")
+            msg = "`frequency` should be `7`"
+            raise RuntimeError(msg)
 
         # Make `predictions` with the seasonal ETS method ("ZZZ" model).
         predictions = methods.ets.predict(
@@ -65,10 +66,12 @@ class HorizontalETSModel(base.ForecastingModelABC):
         predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks.
-        if predictions.isnull().sum().any():  # pragma: no cover
-            raise RuntimeError("missing predictions in hets model")
+        if predictions.isna().sum().any():  # pragma: no cover
+            msg = "missing predictions in hets model"
+            raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            raise RuntimeError("missing prediction for `predict_at`")
+            msg = "missing prediction for `predict_at`"
+            raise RuntimeError(msg)
 
         return predictions
 
@@ -109,11 +112,11 @@ class HorizontalSMAModel(base.ForecastingModelABC):
 
         # Sanity checks.
         if frequency != 7:  # pragma: no cover
-            raise RuntimeError("`frequency` should be `7`")
+            msg = "`frequency` should be `7`"
+            raise RuntimeError(msg)
         if len(actuals_ts) != 1:  # pragma: no cover
-            raise RuntimeError(
-                "the hsma model can only predict one step into the future",
-            )
+            msg = "the hsma model can only predict one step into the future"
+            raise RuntimeError(msg)
 
         # The "prediction" is calculated as the `np.mean()`.
         # As the `training_ts` covers only full week horizons,
@@ -121,7 +124,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
-                "prediction": training_ts.values.mean(),
+                "prediction": training_ts.to_numpy().mean(),
                 "low80": float("NaN"),
                 "high80": float("NaN"),
                 "low95": float("NaN"),
@@ -131,11 +134,11 @@ class HorizontalSMAModel(base.ForecastingModelABC):
         )
 
         # Sanity checks.
-        if (
-            predictions[["actual", "prediction"]].isnull().any().any()
-        ):  # pragma: no cover
-            raise RuntimeError("missing predictions in hsma model")
+        if predictions[["actual", "prediction"]].isna().any().any():  # pragma: no cover
+            msg = "missing predictions in hsma model"
+            raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            raise RuntimeError("missing prediction for `predict_at`")
+            msg = "missing prediction for `predict_at`"
+            raise RuntimeError(msg)
 
         return predictions
