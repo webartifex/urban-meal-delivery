@@ -224,17 +224,17 @@ class Pixel(meta.Base):
             for address in addresses:
                 # Show the restaurant's name if there is only one.
                 # Otherwise, list all the restaurants' ID's.
-                restaurants = (
+                restaurants_at_address = (
                     db.session.query(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)
                     .filter(db.Address.primary_id == address.id)
                     .all()
                 )
-                if len(restaurants) == 1:  # type:ignore
-                    restaurant = restaurants[0]  # type:ignore
+                if len(restaurants_at_address) == 1:
+                    restaurant = restaurants_at_address[0]
                     tooltip = f"{restaurant.name} (#{restaurant.id})"
                 else:
-                    ids = ", ".join(f"#{r.id}" for r in restaurants)  # type:ignore
+                    ids = ", ".join(f"#{r.id}" for r in restaurants_at_address)
                     tooltip = f"Restaurants {ids}"
 
                 if order_counts:
