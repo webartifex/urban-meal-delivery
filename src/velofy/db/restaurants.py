@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -22,15 +24,28 @@ class Restaurant(meta.Base):
     __tablename__ = "restaurants"
 
     # Columns
-    id = sa.Column(
+    id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
         autoincrement=False,
     )
-    created_at = sa.Column(sa.DateTime, nullable=False)
-    name = sa.Column(sa.Unicode(length=45), nullable=False)
-    address_id = sa.Column(sa.Integer, nullable=False, index=True)
-    estimated_prep_duration = sa.Column(sa.SmallInteger, nullable=False)
+    created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+    )
+    name: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=45),
+        nullable=False,
+    )
+    address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Constraints
     __table_args__ = (

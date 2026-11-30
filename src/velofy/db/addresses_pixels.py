@@ -19,10 +19,22 @@ class AddressPixelAssociation(meta.Base):
     __tablename__ = "addresses_pixels"
 
     # Columns
-    address_id = sa.Column(sa.Integer, primary_key=True)
-    city_id = sa.Column(sa.SmallInteger, nullable=False)
-    grid_id = sa.Column(sa.SmallInteger, nullable=False)
-    pixel_id = sa.Column(sa.Integer, primary_key=True)
+    address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
+    city_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    grid_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    pixel_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
 
     # Constraints
     __table_args__ = (

@@ -28,10 +28,26 @@ class Pixel(meta.Base):
     __tablename__ = "pixels"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=True)
-    grid_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    n_x = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    n_y = sa.Column(sa.SmallInteger, nullable=False, index=True)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    grid_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    n_x: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    n_y: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
 
     # Constraints
     __table_args__ = (
@@ -208,17 +224,17 @@ class Pixel(meta.Base):
             for address in addresses:
                 # Show the restaurant's name if there is only one.
                 # Otherwise, list all the restaurants' ID's.
-                restaurants = (
+                restaurants_at_address = (
                     db.session.query(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)
                     .filter(db.Address.primary_id == address.id)
                     .all()
                 )
-                if len(restaurants) == 1:  # type:ignore
-                    restaurant = restaurants[0]  # type:ignore
+                if len(restaurants_at_address) == 1:
+                    restaurant = restaurants_at_address[0]
                     tooltip = f"{restaurant.name} (#{restaurant.id})"
                 else:
-                    ids = ", ".join(f"#{r.id}" for r in restaurants)  # type:ignore
+                    ids = ", ".join(f"#{r.id}" for r in restaurants_at_address)
                     tooltip = f"Restaurants {ids}"
 
                 if order_counts:

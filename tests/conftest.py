@@ -47,11 +47,6 @@ def db_connection(request):
     engine = sa.create_engine(config.DATABASE_URI)
     connection = engine.connect()
 
-    # Monkey patch the package's global `engine` and `connection` objects,
-    # just in case if it is used somewhere in the code base.
-    db.engine = engine
-    db.connection = connection
-
     if request.param == "all_at_once":
         with connection.begin():
             connection.execute(sa.text(f"CREATE SCHEMA {config.CLEAN_SCHEMA};"))

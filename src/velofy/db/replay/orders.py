@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 import sqlalchemy as sa
 from sqlalchemy import orm
 
@@ -14,43 +16,107 @@ class ReplayedOrder(meta.Base):
     __tablename__ = "replayed_orders"
 
     # Generic columns
-    simulation_id = sa.Column(sa.Integer, primary_key=True)
-    actual_order_id = sa.Column(sa.Integer, primary_key=True)
+    simulation_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
+    actual_order_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
 
     # `Order`-type related columns
     # `.ad_hoc` is part of a `ForeignKeyConstraint` to ensure the type
     # of the `ReplayedOrder` (i.e., ad-hoc or scheduled) is in line
     # with the `.actual` order.
-    ad_hoc = sa.Column(sa.Boolean, nullable=False)
-    placed_at = sa.Column(sa.DateTime, nullable=False)
+    ad_hoc: orm.Mapped[bool] = orm.mapped_column(
+        sa.Boolean,
+        nullable=False,
+    )
+    placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+    )
     # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not.
-    scheduled_delivery_at = sa.Column(sa.DateTime)
+    scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
     # If an order is cancelled in a simulation,
     # some of the columns below do not apply any more.
-    cancelled_at = sa.Column(sa.DateTime)
+    cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
 
     # Restaurant-related columns
-    estimated_prep_duration = sa.Column(sa.SmallInteger)
-    restaurant_notified_at = sa.Column(sa.DateTime)
-    restaurant_confirmed_at = sa.Column(sa.DateTime)
-    restaurant_ready_at = sa.Column(sa.DateTime)
+    estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
+    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_ready_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
 
     # Dispatch-related columns
-    dispatch_at = sa.Column(sa.DateTime)
-    first_estimated_delivery_at = sa.Column(sa.DateTime)
-    courier_id = sa.Column(sa.Integer, index=True)
-    courier_notified_at = sa.Column(sa.DateTime)
-    courier_accepted_at = sa.Column(sa.DateTime)
-    utilization = sa.Column(sa.SmallInteger)
+    dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_id: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+        index=True,
+    )
+    courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    utilization: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
 
     # Pickup-related columns
-    reached_pickup_at = sa.Column(sa.DateTime)
-    pickup_at = sa.Column(sa.DateTime)
-    left_pickup_at = sa.Column(sa.DateTime)
+    reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
 
     # Delivery-related columns
-    reached_delivery_at = sa.Column(sa.DateTime)
-    delivery_at = sa.Column(sa.DateTime)
+    reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (

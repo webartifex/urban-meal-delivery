@@ -354,28 +354,30 @@ disallow_any_generics = true
 # Disallow functions with incomplete type annotations
 disallow_incomplete_defs = true
 
-# Disallow calling functions without type annotations
+# Disallow calling functions without type annotations ...
 disallow_untyped_calls = true
+# ... except for libraries without type annotations
+untyped_calls_exclude = [
+    "folium",
+]
 
 # Disallow functions without type annotations (or incomplete annotations)
 disallow_untyped_defs = true
+
+# Require an error code in all "# type: ignore" comments
+enable_error_code = ["ignore-without-code"]
+
+# Report "# type: ignore" comments that are not needed anymore
+warn_unused_ignores = true
 
 
 [[tool.mypy.overrides]]
 
 module = [
-    "folium.*",
     "geopy.*",
     "googlemaps.*",
-    "matplotlib.*",
-    "nox.*",
-    "numpy.*",
-    "ordered_set.*",
-    "packaging",
     "pandas",
-    "pytest",
     "rpy2.*",
-    "sqlalchemy.*",
     "statsmodels.*",
     "utm.*",
 ]

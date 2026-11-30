@@ -4,8 +4,6 @@ from velofy.db.addresses import Address
 from velofy.db.addresses_addresses import Path
 from velofy.db.addresses_pixels import AddressPixelAssociation
 from velofy.db.cities import City
-from velofy.db.connection import connection
-from velofy.db.connection import engine
 from velofy.db.connection import session
 from velofy.db.couriers import Courier
 from velofy.db.customers import Customer

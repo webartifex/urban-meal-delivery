@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import math
 from typing import List
 
@@ -23,25 +24,63 @@ class Forecast(meta.Base):
     __tablename__ = "forecasts"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=True)
-    pixel_id = sa.Column(sa.Integer, nullable=False, index=True)
-    start_at = sa.Column(sa.DateTime, nullable=False)
-    time_step = sa.Column(sa.SmallInteger, nullable=False)
-    train_horizon = sa.Column(sa.SmallInteger, nullable=False)
-    model = sa.Column(sa.Unicode(length=20), nullable=False)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    pixel_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    start_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+    )
+    time_step: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    train_horizon: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    model: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=20),
+        nullable=False,
+    )
     # We also store the actual order counts for convenient retrieval.
     # A `UniqueConstraint` below ensures that redundant values that
     # are to be expected are consistent across rows.
-    actual = sa.Column(sa.SmallInteger, nullable=False)
+    actual: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
     # Raw `.prediction`s are stored as `float`s (possibly negative).
     # The rounding is then done on the fly if required.
-    prediction = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
+    prediction: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
     # The confidence intervals are treated like the `.prediction`s
     # but they may be nullable as some methods do not calculate them.
-    low80 = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
-    high80 = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
-    low95 = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
-    high95 = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
+    low80: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
+    high80: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
+    low95: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
+    high95: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (

@@ -1,6 +1,6 @@
 """Provide the ORM's `Order` model."""
 
-import datetime
+import datetime as dt
 
 import folium
 import sqlalchemy as sa
@@ -18,64 +18,228 @@ class Order(meta.Base):
     __tablename__ = "orders"
 
     # Generic columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=False)
-    _delivery_id = sa.Column("delivery_id", sa.Integer, index=True, unique=True)
-    customer_id = sa.Column(sa.Integer, nullable=False, index=True)
-    placed_at = sa.Column(sa.DateTime, nullable=False, index=True)
-    ad_hoc = sa.Column(sa.Boolean, nullable=False)
-    scheduled_delivery_at = sa.Column(sa.DateTime, index=True)
-    scheduled_delivery_at_corrected = sa.Column(sa.Boolean, index=True)
-    first_estimated_delivery_at = sa.Column(sa.DateTime)
-    cancelled = sa.Column(sa.Boolean, nullable=False, index=True)
-    cancelled_at = sa.Column(sa.DateTime)
-    cancelled_at_corrected = sa.Column(sa.Boolean, index=True)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
+    _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
+        "delivery_id",
+        sa.Integer,
+        nullable=True,
+        index=True,
+        unique=True,
+    )
+    customer_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+        index=True,
+    )
+    ad_hoc: orm.Mapped[bool] = orm.mapped_column(
+        sa.Boolean,
+        nullable=False,
+    )
+    scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+        index=True,
+    )
+    scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    cancelled: orm.Mapped[bool] = orm.mapped_column(
+        sa.Boolean,
+        nullable=False,
+        index=True,
+    )
+    cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
 
     # Price-related columns
-    sub_total = sa.Column(sa.Integer, nullable=False)
-    delivery_fee = sa.Column(sa.SmallInteger, nullable=False)
-    total = sa.Column(sa.Integer, nullable=False)
+    sub_total: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+    )
+    delivery_fee: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    total: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+    )
 
     # Restaurant-related columns
-    restaurant_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    restaurant_notified_at = sa.Column(sa.DateTime)
-    restaurant_notified_at_corrected = sa.Column(sa.Boolean, index=True)
-    restaurant_confirmed_at = sa.Column(sa.DateTime)
-    restaurant_confirmed_at_corrected = sa.Column(sa.Boolean, index=True)
-    estimated_prep_duration = sa.Column(sa.Integer, index=True)
-    estimated_prep_duration_corrected = sa.Column(sa.Boolean, index=True)
-    estimated_prep_buffer = sa.Column(sa.Integer, nullable=False, index=True)
+    restaurant_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
 
     # Dispatch-related columns
-    courier_id = sa.Column(sa.Integer, index=True)
-    dispatch_at = sa.Column(sa.DateTime)
-    dispatch_at_corrected = sa.Column(sa.Boolean, index=True)
-    courier_notified_at = sa.Column(sa.DateTime)
-    courier_notified_at_corrected = sa.Column(sa.Boolean, index=True)
-    courier_accepted_at = sa.Column(sa.DateTime)
-    courier_accepted_at_corrected = sa.Column(sa.Boolean, index=True)
-    utilization = sa.Column(sa.SmallInteger, nullable=False)
+    courier_id: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+        index=True,
+    )
+    dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    utilization: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Pickup-related columns
-    pickup_address_id = sa.Column(sa.Integer, nullable=False, index=True)
-    reached_pickup_at = sa.Column(sa.DateTime)
-    pickup_at = sa.Column(sa.DateTime)
-    pickup_at_corrected = sa.Column(sa.Boolean, index=True)
-    pickup_not_confirmed = sa.Column(sa.Boolean)
-    left_pickup_at = sa.Column(sa.DateTime)
-    left_pickup_at_corrected = sa.Column(sa.Boolean, index=True)
+    pickup_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+    )
+    left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
 
     # Delivery-related columns
-    delivery_address_id = sa.Column(sa.Integer, nullable=False, index=True)
-    reached_delivery_at = sa.Column(sa.DateTime)
-    delivery_at = sa.Column(sa.DateTime)
-    delivery_at_corrected = sa.Column(sa.Boolean, index=True)
-    delivery_not_confirmed = sa.Column(sa.Boolean)
-    _courier_waited_at_delivery = sa.Column("courier_waited_at_delivery", sa.Boolean)
+    delivery_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+    )
+    _courier_waited_at_delivery: orm.Mapped[bool | None] = orm.mapped_column(
+        "courier_waited_at_delivery",
+        sa.Boolean,
+        nullable=True,
+    )
 
     # Statistical columns
-    logged_delivery_distance = sa.Column(sa.SmallInteger, nullable=True)
-    logged_avg_speed = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
-    logged_avg_speed_distance = sa.Column(sa.SmallInteger, nullable=True)
+    logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
+    logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
+    logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (
@@ -363,7 +527,7 @@ class Order(meta.Base):
     @property
     def corrected(self) -> bool:
         """If any timestamp was corrected as compared to the original data."""
-        return (
+        return bool(
             self.scheduled_delivery_at_corrected  # => too much logic
             or self.cancelled_at_corrected
             or self.restaurant_notified_at_corrected
@@ -373,13 +537,13 @@ class Order(meta.Base):
             or self.courier_accepted_at_corrected
             or self.pickup_at_corrected
             or self.left_pickup_at_corrected
-            or self.delivery_at_corrected
+            or self.delivery_at_corrected,
         )
 
     # Timing-related properties
 
     @property
-    def time_to_accept(self) -> datetime.timedelta:
+    def time_to_accept(self) -> dt.timedelta:
         """Time until the `.courier` accepted the order.
 
         This measures the time it took the UDP to notify the `.courier` after dispatch.
@@ -391,7 +555,7 @@ class Order(meta.Base):
         return self.courier_accepted_at - self.dispatch_at
 
     @property
-    def time_to_react(self) -> datetime.timedelta:
+    def time_to_react(self) -> dt.timedelta:
         """Time the `.courier` took to accept an order.
 
         A subset of `.time_to_accept`.
@@ -403,7 +567,7 @@ class Order(meta.Base):
         return self.courier_accepted_at - self.courier_notified_at
 
     @property
-    def time_to_pickup(self) -> datetime.timedelta:
+    def time_to_pickup(self) -> dt.timedelta:
         """Time from the `.courier`'s acceptance to arrival at `.pickup_address`."""
         if not self.courier_accepted_at:
             raise RuntimeError("courier_accepted_at is not set")
@@ -412,7 +576,7 @@ class Order(meta.Base):
         return self.reached_pickup_at - self.courier_accepted_at
 
     @property
-    def time_at_pickup(self) -> datetime.timedelta:
+    def time_at_pickup(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.pickup_address`."""
         if not self.reached_pickup_at:
             raise RuntimeError("reached_pickup_at is not set")
@@ -421,71 +585,83 @@ class Order(meta.Base):
         return self.pickup_at - self.reached_pickup_at
 
     @property
-    def scheduled_pickup_at(self) -> datetime.datetime:
+    def scheduled_pickup_at(self) -> dt.datetime:
         """Point in time at which the pickup was scheduled."""
         if not self.restaurant_notified_at:
             raise RuntimeError("restaurant_notified_at is not set")
         if not self.estimated_prep_duration:
             raise RuntimeError("estimated_prep_duration is not set")
-        delta = datetime.timedelta(seconds=self.estimated_prep_duration)
+        delta = dt.timedelta(seconds=self.estimated_prep_duration)
         return self.restaurant_notified_at + delta
 
     @property
-    def courier_early(self) -> datetime.timedelta:
+    def courier_early(self) -> dt.timedelta:
         """Time by which the `.courier` is early for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.courier` is on time or late.
+        `dt.timedelta(seconds=0)` if the `.courier` is on time or late.
 
         Goes together with `.courier_late`.
         """
+        if not self.reached_pickup_at:
+            raise RuntimeError("reached_pickup_at is not set")
+
         return max(
-            datetime.timedelta(),
+            dt.timedelta(),
             self.scheduled_pickup_at - self.reached_pickup_at,
         )
 
     @property
-    def courier_late(self) -> datetime.timedelta:
+    def courier_late(self) -> dt.timedelta:
         """Time by which the `.courier` is late for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.courier` is on time or early.
+        `dt.timedelta(seconds=0)` if the `.courier` is on time or early.
 
         Goes together with `.courier_early`.
         """
+        if not self.reached_pickup_at:
+            raise RuntimeError("reached_pickup_at is not set")
+
         return max(
-            datetime.timedelta(),
+            dt.timedelta(),
             self.reached_pickup_at - self.scheduled_pickup_at,
         )
 
     @property
-    def restaurant_early(self) -> datetime.timedelta:
+    def restaurant_early(self) -> dt.timedelta:
         """Time by which the `.restaurant` is early for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.restaurant` is on time or late.
+        `dt.timedelta(seconds=0)` if the `.restaurant` is on time or late.
 
         Goes together with `.restaurant_late`.
         """
-        return max(datetime.timedelta(), self.scheduled_pickup_at - self.pickup_at)
+        if not self.pickup_at:
+            raise RuntimeError("pickup_at is not set")
+
+        return max(dt.timedelta(), self.scheduled_pickup_at - self.pickup_at)
 
     @property
-    def restaurant_late(self) -> datetime.timedelta:
+    def restaurant_late(self) -> dt.timedelta:
         """Time by which the `.restaurant` is late for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.restaurant` is on time or early.
+        `dt.timedelta(seconds=0)` if the `.restaurant` is on time or early.
 
         Goes together with `.restaurant_early`.
         """
-        return max(datetime.timedelta(), self.pickup_at - self.scheduled_pickup_at)
+        if not self.pickup_at:
+            raise RuntimeError("pickup_at is not set")
+
+        return max(dt.timedelta(), self.pickup_at - self.scheduled_pickup_at)
 
     @property
-    def time_to_delivery(self) -> datetime.timedelta:
+    def time_to_delivery(self) -> dt.timedelta:
         """Time the `.courier` took from `.pickup_address` to `.delivery_address`."""
         if not self.pickup_at:
             raise RuntimeError("pickup_at is not set")
@@ -494,7 +670,7 @@ class Order(meta.Base):
         return self.reached_delivery_at - self.pickup_at
 
     @property
-    def time_at_delivery(self) -> datetime.timedelta:
+    def time_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.delivery_address`."""
         if not self.reached_delivery_at:
             raise RuntimeError("reached_delivery_at is not set")
@@ -503,47 +679,57 @@ class Order(meta.Base):
         return self.delivery_at - self.reached_delivery_at
 
     @property
-    def courier_waited_at_delivery(self) -> datetime.timedelta:
+    def courier_waited_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` waited at the `.delivery_address`."""
         if self._courier_waited_at_delivery:
             return self.time_at_delivery
-        return datetime.timedelta()
+        return dt.timedelta()
 
     @property
-    def delivery_early(self) -> datetime.timedelta:
+    def delivery_early(self) -> dt.timedelta:
         """Time by which a `.scheduled` order was early.
 
         Measured relative to `.scheduled_delivery_at`.
 
-        `datetime.timedelta(seconds=0)` if the delivery is on time or late.
+        `dt.timedelta(seconds=0)` if the delivery is on time or late.
 
         Goes together with `.delivery_late`.
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
-        return max(datetime.timedelta(), self.scheduled_delivery_at - self.delivery_at)
+        if not self.scheduled_delivery_at:
+            raise RuntimeError("scheduled_delivery_at is not set")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
+        return max(dt.timedelta(), self.scheduled_delivery_at - self.delivery_at)
 
     @property
-    def delivery_late(self) -> datetime.timedelta:
+    def delivery_late(self) -> dt.timedelta:
         """Time by which a `.scheduled` order was late.
 
         Measured relative to `.scheduled_delivery_at`.
 
-        `datetime.timedelta(seconds=0)` if the delivery is on time or early.
+        `dt.timedelta(seconds=0)` if the delivery is on time or early.
 
         Goes together with `.delivery_early`.
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
-        return max(datetime.timedelta(), self.delivery_at - self.scheduled_delivery_at)
+        if not self.scheduled_delivery_at:
+            raise RuntimeError("scheduled_delivery_at is not set")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
+        return max(dt.timedelta(), self.delivery_at - self.scheduled_delivery_at)
 
     @property
-    def total_time(self) -> datetime.timedelta:
+    def total_time(self) -> dt.timedelta:
         """Time from order placement to delivery for an `.ad_hoc` order."""
         if self.scheduled:
             raise AttributeError("Scheduled orders have no total_time")
         if self.cancelled:
             raise RuntimeError("Cancelled orders have no total_time")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
         return self.delivery_at - self.placed_at
 
     # Other Methods

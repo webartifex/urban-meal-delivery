@@ -670,6 +670,13 @@ class TestSyncWithGoogleMaps:
 class TestProperties:
     """Test properties in `Path`."""
 
+    def test_waypoints_no_directions(self, path):
+        """Test `Path.waypoints` property."""
+        path._directions = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(path.waypoints)
+
     def test_waypoints_structure(self, path):
         """Test `Path.waypoints` property."""
         result = path.waypoints

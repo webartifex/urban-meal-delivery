@@ -39,16 +39,38 @@ class Path(meta.Base):
     __tablename__ = "addresses_addresses"
 
     # Columns
-    first_address_id = sa.Column(sa.Integer, primary_key=True)
-    second_address_id = sa.Column(sa.Integer, primary_key=True)
-    city_id = sa.Column(sa.SmallInteger, nullable=False)
+    first_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
+    second_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+    )
+    city_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
     # Distances are measured in meters.
-    air_distance = sa.Column(sa.Integer, nullable=False)
-    bicycle_distance = sa.Column(sa.Integer, nullable=True)
+    air_distance: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+    )
+    bicycle_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+    )
     # The duration is measured in seconds.
-    bicycle_duration = sa.Column(sa.Integer, nullable=True)
+    bicycle_duration: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+    )
     # An array of latitude-longitude pairs approximating a courier's way.
-    _directions = sa.Column("directions", postgresql.JSON, nullable=True)
+    _directions: orm.Mapped[str | None] = orm.mapped_column(
+        "directions",
+        postgresql.JSON,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (
@@ -248,6 +270,9 @@ class Path(meta.Base):
         Implementation detail: This property is cached as none of the
         underlying attributes (i.e., `._directions`) are to be changed.
         """
+        if not self._directions:
+            raise RuntimeError("_directions is not set")
+
         points = [utils.Location(*point) for point in json.loads(self._directions)]
         for point in points:
             point.relate_to(self.first_address.city.southwest)
