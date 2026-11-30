@@ -1,7 +1,7 @@
 """Test the ORM's `Address` model."""
 
 import pytest
-import sqlalchemy as sqla
+import sqlalchemy as sa
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
@@ -57,7 +57,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.City).where(db.City.id == address.city.id)
+        stmt = sa.delete(db.City).where(db.City.id == address.city.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,
