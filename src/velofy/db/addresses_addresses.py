@@ -270,6 +270,9 @@ class Path(meta.Base):
         Implementation detail: This property is cached as none of the
         underlying attributes (i.e., `._directions`) are to be changed.
         """
+        if not self._directions:
+            raise RuntimeError("_directions is not set")
+
         points = [utils.Location(*point) for point in json.loads(self._directions)]
         for point in points:
             point.relate_to(self.first_address.city.southwest)
