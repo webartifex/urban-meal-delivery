@@ -9,7 +9,7 @@ from typing import Any
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 from sqlalchemy.ext import hybrid
 
 from velofy import config
@@ -43,11 +43,11 @@ class Address(meta.Base):
         index=True,
     )
     latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     city_id: orm.Mapped[int] = orm.mapped_column(

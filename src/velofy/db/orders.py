@@ -5,7 +5,7 @@ import datetime as dt
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config
 from velofy import db
@@ -233,7 +233,7 @@ class Order(meta.Base):
         nullable=True,
     )
     logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
     logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(

@@ -7,7 +7,7 @@ import functools
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config
 from velofy import db
@@ -37,27 +37,27 @@ class City(meta.Base):
 
     # Google Maps related columns
     center_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     center_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     northeast_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     northeast_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     southwest_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     southwest_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     initial_zoom: orm.Mapped[int] = orm.mapped_column(

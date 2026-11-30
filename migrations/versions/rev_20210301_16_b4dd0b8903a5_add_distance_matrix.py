@@ -8,7 +8,7 @@ import os
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import configuration
 
@@ -32,7 +32,7 @@ def upgrade():
         sa.Column("air_distance", sa.Integer(), nullable=False),
         sa.Column("bicycle_distance", sa.Integer(), nullable=True),
         sa.Column("bicycle_duration", sa.Integer(), nullable=True),
-        sa.Column("directions", postgresql.JSON(), nullable=True),
+        sa.Column("directions", psql.JSON(), nullable=True),
         sa.PrimaryKeyConstraint(
             "first_address_id",
             "second_address_id",

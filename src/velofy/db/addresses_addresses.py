@@ -13,7 +13,7 @@ import ordered_set
 import sqlalchemy as sa
 from geopy import distance as geo_distance
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config
 from velofy import db
@@ -68,7 +68,7 @@ class Path(meta.Base):
     # An array of latitude-longitude pairs approximating a courier's way.
     _directions: orm.Mapped[str | None] = orm.mapped_column(
         "directions",
-        postgresql.JSON,
+        psql.JSON,
         nullable=True,
     )
 

@@ -7,7 +7,7 @@ import os
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import configuration
 
@@ -29,12 +29,12 @@ def upgrade():
         sa.Column("id", sa.SmallInteger(), autoincrement=False, nullable=False),
         sa.Column("name", sa.Unicode(length=10), nullable=False),
         sa.Column("kml", sa.UnicodeText(), nullable=False),
-        sa.Column("center_latitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("center_longitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("northeast_latitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("northeast_longitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("southwest_latitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("southwest_longitude", postgresql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("center_latitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("center_longitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("northeast_latitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("northeast_longitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("southwest_latitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("southwest_longitude", psql.DOUBLE_PRECISION(), nullable=False),
         sa.Column("initial_zoom", sa.SmallInteger(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_cities")),
         *(
@@ -57,7 +57,7 @@ def upgrade():
         sa.Column("id", sa.Integer(), autoincrement=False, nullable=False),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("vehicle", sa.Unicode(length=10), nullable=False),
-        sa.Column("speed", postgresql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("speed", psql.DOUBLE_PRECISION(), nullable=False),
         sa.Column("capacity", sa.SmallInteger(), nullable=False),
         sa.Column("pay_per_hour", sa.SmallInteger(), nullable=False),
         sa.Column("pay_per_order", sa.SmallInteger(), nullable=False),
@@ -109,8 +109,8 @@ def upgrade():
         sa.Column("primary_id", sa.Integer(), nullable=False),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("place_id", sa.Unicode(length=120), nullable=False),
-        sa.Column("latitude", postgresql.DOUBLE_PRECISION(), nullable=False),
-        sa.Column("longitude", postgresql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("latitude", psql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("longitude", psql.DOUBLE_PRECISION(), nullable=False),
         sa.Column("city_id", sa.SmallInteger(), nullable=False),
         sa.Column("city", sa.Unicode(length=25), nullable=False),
         sa.Column("zip_code", sa.Integer(), nullable=False),
@@ -277,7 +277,7 @@ def upgrade():
         sa.Column("delivery_not_confirmed", sa.Boolean(), nullable=True),
         sa.Column("courier_waited_at_delivery", sa.Boolean(), nullable=True),
         sa.Column("logged_delivery_distance", sa.SmallInteger(), nullable=True),
-        sa.Column("logged_avg_speed", postgresql.DOUBLE_PRECISION(), nullable=True),
+        sa.Column("logged_avg_speed", psql.DOUBLE_PRECISION(), nullable=True),
         sa.Column("logged_avg_speed_distance", sa.SmallInteger(), nullable=True),
         sa.CheckConstraint(
             "0 <= estimated_prep_buffer AND estimated_prep_buffer <= 900",
