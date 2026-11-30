@@ -40,19 +40,19 @@ class Config:
 
     # Side lengths (in meters) for which pixel grids are created.
     # They are the basis for the aggregated demand forecasts.
-    GRID_SIDE_LENGTHS = [707, 1000, 1414]
+    GRID_SIDE_LENGTHS = (707, 1000, 1414)
 
     # Time steps (in minutes) used to aggregate the
     # individual orders into time series.
-    TIME_STEPS = [60]
+    TIME_STEPS = (60,)
 
     # Training horizons (in full weeks) used to train the forecasting models.
     # For now, we only use 7 and 8 weeks as that was the best performing in
     # a previous study (note:4f79e8fa).
-    TRAIN_HORIZONS = [7, 8]
+    TRAIN_HORIZONS = (7, 8)
 
     # The demand forecasting methods used in the simulations.
-    FORECASTING_METHODS = ["hets", "rtarima"]
+    FORECASTING_METHODS = ("hets", "rtarima")
 
     # Colors for the visualizations ins `folium`.
     RESTAURANT_COLOR = "red"

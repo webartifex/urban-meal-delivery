@@ -26,9 +26,7 @@ class TestAggregateOrders:
         Note: This fixture also exists in `tests.db.test_grids`.
         """
         mock = mocker.Mock()
-        query = (
-            mock.query.return_value.join.return_value.filter.return_value.all  # noqa:E501
-        )
+        query = mock.query.return_value.join.return_value.filter.return_value.all
         monkeypatch.setattr(db_session, "query", mock.query)
 
         return query

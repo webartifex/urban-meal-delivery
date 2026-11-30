@@ -156,7 +156,7 @@ class Pixel(meta.Base):
         """Shortcut to the `.city.map` object."""
         return self.grid.city.map
 
-    def draw(  # noqa:C901,PLR0912
+    def draw(
         self,
         *,
         restaurants: bool = True,

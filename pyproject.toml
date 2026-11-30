@@ -265,6 +265,8 @@ select = [
     # "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     # "PTH",
+    # Ruff-specific rules => Fewer bugs and cleaner code
+    # "RUF",
     # flake8-self => No access to private members from outside
     # "SLF",
     # pyupgrade => Modern syntax for the targeted Python version
@@ -559,6 +561,8 @@ select = [
     "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     "PTH",
+    # Ruff-specific rules => Fewer bugs and cleaner code
+    "RUF",
     # flake8-self => No access to private members from outside
     "SLF",
     # flake8-print => no `print()`
@@ -576,8 +580,17 @@ extend-ignore = [
     "PT023",
     # An `elif` after a `return` keeps a case distinction together.
     "RET505",
+    # Some "# noqa" comments are only for `flake8`, which `ruff` cannot know.
+    "RUF100",
     # TODOs need neither an author nor an issue.
     "TD002", "TD003",
+]
+
+
+# Codes only `flake8` knows, kept in "# noqa" comments
+external = [
+    "B902",
+    "DOC",
 ]
 
 
