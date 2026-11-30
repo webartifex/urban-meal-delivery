@@ -948,6 +948,18 @@ wheels = [
 ]
 
 [[package]]
+name = "flake8-builtins"
+version = "3.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flake8" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7c/b9/2e42d77e5afe26439eba3df47c9764a4db2d88595531dea587afc3f9b823/flake8_builtins-3.2.0.tar.gz", hash = "sha256:f0c4cee9028711349b7bf18e9a04282a613fd426e56af00bcd0c3bb61ae25481", size = 18444, upload-time = "2026-11-01T10:24:32.991Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/02/c7614f54d3fde51b8a20d91e14b012a01c78c2a481d36b5e8e40535a3d0b/flake8_builtins-3.2.0-py3-none-any.whl", hash = "sha256:192a00630f183b8e7b881e98def18aa20124581dde3a3e7be7a01a6effe3504b", size = 18757, upload-time = "2026-11-01T10:24:31.47Z" },
+]
+
+[[package]]
 name = "flake8-commas"
 version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3816,6 +3828,7 @@ dev = [
     { name = "flake8-black" },
     { name = "flake8-broken-line" },
     { name = "flake8-bugbear" },
+    { name = "flake8-builtins" },
     { name = "flake8-commas" },
     { name = "flake8-comprehensions" },
     { name = "flake8-debugger" },
@@ -3885,6 +3898,7 @@ dev = [
     { name = "flake8-black", specifier = ">=0.5.0,<0.6.0" },
     { name = "flake8-broken-line", specifier = ">=1.0.0,<2.0.0" },
     { name = "flake8-bugbear", specifier = ">=26.11.22,<27.0.0" },
+    { name = "flake8-builtins", specifier = ">=3.2.0,<4.0.0" },
     { name = "flake8-commas", specifier = ">=4.0.0,<5.0.0" },
     { name = "flake8-comprehensions", specifier = ">=3.17.0,<4.0.0" },
     { name = "flake8-debugger", specifier = ">=4.1.2,<5.0.0" },

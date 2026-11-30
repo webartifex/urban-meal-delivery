@@ -196,6 +196,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-black",
         "flake8-broken-line",
         "flake8-bugbear",
+        "flake8-builtins",
         "flake8-commas",
         "flake8-comprehensions",
         "flake8-debugger",
