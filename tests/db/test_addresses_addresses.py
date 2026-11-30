@@ -2,10 +2,10 @@
 
 import json
 
-import googlemaps
+import googlemaps as gm
 import pytest
-import sqlalchemy as sqla
-from geopy import distance
+import sqlalchemy as sa
+from geopy import distance as geo_distance
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
@@ -21,7 +21,7 @@ def another_address(make_address):
 @pytest.fixture
 def path(address, another_address, make_address):
     """A `Path` from `address` to `another_address`."""
-    air_distance = distance.great_circle(
+    air_distance = geo_distance.great_circle(
         address.location.lat_lng,
         another_address.location.lat_lng,
     ).meters
@@ -73,7 +73,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.Address).where(db.Address.id == path.first_address.id)
+        stmt = sa.delete(db.Address).where(db.Address.id == path.first_address.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,
@@ -87,7 +87,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.Address).where(db.Address.id == path.second_address.id)
+        stmt = sa.delete(db.Address).where(db.Address.id == path.second_address.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,
@@ -103,7 +103,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database.
-        stmt = sqla.insert(db.Path).values(
+        stmt = sa.insert(db.Path).values(
             first_address_id=address.id,
             second_address_id=another_address.id,
             city_id=999,
@@ -123,7 +123,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database.
-        stmt = sqla.insert(db.Path).values(
+        stmt = sa.insert(db.Path).values(
             first_address_id=path.first_address.id,
             second_address_id=path.second_address.id,
             city_id=path.city_id,
@@ -635,7 +635,7 @@ class TestSyncWithGoogleMaps:
         def directions(_self, *_args, **_kwargs):
             return api_response
 
-        monkeypatch.setattr(googlemaps.Client, "directions", directions)
+        monkeypatch.setattr(gm.Client, "directions", directions)
 
     def test_sync_instances_with_google_maps(self, path):
         """Call the method for a `Path` object without Google data."""

@@ -1,6 +1,6 @@
 """The entry point for all CLI scripts in the project."""
 
-from typing import Any
+import typing as t
 
 import click
 from click import core as cli_core
@@ -8,7 +8,7 @@ from click import core as cli_core
 import velofy
 
 
-def show_version(ctx: cli_core.Context, _param: Any, value: bool) -> None:
+def show_version(ctx: cli_core.Context, _param: t.Any, value: bool) -> None:
     """Show the package's version."""
     # If --version / -V is NOT passed in,
     # continue with the command.

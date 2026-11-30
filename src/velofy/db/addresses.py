@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import datetime as dt
 import functools
-from typing import Any
+import typing as t
 
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
-from sqlalchemy.ext import hybrid
+from sqlalchemy.dialects import postgresql as psql
+from sqlalchemy.ext import hybrid as sa_hybrid
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy.db import meta
 from velofy.db import utils
 
@@ -43,11 +43,11 @@ class Address(meta.Base):
         index=True,
     )
     latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
@@ -124,7 +124,7 @@ class Address(meta.Base):
         """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.street} in {self.city_name})>"
 
-    @hybrid.hybrid_property
+    @sa_hybrid.hybrid_property
     def is_primary(self) -> bool:
         """If an `Address` object is the earliest one entered at its location.
 
@@ -185,7 +185,7 @@ class Address(meta.Base):
         """Shortcut to the `.city.map` object."""
         return self.city.map
 
-    def draw(self, **kwargs: Any) -> folium.Map:  # pragma: no cover
+    def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw the address on the `.city.map`.
 
         By default, addresses are shown as black dots.
@@ -197,8 +197,8 @@ class Address(meta.Base):
         Returns:
             `.city.map` for convenience in interactive usage
         """
-        defaults: dict[str, Any] = {
-            "color": f"{config.NEUTRAL_COLOR}",
+        defaults: dict[str, t.Any] = {
+            "color": f"{pkg_config.NEUTRAL_COLOR}",
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }
         defaults.update(kwargs)

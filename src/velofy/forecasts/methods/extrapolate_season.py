@@ -1,7 +1,7 @@
 """Forecast by linear extrapolation of a seasonal component."""
 
 import pandas as pd
-from statsmodels.tsa import api as ts_stats
+from statsmodels.tsa import api as tsa
 
 
 def predict(
@@ -46,7 +46,7 @@ def predict(
         # Obtain all `observations` of the same seasonal lag and
         # fit a straight line through them (= `trend`).
         observations = training_ts[slice(lag, 999_999_999, frequency)]
-        trend = observations - ts_stats.detrend(observations)
+        trend = observations - tsa.detrend(observations)
 
         # Create a point forecast by linear extrapolation
         # for one or even more time steps ahead.

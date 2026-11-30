@@ -8,7 +8,7 @@ import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 
@@ -151,8 +151,8 @@ class Restaurant(meta.Base):
 
                     address.draw(
                         radius=radius,
-                        color=config.CUSTOMER_COLOR,
-                        fill_color=config.CUSTOMER_COLOR,
+                        color=pkg_config.CUSTOMER_COLOR,
+                        fill_color=pkg_config.CUSTOMER_COLOR,
                         fill_opacity=0.3,
                         tooltip=f"n_orders={n_orders}",
                     )
@@ -160,13 +160,13 @@ class Restaurant(meta.Base):
                 else:
                     address.draw(
                         radius=1,
-                        color=config.CUSTOMER_COLOR,
+                        color=pkg_config.CUSTOMER_COLOR,
                     )
 
         self.address.draw(
             radius=20,
-            color=config.RESTAURANT_COLOR,
-            fill_color=config.RESTAURANT_COLOR,
+            color=pkg_config.RESTAURANT_COLOR,
+            fill_color=pkg_config.RESTAURANT_COLOR,
             fill_opacity=0.3,
             tooltip=f"{self.name} (#{self.id}) | n_orders={len(self.orders)}",
         )

@@ -4,7 +4,7 @@ import datetime as dt
 
 import pandas as pd
 import pytest
-import sqlalchemy as sqla
+import sqlalchemy as sa
 from sqlalchemy import exc as sa_exc
 
 from tests import config as test_config
@@ -76,7 +76,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.Pixel).where(db.Pixel.id == forecast.pixel.id)
+        stmt = sa.delete(db.Pixel).where(db.Pixel.id == forecast.pixel.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,

@@ -4,7 +4,7 @@ import datetime as dt
 
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy.db import meta
 
@@ -30,7 +30,7 @@ class Courier(meta.Base):
     )
     historic_speed: orm.Mapped[float] = orm.mapped_column(
         "speed",
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     capacity: orm.Mapped[int] = orm.mapped_column(

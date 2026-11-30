@@ -1,6 +1,6 @@
 """Provide the ORM's declarative base."""
 
-from typing import Any
+import typing as t
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -8,7 +8,7 @@ from sqlalchemy import orm
 import velofy
 
 
-Base: Any = orm.declarative_base(
+Base: t.Any = orm.declarative_base(
     metadata=sa.MetaData(
         schema=velofy.config.CLEAN_SCHEMA,
         naming_convention={

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Tuple
 
 import pandas as pd
 import sqlalchemy as sa
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.forecasts import models
 
@@ -35,7 +34,7 @@ class OrderHistory:
 
         # Number of daily time steps must be a whole multiple of `time_step` length.
         n_daily_time_steps = (
-            60 * (config.SERVICE_END - config.SERVICE_START) / time_step
+            60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
         )
         if n_daily_time_steps != int(n_daily_time_steps):  # pragma: no cover
             raise RuntimeError("Internal error: configuration has invalid TIME_STEPS")
@@ -97,37 +96,37 @@ class OrderHistory:
                             ) AS minutes_to_be_cut
                         FROM (
                             SELECT
-                                {config.CLEAN_SCHEMA}.orders.id,
-                                {config.CLEAN_SCHEMA}.orders.placed_at,
-                                {config.CLEAN_SCHEMA}.orders.pickup_address_id
+                                {pkg_config.CLEAN_SCHEMA}.orders.id,
+                                {pkg_config.CLEAN_SCHEMA}.orders.placed_at,
+                                {pkg_config.CLEAN_SCHEMA}.orders.pickup_address_id
                             FROM
-                                {config.CLEAN_SCHEMA}.orders
+                                {pkg_config.CLEAN_SCHEMA}.orders
                             INNER JOIN (
                                 SELECT
-                                    {config.CLEAN_SCHEMA}.addresses.id AS address_id
+                                    {pkg_config.CLEAN_SCHEMA}.addresses.id AS address_id
                                 FROM
-                                    {config.CLEAN_SCHEMA}.addresses
+                                    {pkg_config.CLEAN_SCHEMA}.addresses
                                 WHERE
-                                    {config.CLEAN_SCHEMA}.addresses.city_id
+                                    {pkg_config.CLEAN_SCHEMA}.addresses.city_id
                                         = {self._grid.city.id}
                             ) AS in_city
-                                ON {config.CLEAN_SCHEMA}.orders.pickup_address_id
+                                ON {pkg_config.CLEAN_SCHEMA}.orders.pickup_address_id
                                     = in_city.address_id
                             WHERE
-                                {config.CLEAN_SCHEMA}.orders.ad_hoc IS TRUE
+                                {pkg_config.CLEAN_SCHEMA}.orders.ad_hoc IS TRUE
                         ) AS
                             orders
                         INNER JOIN (
                             SELECT
-                                {config.CLEAN_SCHEMA}.addresses_pixels.address_id,
-                                {config.CLEAN_SCHEMA}.addresses_pixels.pixel_id
+                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.address_id,
+                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.pixel_id
                             FROM
-                                {config.CLEAN_SCHEMA}.addresses_pixels
+                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels
                             WHERE
-                                {config.CLEAN_SCHEMA}.addresses_pixels.grid_id
+                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.grid_id
                                     = {self._grid.id}
                                 AND
-                                {config.CLEAN_SCHEMA}.addresses_pixels.city_id
+                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.city_id
                                     = {self._grid.city.id} -- -> sanity check
                         ) AS pixels
                             ON orders.pickup_address_id = pixels.address_id
@@ -154,17 +153,22 @@ class OrderHistory:
             start_day.year,
             start_day.month,
             start_day.day,
-            config.SERVICE_START,
+            pkg_config.SERVICE_START,
         )
         end_day = data.index.levels[1].max().date()
-        end = dt.datetime(end_day.year, end_day.month, end_day.day, config.SERVICE_END)
+        end = dt.datetime(
+            end_day.year,
+            end_day.month,
+            end_day.day,
+            pkg_config.SERVICE_END,
+        )
         # ... and all possible `tuple`s of "pixel_id"-"start_at" combinations.
         # The "start_at" values must lie within the operating hours.
         gen = (
             (pixel_id, start_at)
             for pixel_id in sorted(data.index.levels[0])
             for start_at in pd.date_range(start, end, freq=f"{self._time_step}min")
-            if config.SERVICE_START <= start_at.hour < config.SERVICE_END
+            if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
         )
 
         # Re-index `data` filling in `0`s where there is no demand.
@@ -244,7 +248,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a horizontal time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -271,7 +275,7 @@ class OrderHistory:
         except KeyError:
             raise LookupError("The `pixel_id` is not in the `grid`") from None
 
-        if predict_at >= config.CUTOFF_DAY:  # pragma: no cover
+        if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
             raise RuntimeError("Internal error: cannot predict beyond the given data")
 
         # The first and last training day are just before the `predict_at` day
@@ -316,7 +320,7 @@ class OrderHistory:
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a vertical time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -343,7 +347,7 @@ class OrderHistory:
         except KeyError:
             raise LookupError("The `pixel_id` is not in the `grid`") from None
 
-        if predict_day >= config.CUTOFF_DAY.date():  # pragma: no cover
+        if predict_day >= pkg_config.CUTOFF_DAY.date():  # pragma: no cover
             raise RuntimeError("Internal error: cannot predict beyond the given data")
 
         # The first and last training day are just before the `predict_day`
@@ -353,7 +357,7 @@ class OrderHistory:
             first_train_day.year,
             first_train_day.month,
             first_train_day.day,
-            config.SERVICE_START,
+            pkg_config.SERVICE_START,
             0,
         )
         last_train_day = predict_day - dt.timedelta(days=1)
@@ -361,7 +365,7 @@ class OrderHistory:
             last_train_day.year,
             last_train_day.month,
             last_train_day.day,
-            config.SERVICE_END,  # subtract one `time_step` below
+            pkg_config.SERVICE_END,  # subtract one `time_step` below
             0,
         ) - dt.timedelta(minutes=self._time_step)
 
@@ -380,14 +384,14 @@ class OrderHistory:
             predict_day.year,
             predict_day.month,
             predict_day.day,
-            config.SERVICE_START,
+            pkg_config.SERVICE_START,
             0,
         )
         last_prediction_at = dt.datetime(
             predict_day.year,
             predict_day.month,
             predict_day.day,
-            config.SERVICE_END,  # subtract one `time_step` below
+            pkg_config.SERVICE_END,  # subtract one `time_step` below
             0,
         ) - dt.timedelta(minutes=self._time_step)
 
@@ -405,7 +409,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a vertical real-time time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -432,7 +436,7 @@ class OrderHistory:
         except KeyError:
             raise LookupError("The `pixel_id` is not in the `grid`") from None
 
-        if predict_at >= config.CUTOFF_DAY:  # pragma: no cover
+        if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
             raise RuntimeError("Internal error: cannot predict beyond the given data")
 
         # The first and last training day are just before the `predict_at` day
@@ -443,16 +447,16 @@ class OrderHistory:
             first_train_day.year,
             first_train_day.month,
             first_train_day.day,
-            config.SERVICE_START,
+            pkg_config.SERVICE_START,
             0,
         )
         # Predicting the first time step on the `predict_at` day is a corner case.
         # Then, the previous day is indeed the `last_train_day`. Predicting any
         # other time step implies that the `predict_at` day is the `last_train_day`.
         # `last_train_time` is the last "start_at" before the one being predicted.
-        if predict_at.hour == config.SERVICE_START:
+        if predict_at.hour == pkg_config.SERVICE_START:
             last_train_day = predict_at.date() - dt.timedelta(days=1)
-            last_train_time = dt.time(config.SERVICE_END, 0)
+            last_train_time = dt.time(pkg_config.SERVICE_END, 0)
         else:
             last_train_day = predict_at.date()
             last_train_time = predict_at.time()
@@ -480,7 +484,7 @@ class OrderHistory:
                     predict_at.year,
                     predict_at.month,
                     predict_at.day,
-                    config.SERVICE_START,
+                    pkg_config.SERVICE_START,
                     0,
                 )
             ).seconds

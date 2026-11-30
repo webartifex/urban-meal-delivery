@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import datetime as dt
 import math
-from typing import List
 
 import pandas as pd
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy.db import meta
 
@@ -60,25 +59,25 @@ class Forecast(meta.Base):
     # Raw `.prediction`s are stored as `float`s (possibly negative).
     # The rounding is then done on the fly if required.
     prediction: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
     # but they may be nullable as some methods do not calculate them.
     low80: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
     high80: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
     low95: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
     high95: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
 
@@ -193,7 +192,7 @@ class Forecast(meta.Base):
         train_horizon: int,
         model: str,
         data: pd.Dataframe,
-    ) -> List[db.Forecast]:
+    ) -> list[db.Forecast]:
         """Convert results from the forecasting `*Model`s into `Forecast` objects.
 
         This is an alternative constructor method.

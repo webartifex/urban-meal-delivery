@@ -5,7 +5,7 @@ import random
 
 import factory
 from factory import alchemy
-from geopy import distance
+from geopy import distance as geo_distance
 
 from tests import config as test_config
 from tests.db.fake_data.factories import utils
@@ -204,7 +204,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     # Statistical attributes -> calculate realistic stats
     logged_delivery_distance = factory.LazyAttribute(
         lambda obj: (
-            distance.great_circle(
+            geo_distance.great_circle(
                 (obj.pickup_address.latitude, obj.pickup_address.longitude),
                 (obj.delivery_address.latitude, obj.delivery_address.longitude),
             ).meters

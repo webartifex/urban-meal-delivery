@@ -7,9 +7,9 @@ import functools
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 from velofy.db import utils
@@ -37,27 +37,27 @@ class City(meta.Base):
 
     # Google Maps related columns
     center_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     center_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     northeast_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     northeast_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     southwest_latitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     southwest_longitude: orm.Mapped[float] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=False,
     )
     initial_zoom: orm.Mapped[int] = orm.mapped_column(
@@ -214,8 +214,8 @@ class City(meta.Base):
 
                 address.draw(
                     radius=radius,
-                    color=config.RESTAURANT_COLOR,
-                    fill_color=config.RESTAURANT_COLOR,
+                    color=pkg_config.RESTAURANT_COLOR,
+                    fill_color=pkg_config.RESTAURANT_COLOR,
                     fill_opacity=0.3,
                     tooltip=tooltip,
                 )
@@ -223,7 +223,7 @@ class City(meta.Base):
             else:
                 address.draw(
                     radius=1,
-                    color=config.RESTAURANT_COLOR,
+                    color=pkg_config.RESTAURANT_COLOR,
                     tooltip=tooltip,
                 )
 
@@ -245,11 +245,11 @@ class City(meta.Base):
                 sa.text(
                     f"""
                     SELECT DISTINCT
-                        {config.CLEAN_SCHEMA}.addresses.zip_code
+                        {pkg_config.CLEAN_SCHEMA}.addresses.zip_code
                     FROM
-                        {config.CLEAN_SCHEMA}.addresses AS addresses
+                        {pkg_config.CLEAN_SCHEMA}.addresses AS addresses
                     WHERE
-                        {config.CLEAN_SCHEMA}.addresses.city_id = {self.id};
+                        {pkg_config.CLEAN_SCHEMA}.addresses.city_id = {self.id};
                     """,  # noqa:S608
                 ),
             )

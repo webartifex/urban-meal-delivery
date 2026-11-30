@@ -10,7 +10,7 @@ Implementation notes:
 """
 
 import pytest
-import sqlalchemy as sqla
+import sqlalchemy as sa
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
@@ -56,7 +56,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.Address).where(db.Address.id == assoc.address.id)
+        stmt = sa.delete(db.Address).where(db.Address.id == assoc.address.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,
@@ -72,7 +72,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database.
-        stmt = sqla.insert(db.AddressPixelAssociation).values(
+        stmt = sa.insert(db.AddressPixelAssociation).values(
             address_id=address.id,
             city_id=999,
             grid_id=pixel.grid.id,
@@ -93,7 +93,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database.
-        stmt = sqla.insert(db.AddressPixelAssociation).values(
+        stmt = sa.insert(db.AddressPixelAssociation).values(
             address_id=address.id,
             city_id=address.city.id,
             grid_id=999,
@@ -112,7 +112,7 @@ class TestConstraints:
         db_session.commit()
 
         # Must delete without ORM as otherwise an UPDATE statement is emitted.
-        stmt = sqla.delete(db.Pixel).where(db.Pixel.id == assoc.pixel.id)
+        stmt = sa.delete(db.Pixel).where(db.Pixel.id == assoc.pixel.id)
 
         with pytest.raises(
             sa_exc.IntegrityError,

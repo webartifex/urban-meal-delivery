@@ -8,7 +8,7 @@ import os
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import configuration
 
@@ -32,7 +32,7 @@ def upgrade():
         sa.Column("time_step", sa.SmallInteger(), nullable=False),
         sa.Column("training_horizon", sa.SmallInteger(), nullable=False),
         sa.Column("method", sa.Unicode(length=20), nullable=False),
-        sa.Column("prediction", postgresql.DOUBLE_PRECISION(), nullable=False),
+        sa.Column("prediction", psql.DOUBLE_PRECISION(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_forecasts")),
         sa.ForeignKeyConstraint(
             ["pixel_id"],

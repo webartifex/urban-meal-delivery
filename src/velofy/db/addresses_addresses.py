@@ -5,7 +5,6 @@ from __future__ import annotations
 import functools
 import itertools
 import json
-from typing import List, Tuple
 
 import folium
 import googlemaps as gm
@@ -13,9 +12,9 @@ import ordered_set
 import sqlalchemy as sa
 from geopy import distance as geo_distance
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 from velofy.db import utils
@@ -68,7 +67,7 @@ class Path(meta.Base):
     # An array of latitude-longitude pairs approximating a courier's way.
     _directions: orm.Mapped[str | None] = orm.mapped_column(
         "directions",
-        postgresql.JSON,
+        psql.JSON,
         nullable=True,
     )
 
@@ -127,7 +126,7 @@ class Path(meta.Base):
         cls,
         *addresses: db.Address,
         google_maps: bool = False,
-    ) -> List[Path]:
+    ) -> list[Path]:
         """Calculate pair-wise paths for `Address` objects.
 
         This is the main constructor method for the class.
@@ -220,7 +219,7 @@ class Path(meta.Base):
         if self.bicycle_distance is not None:
             return
 
-        client = gm.Client(config.GOOGLE_MAPS_API_KEY)
+        client = gm.Client(pkg_config.GOOGLE_MAPS_API_KEY)
         response = client.directions(
             origin=self.first_address.location.lat_lng,
             destination=self.second_address.location.lat_lng,
@@ -239,7 +238,7 @@ class Path(meta.Base):
         # get from A to B. As a step's "start_location" may equal the previous step's
         # "end_location", we use an `OrderedSet` to find the unique latitude-longitude
         # pairs that make up the path from `.first_address` to `.second_address`.
-        steps: ordered_set.OrderedSet[Tuple[float, float]] = ordered_set.OrderedSet()
+        steps: ordered_set.OrderedSet[tuple[float, float]] = ordered_set.OrderedSet()
         for step in route["steps"]:
             steps.add(
                 (step["start_location"]["lat"], step["start_location"]["lng"]),
@@ -262,7 +261,7 @@ class Path(meta.Base):
         return self.first_address.city.map
 
     @functools.cached_property
-    def waypoints(self) -> List[utils.Location]:
+    def waypoints(self) -> list[utils.Location]:
         """The couriers' route from `.first_address` to `.second_address`.
 
         The returned `Location`s all relate to `.first_address.city.southwest`.

@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import functools
-from typing import List
 
 import folium
 import sqlalchemy as sa
 import utm
 from sqlalchemy import orm
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 from velofy.db import utils
@@ -131,7 +130,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> List[db.Restaurant]:  # pragma: no cover
+    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
         return (
             db.session.query(db.Restaurant)
@@ -261,8 +260,8 @@ class Pixel(meta.Base):
 
                     address.draw(
                         radius=radius,
-                        color=config.RESTAURANT_COLOR,
-                        fill_color=config.RESTAURANT_COLOR,
+                        color=pkg_config.RESTAURANT_COLOR,
+                        fill_color=pkg_config.RESTAURANT_COLOR,
                         fill_opacity=0.3,
                         tooltip=tooltip,
                     )
@@ -270,7 +269,7 @@ class Pixel(meta.Base):
                 else:
                     address.draw(
                         radius=1,
-                        color=config.RESTAURANT_COLOR,
+                        color=pkg_config.RESTAURANT_COLOR,
                         tooltip=tooltip,
                     )
 

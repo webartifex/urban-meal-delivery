@@ -8,7 +8,7 @@ That is the case on the CI server.
 """
 
 import os
-from typing import cast
+import typing as t
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -21,5 +21,5 @@ if os.getenv("TESTING"):
     session: orm.Session = None  # type: ignore[assignment]
 
 else:  # pragma: no cover
-    engine = sa.create_engine(cast(str, velofy.config.DATABASE_URI))
+    engine = sa.create_engine(t.cast(str, velofy.config.DATABASE_URI))
     session = orm.Session(bind=engine)

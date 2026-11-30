@@ -8,7 +8,7 @@ import os
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import configuration
 
@@ -32,22 +32,22 @@ def upgrade():
     )
     op.add_column(
         "forecasts",
-        sa.Column("low80", postgresql.DOUBLE_PRECISION(), nullable=True),
+        sa.Column("low80", psql.DOUBLE_PRECISION(), nullable=True),
         schema=config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
-        sa.Column("high80", postgresql.DOUBLE_PRECISION(), nullable=True),
+        sa.Column("high80", psql.DOUBLE_PRECISION(), nullable=True),
         schema=config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
-        sa.Column("low95", postgresql.DOUBLE_PRECISION(), nullable=True),
+        sa.Column("low95", psql.DOUBLE_PRECISION(), nullable=True),
         schema=config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
-        sa.Column("high95", postgresql.DOUBLE_PRECISION(), nullable=True),
+        sa.Column("high95", psql.DOUBLE_PRECISION(), nullable=True),
         schema=config.CLEAN_SCHEMA,
     )
     op.create_check_constraint(

@@ -8,13 +8,20 @@ import os
 
 import pytest
 import sqlalchemy as sa
-from alembic import command as migrations_cmd
-from alembic import config as migrations_config
+from alembic import command as alembic_cmd
+from alembic import config as alembic_config
 from sqlalchemy import orm
 
-from tests.db import fake_data
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
+
+
+# Register the shared fixtures in `tests.db.fake_data` here,
+# as tests/console/, tests/db/, and tests/forecasts/ use them
+pytest_plugins = [
+    "tests.db.fake_data.fixture_makers",
+    "tests.db.fake_data.static_fixtures",
+]
 
 
 # The TESTING environment variable is set
@@ -22,7 +29,7 @@ from velofy import db
 if not os.getenv("TESTING"):
     raise RuntimeError("Tests must be executed with TESTING set in the environment")
 
-if not config.TESTING:
+if not pkg_config.TESTING:
     raise RuntimeError("The testing configuration was not loaded")
 
 
@@ -44,16 +51,16 @@ def db_connection(request):
     """
     # We need a fresh database connection for each of the two `params`.
     # Otherwise, the first test of the parameter run second will fail.
-    engine = sa.create_engine(config.DATABASE_URI)
+    engine = sa.create_engine(pkg_config.DATABASE_URI)
     connection = engine.connect()
 
     if request.param == "all_at_once":
         with connection.begin():
-            connection.execute(sa.text(f"CREATE SCHEMA {config.CLEAN_SCHEMA};"))
+            connection.execute(sa.text(f"CREATE SCHEMA {pkg_config.CLEAN_SCHEMA};"))
             db.Base.metadata.create_all(connection)
     else:
-        cfg = migrations_config.Config("alembic.ini")
-        migrations_cmd.upgrade(cfg, "head")
+        cfg = alembic_config.Config("alembic.ini")
+        alembic_cmd.upgrade(cfg, "head")
 
     try:
         yield connection
@@ -64,13 +71,15 @@ def db_connection(request):
         connection.close()
 
         with engine.begin() as cleanup:
-            cleanup.execute(sa.text(f"DROP SCHEMA {config.CLEAN_SCHEMA} CASCADE;"))
+            cleanup.execute(sa.text(f"DROP SCHEMA {pkg_config.CLEAN_SCHEMA} CASCADE;"))
 
             if request.param == "sequentially":
-                tmp_alembic_version = f"{config.ALEMBIC_TABLE}_{config.CLEAN_SCHEMA}"
+                tmp_alembic_version = (
+                    f"{pkg_config.ALEMBIC_TABLE}_{pkg_config.CLEAN_SCHEMA}"
+                )
                 cleanup.execute(
                     sa.text(
-                        f"DROP TABLE {config.ALEMBIC_TABLE_SCHEMA}.{tmp_alembic_version};",  # noqa:E501
+                        f"DROP TABLE {pkg_config.ALEMBIC_TABLE_SCHEMA}.{tmp_alembic_version};",  # noqa:E501
                     ),
                 )
 
@@ -100,27 +109,3 @@ def db_session(db_connection):
         session.close()
 
         transaction.rollback()
-
-
-# Import the fixtures from the `fake_data` sub-package.
-
-make_address = fake_data.make_address
-make_courier = fake_data.make_courier
-make_customer = fake_data.make_customer
-make_order = fake_data.make_order
-make_replay_order = fake_data.make_replay_order
-make_restaurant = fake_data.make_restaurant
-
-address = fake_data.address
-city = fake_data.city
-city_data = fake_data.city_data
-courier = fake_data.courier
-customer = fake_data.customer
-order = fake_data.order
-pre_order = fake_data.pre_order
-replayed_order = fake_data.replayed_order
-restaurant = fake_data.restaurant
-grid = fake_data.grid
-pixel = fake_data.pixel
-simulation = fake_data.simulation
-simulation_data = fake_data.simulation_data

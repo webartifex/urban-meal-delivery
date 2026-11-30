@@ -5,9 +5,9 @@ import datetime as dt
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql as psql
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 
@@ -233,7 +233,7 @@ class Order(meta.Base):
         nullable=True,
     )
     logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
-        postgresql.DOUBLE_PRECISION,
+        psql.DOUBLE_PRECISION,
         nullable=True,
     )
     logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
@@ -766,7 +766,7 @@ class Order(meta.Base):
             reverse=reverse,
             start_tooltip=start_tooltip,
             end_tooltip=end_tooltip,
-            start_color=config.RESTAURANT_COLOR,
-            end_color=config.CUSTOMER_COLOR,
-            path_color=config.NEUTRAL_COLOR,
+            start_color=pkg_config.RESTAURANT_COLOR,
+            end_color=pkg_config.CUSTOMER_COLOR,
+            path_color=pkg_config.NEUTRAL_COLOR,
         )
