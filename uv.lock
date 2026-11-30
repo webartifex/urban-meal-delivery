@@ -3827,6 +3827,19 @@ wheels = [
 ]
 
 [[package]]
+name = "tryceratops"
+version = "2.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2a/d3/43c2c190bb6b01decc92d87538b451d7fe8070aaaf18aa1e166bf432754e/tryceratops-2.4.1.tar.gz", hash = "sha256:fbfc14650004e27cd1e55ebb7c76b43ced04a4d3b4cbe42aac9d71e4623ed84d", size = 20595, upload-time = "2024-10-30T16:42:40.97Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/27/b5/88caeba349f17b7fd37b61bc88f81c138b3b5149b4e2a9deec66eaad1bdb/tryceratops-2.4.1-py3-none-any.whl", hash = "sha256:271b92367be89b243918a56361618607d2a9aa4aa4ba766ecfabd5f98c00480c", size = 27378, upload-time = "2024-10-30T16:42:38.914Z" },
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3952,6 +3965,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pydoclint", extra = ["flake8"] },
     { name = "ruff" },
+    { name = "tryceratops" },
 ]
 docs = [
     { name = "sphinx" },
@@ -4030,6 +4044,7 @@ dev = [
     { name = "pre-commit", specifier = ">=4.7.0,<5.0.0" },
     { name = "pydoclint", extras = ["flake8"], specifier = ">=0.12.0,<0.13.0" },
     { name = "ruff", specifier = ">=0.17.6,<0.18.0" },
+    { name = "tryceratops", specifier = ">=2.4.1,<3.0.0" },
 ]
 docs = [
     { name = "sphinx", specifier = ">=9.2.0,<10.0.0" },

@@ -223,6 +223,7 @@ def lint_code(session: nox.Session) -> None:
         "pep8-naming",
         "pydoclint[flake8]",
         "ruff",
+        "tryceratops",
     )
 
     # Interpret extra arguments as `locations` of source files
