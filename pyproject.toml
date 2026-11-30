@@ -544,6 +544,8 @@ banned-from = [
 
 [tool.ruff.lint.flake8-import-conventions.extend-aliases]
 
+"click.core" = "cli_core"
+"click.testing" = "cli_testing"
 "collections.abc" = "cabc"
 "geopy.distance" = "geo_distance"
 "googlemaps" = "gm"

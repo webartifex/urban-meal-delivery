@@ -1,10 +1,10 @@
 """Fixture for testing the CLI scripts."""
 
 import pytest
-from click import testing as click_testing
+from click import testing as cli_testing
 
 
 @pytest.fixture
-def cli() -> click_testing.CliRunner:
+def cli() -> cli_testing.CliRunner:
     """Initialize Click's CLI Test Runner."""
-    return click_testing.CliRunner()
+    return cli_testing.CliRunner()
