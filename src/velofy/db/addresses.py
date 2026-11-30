@@ -197,7 +197,7 @@ class Address(meta.Base):
         Returns:
             `.city.map` for convenience in interactive usage
         """
-        defaults = {
+        defaults: dict[str, Any] = {
             "color": f"{config.NEUTRAL_COLOR}",
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }
