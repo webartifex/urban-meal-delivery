@@ -42,7 +42,7 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
             .count()
         )
         click.echo(
-            f"=> assigned {n_assigned} out of {len(city.addresses)} addresses in {city.name}",  # noqa:E501
+            f"=> Assigned {n_assigned} out of {len(city.addresses)} addresses in {city.name}",  # noqa:E501
         )
 
     db.session.commit()

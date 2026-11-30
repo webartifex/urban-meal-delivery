@@ -105,7 +105,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
             customer=make_customer(),  # assume a unique `Customer` per order
             courier=courier,
             pickup_address=restaurant.address,  # no `Address` history
-            delivery_address=make_address(),  # unique `Customer` => new `Address`
+            delivery_address=make_address(),  # unique `Customer` => New `Address`
             **kwargs,
         )
 

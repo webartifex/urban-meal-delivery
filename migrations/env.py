@@ -24,7 +24,7 @@ def include_object(obj, _name, type_, _reflected, _compare_to):
     """Only include the clean schema into --autogenerate migrations."""
     return not (
         type_ in {"table", "column"}
-        and hasattr(obj, "schema")  # => fix for rare edge case
+        and hasattr(obj, "schema")  # => Fix for rare edge case
         and obj.schema != pkg_config.CLEAN_SCHEMA
     )
 

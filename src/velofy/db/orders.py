@@ -528,7 +528,7 @@ class Order(meta.Base):
     def corrected(self) -> bool:
         """If any timestamp was corrected as compared to the original data."""
         return bool(
-            self.scheduled_delivery_at_corrected  # => too much logic
+            self.scheduled_delivery_at_corrected  # => Too much logic
             or self.cancelled_at_corrected
             or self.restaurant_notified_at_corrected
             or self.restaurant_confirmed_at_corrected

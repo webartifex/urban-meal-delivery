@@ -57,7 +57,7 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
         decomposed_training_ts = methods.decomposition.stl(
             time_series=training_ts,
             frequency=frequency,
-            # "Periodic" `ns` parameter => same seasonal component value
+            # "Periodic" `ns` parameter => Same seasonal component value
             # for observations of the same lag.
             ns=999,
         )

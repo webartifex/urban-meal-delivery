@@ -111,7 +111,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
             raise ValueError(msg)
     else:
         nt = default_nt
-        if nt % 2 == 0:  # pragma: no cover => hard to construct edge case
+        if nt % 2 == 0:  # pragma: no cover => Hard to construct edge case
             nt += 1
 
     if nl is not None:
@@ -120,7 +120,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
             raise ValueError(msg)
     elif frequency % 2 == 0:
         nl = frequency + 1
-    else:  # pragma: no cover => hard to construct edge case
+    else:  # pragma: no cover => Hard to construct edge case
         nl = frequency
 
     if ds not in {0, 1}:
