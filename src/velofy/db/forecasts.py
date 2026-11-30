@@ -191,7 +191,7 @@ class Forecast(meta.Base):
         time_step: int,
         train_horizon: int,
         model: str,
-        data: pd.Dataframe,
+        data: pd.DataFrame,
     ) -> list[db.Forecast]:
         """Convert results from the forecasting `*Model`s into `Forecast` objects.
 
