@@ -12,7 +12,7 @@ import click
 import sqlalchemy as sa
 from sqlalchemy.orm import exc as orm_exc
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.console import decorators
 from velofy.forecasts import timify
@@ -77,15 +77,15 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
         if grid.side_length == side_length:
             break
     else:
-        click.echo(f"SIDE_LENGTH must be in {config.GRID_SIDE_LENGTHS}")
+        click.echo(f"SIDE_LENGTH must be in {pkg_config.GRID_SIDE_LENGTHS}")
         sys.exit(1)
 
-    if time_step not in config.TIME_STEPS:
-        click.echo(f"TIME_STEP must be in {config.TIME_STEPS}")
+    if time_step not in pkg_config.TIME_STEPS:
+        click.echo(f"TIME_STEP must be in {pkg_config.TIME_STEPS}")
         sys.exit(1)
 
-    if train_horizon not in config.TRAIN_HORIZONS:
-        click.echo(f"TRAIN_HORIZON must be in {config.TRAIN_HORIZONS}")
+    if train_horizon not in pkg_config.TRAIN_HORIZONS:
+        click.echo(f"TRAIN_HORIZON must be in {pkg_config.TRAIN_HORIZONS}")
         sys.exit(1)
 
     click.echo(
@@ -140,9 +140,9 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
                 predict_day.year,
                 predict_day.month,
                 predict_day.day,
-                config.SERVICE_START,
+                pkg_config.SERVICE_START,
             )
-            while predict_at.hour < config.SERVICE_END:
+            while predict_at.hour < pkg_config.SERVICE_END:
                 model.make_forecast(
                     pixel=pixel,
                     predict_at=predict_at,

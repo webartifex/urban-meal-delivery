@@ -558,6 +558,7 @@ banned-from = [
 "sqlalchemy.ext.hybrid" = "sa_hybrid"
 "statsmodels.tsa.api" = "tsa"
 "typing" = "t"
+"velofy.config" = "pkg_config"
 
 
 [tool.ruff.lint.isort]  # aligned with [tool.isort] above

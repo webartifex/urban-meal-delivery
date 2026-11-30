@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from tests import config as test_config
-from velofy import config
+from velofy import config as pkg_config
 
 
 @pytest.fixture
@@ -221,7 +221,7 @@ class TestMakeVerticalTimeSeries:
 
         n_daily_time_steps = (
             60
-            * (config.SERVICE_END - config.SERVICE_START)
+            * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
             // test_config.LONG_TIME_STEP
         )
 
@@ -247,7 +247,7 @@ class TestMakeVerticalTimeSeries:
 
         n_daily_time_steps = (
             60
-            * (config.SERVICE_END - config.SERVICE_START)
+            * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
             // test_config.LONG_TIME_STEP
         )
 
@@ -345,7 +345,7 @@ class TestMakeRealTimeTimeSeries:
             good_predict_at.year,
             good_predict_at.month,
             good_predict_at.day,
-            config.SERVICE_START,
+            pkg_config.SERVICE_START,
             0,
         )
         result = order_history.make_realtime_ts(
@@ -358,7 +358,7 @@ class TestMakeRealTimeTimeSeries:
 
         n_daily_time_steps = (
             60
-            * (config.SERVICE_END - config.SERVICE_START)
+            * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
             // test_config.LONG_TIME_STEP
         )
 
@@ -395,11 +395,13 @@ class TestMakeRealTimeTimeSeries:
 
         n_daily_time_steps = (
             60
-            * (config.SERVICE_END - config.SERVICE_START)
+            * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
             // test_config.LONG_TIME_STEP
         )
         n_time_steps_before = (
-            60 * (test_config.NOON - config.SERVICE_START) // test_config.LONG_TIME_STEP
+            60
+            * (test_config.NOON - pkg_config.SERVICE_START)
+            // test_config.LONG_TIME_STEP
         )
 
         assert (
@@ -427,7 +429,7 @@ class TestMakeRealTimeTimeSeries:
 
         n_daily_time_steps = (
             60
-            * (config.SERVICE_END - config.SERVICE_START)
+            * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
             // test_config.LONG_TIME_STEP
         )
 

@@ -7,7 +7,7 @@ import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 
@@ -766,7 +766,7 @@ class Order(meta.Base):
             reverse=reverse,
             start_tooltip=start_tooltip,
             end_tooltip=end_tooltip,
-            start_color=config.RESTAURANT_COLOR,
-            end_color=config.CUSTOMER_COLOR,
-            path_color=config.NEUTRAL_COLOR,
+            start_color=pkg_config.RESTAURANT_COLOR,
+            end_color=pkg_config.CUSTOMER_COLOR,
+            path_color=pkg_config.NEUTRAL_COLOR,
         )

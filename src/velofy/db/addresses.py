@@ -12,7 +12,7 @@ from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 from sqlalchemy.ext import hybrid as sa_hybrid
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy.db import meta
 from velofy.db import utils
 
@@ -198,7 +198,7 @@ class Address(meta.Base):
             `.city.map` for convenience in interactive usage
         """
         defaults: dict[str, t.Any] = {
-            "color": f"{config.NEUTRAL_COLOR}",
+            "color": f"{pkg_config.NEUTRAL_COLOR}",
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }
         defaults.update(kwargs)

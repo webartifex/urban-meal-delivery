@@ -14,7 +14,7 @@ from geopy import distance as geo_distance
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 from velofy.db import utils
@@ -219,7 +219,7 @@ class Path(meta.Base):
         if self.bicycle_distance is not None:
             return
 
-        client = gm.Client(config.GOOGLE_MAPS_API_KEY)
+        client = gm.Client(pkg_config.GOOGLE_MAPS_API_KEY)
         response = client.directions(
             origin=self.first_address.location.lat_lng,
             destination=self.second_address.location.lat_lng,

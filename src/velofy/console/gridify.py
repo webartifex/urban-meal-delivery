@@ -2,7 +2,7 @@
 
 import click
 
-from velofy import config
+from velofy import config as pkg_config
 from velofy import db
 from velofy.console import decorators
 
@@ -26,7 +26,7 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
     for city in cities:
         click.echo(f"\nCreating grids for {city.name}")
 
-        for side_length in config.GRID_SIDE_LENGTHS:
+        for side_length in pkg_config.GRID_SIDE_LENGTHS:
             click.echo(f"Creating grid with a side length of {side_length} meters")
 
             grid = db.Grid.gridify(city=city, side_length=side_length)
