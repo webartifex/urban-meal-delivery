@@ -214,6 +214,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-return",
         "flake8-sfs",
         "flake8-simplify",
+        "flake8-tidy-imports",
         "flake8-todos",
         "flake8-unused-arguments",
         "isort",
