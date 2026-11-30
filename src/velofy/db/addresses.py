@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import functools
-from typing import Any
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -185,7 +185,7 @@ class Address(meta.Base):
         """Shortcut to the `.city.map` object."""
         return self.city.map
 
-    def draw(self, **kwargs: Any) -> folium.Map:  # pragma: no cover
+    def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw the address on the `.city.map`.
 
         By default, addresses are shown as black dots.
@@ -197,7 +197,7 @@ class Address(meta.Base):
         Returns:
             `.city.map` for convenience in interactive usage
         """
-        defaults: dict[str, Any] = {
+        defaults: dict[str, t.Any] = {
             "color": f"{config.NEUTRAL_COLOR}",
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }

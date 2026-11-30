@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -136,7 +136,7 @@ class Grid(meta.Base):
         """Shortcut to the `.city.map` object."""
         return self.city.map
 
-    def draw(self, **kwargs: Any) -> folium.Map:  # pragma: no cover
+    def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw all pixels in the grid.
 
         Args:
