@@ -112,8 +112,8 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
             .filter(db.Grid.side_length == side_length)
             .filter(db.Forecast.time_step == time_step)
             .filter(db.Forecast.train_horizon == train_horizon)
-            .first()
-        )[0]
+            .scalar()
+        )
         # ... or start `train_horizon` weeks after the first `Order`
         # if no `Forecast`s are in the database yet.
         if last_predict_at is None:
