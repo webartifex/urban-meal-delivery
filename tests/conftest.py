@@ -27,10 +27,12 @@ pytest_plugins = [
 # The TESTING environment variable is set
 # in pyproject.toml in pytest's config section.
 if not os.getenv("TESTING"):
-    raise RuntimeError("Tests must be executed with TESTING set in the environment")
+    msg = "Tests must be executed with TESTING set in the environment"
+    raise RuntimeError(msg)
 
 if not pkg_config.TESTING:
-    raise RuntimeError("The testing configuration was not loaded")
+    msg = "The testing configuration was not loaded"
+    raise RuntimeError(msg)
 
 
 @pytest.fixture(scope="session", params=["all_at_once", "sequentially"])

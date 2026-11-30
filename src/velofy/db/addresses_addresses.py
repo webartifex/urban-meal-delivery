@@ -270,7 +270,8 @@ class Path(meta.Base):
         underlying attributes (i.e., `._directions`) are to be changed.
         """
         if not self._directions:
-            raise RuntimeError("_directions is not set")
+            msg = "_directions is not set"
+            raise RuntimeError(msg)
 
         points = [utils.Location(*point) for point in json.loads(self._directions)]
         for point in points:

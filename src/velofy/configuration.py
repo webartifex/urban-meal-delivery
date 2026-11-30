@@ -115,7 +115,8 @@ def make_config(env: str = "production") -> Config:
     elif env.strip().lower() == "testing":
         config = TestingConfig()
     else:
-        raise ValueError("Must be either 'production' or 'testing'")
+        msg = "Must be either 'production' or 'testing'"
+        raise ValueError(msg)
 
     # Without a PostgreSQL database the package cannot work.
     # As pytest sets the "TESTING" environment variable explicitly,

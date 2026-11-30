@@ -37,7 +37,8 @@ class OrderHistory:
             60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
         )
         if n_daily_time_steps != int(n_daily_time_steps):  # pragma: no cover
-            raise RuntimeError("Internal error: configuration has invalid TIME_STEPS")
+            msg = "Internal error: configuration has invalid TIME_STEPS"
+            raise RuntimeError(msg)
         self._n_daily_time_steps = int(n_daily_time_steps)
 
         # The `_data` are populated by `.aggregate_orders()`.
@@ -193,13 +194,15 @@ class OrderHistory:
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            raise LookupError("The `pixel_id` is not in the `grid`") from None
+            msg = "The `pixel_id` is not in the `grid`"
+            raise LookupError(msg) from None
 
         first_order = intra_pixel[intra_pixel["n_orders"] > 0].index.min()
 
         # Sanity check: without an `Order`, the `Pixel` should not exist.
         if first_order is pd.NaT:  # pragma: no cover
-            raise RuntimeError("no orders in the pixel")
+            msg = "no orders in the pixel"
+            raise RuntimeError(msg)
 
         # Return a proper `datetime.datetime` object.
         return dt.datetime(
@@ -226,13 +229,15 @@ class OrderHistory:
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            raise LookupError("The `pixel_id` is not in the `grid`") from None
+            msg = "The `pixel_id` is not in the `grid`"
+            raise LookupError(msg) from None
 
         last_order = intra_pixel[intra_pixel["n_orders"] > 0].index.max()
 
         # Sanity check: without an `Order`, the `Pixel` should not exist.
         if last_order is pd.NaT:  # pragma: no cover
-            raise RuntimeError("no orders in the pixel")
+            msg = "no orders in the pixel"
+            raise RuntimeError(msg)
 
         # Return a proper `datetime.datetime` object.
         return dt.datetime(
@@ -273,10 +278,12 @@ class OrderHistory:
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            raise LookupError("The `pixel_id` is not in the `grid`") from None
+            msg = "The `pixel_id` is not in the `grid`"
+            raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
-            raise RuntimeError("Internal error: cannot predict beyond the given data")
+            msg = "Internal error: cannot predict beyond the given data"
+            raise RuntimeError(msg)
 
         # The first and last training day are just before the `predict_at` day
         # and span exactly `train_horizon` weeks covering only the times of the
@@ -307,11 +314,13 @@ class OrderHistory:
             "n_orders",
         ]
         if len(training_ts) != frequency * train_horizon:
-            raise RuntimeError("Not enough historic data for `predict_at`")
+            msg = "Not enough historic data for `predict_at`"
+            raise RuntimeError(msg)
 
         actuals_ts = intra_pixel.loc[[predict_at], "n_orders"]
         if not len(actuals_ts):  # pragma: no cover
-            raise LookupError("`predict_at` is not in the order history")
+            msg = "`predict_at` is not in the order history"
+            raise LookupError(msg)
 
         return training_ts, frequency, actuals_ts
 
@@ -345,10 +354,12 @@ class OrderHistory:
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            raise LookupError("The `pixel_id` is not in the `grid`") from None
+            msg = "The `pixel_id` is not in the `grid`"
+            raise LookupError(msg) from None
 
         if predict_day >= pkg_config.CUTOFF_DAY.date():  # pragma: no cover
-            raise RuntimeError("Internal error: cannot predict beyond the given data")
+            msg = "Internal error: cannot predict beyond the given data"
+            raise RuntimeError(msg)
 
         # The first and last training day are just before the `predict_day`
         # and span exactly `train_horizon` weeks covering all times of the day.
@@ -378,7 +389,8 @@ class OrderHistory:
             "n_orders",
         ]
         if len(training_ts) != frequency * train_horizon:
-            raise RuntimeError("Not enough historic data for `predict_day`")
+            msg = "Not enough historic data for `predict_day`"
+            raise RuntimeError(msg)
 
         first_prediction_at = dt.datetime(
             predict_day.year,
@@ -400,7 +412,8 @@ class OrderHistory:
             "n_orders",
         ]
         if not len(actuals_ts):  # pragma: no cover
-            raise LookupError("`predict_day` is not in the order history")
+            msg = "`predict_day` is not in the order history"
+            raise LookupError(msg)
 
         return training_ts, frequency, actuals_ts
 
@@ -434,10 +447,12 @@ class OrderHistory:
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            raise LookupError("The `pixel_id` is not in the `grid`") from None
+            msg = "The `pixel_id` is not in the `grid`"
+            raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
-            raise RuntimeError("Internal error: cannot predict beyond the given data")
+            msg = "Internal error: cannot predict beyond the given data"
+            raise RuntimeError(msg)
 
         # The first and last training day are just before the `predict_at` day
         # and span exactly `train_horizon` weeks covering all times of the day,
@@ -492,11 +507,13 @@ class OrderHistory:
             // self._time_step
         )
         if len(training_ts) != frequency * train_horizon + n_time_steps_on_predict_day:
-            raise RuntimeError("Not enough historic data for `predict_day`")
+            msg = "Not enough historic data for `predict_day`"
+            raise RuntimeError(msg)
 
         actuals_ts = intra_pixel.loc[[predict_at], "n_orders"]
         if not len(actuals_ts):  # pragma: no cover
-            raise LookupError("`predict_at` is not in the order history")
+            msg = "`predict_at` is not in the order history"
+            raise LookupError(msg)
 
         return training_ts, frequency, actuals_ts
 
@@ -588,6 +605,5 @@ class OrderHistory:
             # = "no demand"
             return models.TrivialModel(order_history=self)
 
-        raise RuntimeError(
-            "no rule for the given average daily demand and training horizon",
-        )
+        msg = "no rule for the given average daily demand and training horizon"
+        raise RuntimeError(msg)

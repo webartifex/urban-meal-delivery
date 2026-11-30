@@ -39,7 +39,8 @@ def predict(
     robjects.r("set.seed(42)")
 
     if training_ts.isna().any():
-        raise ValueError("`training_ts` must not contain `NaN` values")
+        msg = "`training_ts` must not contain `NaN` values"
+        raise ValueError(msg)
 
     # Copy the data from Python to R.
     robjects.globalenv["data"] = robjects.r["ts"](

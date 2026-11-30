@@ -549,9 +549,11 @@ class Order(meta.Base):
         This measures the time it took the UDP to notify the `.courier` after dispatch.
         """
         if not self.dispatch_at:
-            raise RuntimeError("dispatch_at is not set")
+            msg = "dispatch_at is not set"
+            raise RuntimeError(msg)
         if not self.courier_accepted_at:
-            raise RuntimeError("courier_accepted_at is not set")
+            msg = "courier_accepted_at is not set"
+            raise RuntimeError(msg)
         return self.courier_accepted_at - self.dispatch_at
 
     @property
@@ -561,36 +563,44 @@ class Order(meta.Base):
         A subset of `.time_to_accept`.
         """
         if not self.courier_notified_at:
-            raise RuntimeError("courier_notified_at is not set")
+            msg = "courier_notified_at is not set"
+            raise RuntimeError(msg)
         if not self.courier_accepted_at:
-            raise RuntimeError("courier_accepted_at is not set")
+            msg = "courier_accepted_at is not set"
+            raise RuntimeError(msg)
         return self.courier_accepted_at - self.courier_notified_at
 
     @property
     def time_to_pickup(self) -> dt.timedelta:
         """Time from the `.courier`'s acceptance to arrival at `.pickup_address`."""
         if not self.courier_accepted_at:
-            raise RuntimeError("courier_accepted_at is not set")
+            msg = "courier_accepted_at is not set"
+            raise RuntimeError(msg)
         if not self.reached_pickup_at:
-            raise RuntimeError("reached_pickup_at is not set")
+            msg = "reached_pickup_at is not set"
+            raise RuntimeError(msg)
         return self.reached_pickup_at - self.courier_accepted_at
 
     @property
     def time_at_pickup(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.pickup_address`."""
         if not self.reached_pickup_at:
-            raise RuntimeError("reached_pickup_at is not set")
+            msg = "reached_pickup_at is not set"
+            raise RuntimeError(msg)
         if not self.pickup_at:
-            raise RuntimeError("pickup_at is not set")
+            msg = "pickup_at is not set"
+            raise RuntimeError(msg)
         return self.pickup_at - self.reached_pickup_at
 
     @property
     def scheduled_pickup_at(self) -> dt.datetime:
         """Point in time at which the pickup was scheduled."""
         if not self.restaurant_notified_at:
-            raise RuntimeError("restaurant_notified_at is not set")
+            msg = "restaurant_notified_at is not set"
+            raise RuntimeError(msg)
         if not self.estimated_prep_duration:
-            raise RuntimeError("estimated_prep_duration is not set")
+            msg = "estimated_prep_duration is not set"
+            raise RuntimeError(msg)
         delta = dt.timedelta(seconds=self.estimated_prep_duration)
         return self.restaurant_notified_at + delta
 
@@ -605,7 +615,8 @@ class Order(meta.Base):
         Goes together with `.courier_late`.
         """
         if not self.reached_pickup_at:
-            raise RuntimeError("reached_pickup_at is not set")
+            msg = "reached_pickup_at is not set"
+            raise RuntimeError(msg)
 
         return max(
             dt.timedelta(),
@@ -623,7 +634,8 @@ class Order(meta.Base):
         Goes together with `.courier_early`.
         """
         if not self.reached_pickup_at:
-            raise RuntimeError("reached_pickup_at is not set")
+            msg = "reached_pickup_at is not set"
+            raise RuntimeError(msg)
 
         return max(
             dt.timedelta(),
@@ -641,7 +653,8 @@ class Order(meta.Base):
         Goes together with `.restaurant_late`.
         """
         if not self.pickup_at:
-            raise RuntimeError("pickup_at is not set")
+            msg = "pickup_at is not set"
+            raise RuntimeError(msg)
 
         return max(dt.timedelta(), self.scheduled_pickup_at - self.pickup_at)
 
@@ -656,7 +669,8 @@ class Order(meta.Base):
         Goes together with `.restaurant_early`.
         """
         if not self.pickup_at:
-            raise RuntimeError("pickup_at is not set")
+            msg = "pickup_at is not set"
+            raise RuntimeError(msg)
 
         return max(dt.timedelta(), self.pickup_at - self.scheduled_pickup_at)
 
@@ -664,18 +678,22 @@ class Order(meta.Base):
     def time_to_delivery(self) -> dt.timedelta:
         """Time the `.courier` took from `.pickup_address` to `.delivery_address`."""
         if not self.pickup_at:
-            raise RuntimeError("pickup_at is not set")
+            msg = "pickup_at is not set"
+            raise RuntimeError(msg)
         if not self.reached_delivery_at:
-            raise RuntimeError("reached_delivery_at is not set")
+            msg = "reached_delivery_at is not set"
+            raise RuntimeError(msg)
         return self.reached_delivery_at - self.pickup_at
 
     @property
     def time_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.delivery_address`."""
         if not self.reached_delivery_at:
-            raise RuntimeError("reached_delivery_at is not set")
+            msg = "reached_delivery_at is not set"
+            raise RuntimeError(msg)
         if not self.delivery_at:
-            raise RuntimeError("delivery_at is not set")
+            msg = "delivery_at is not set"
+            raise RuntimeError(msg)
         return self.delivery_at - self.reached_delivery_at
 
     @property
@@ -696,11 +714,14 @@ class Order(meta.Base):
         Goes together with `.delivery_late`.
         """
         if not self.scheduled:
-            raise AttributeError("Makes sense only for scheduled orders")
+            msg = "Makes sense only for scheduled orders"
+            raise AttributeError(msg)
         if not self.scheduled_delivery_at:
-            raise RuntimeError("scheduled_delivery_at is not set")
+            msg = "scheduled_delivery_at is not set"
+            raise RuntimeError(msg)
         if not self.delivery_at:
-            raise RuntimeError("delivery_at is not set")
+            msg = "delivery_at is not set"
+            raise RuntimeError(msg)
         return max(dt.timedelta(), self.scheduled_delivery_at - self.delivery_at)
 
     @property
@@ -714,22 +735,28 @@ class Order(meta.Base):
         Goes together with `.delivery_early`.
         """
         if not self.scheduled:
-            raise AttributeError("Makes sense only for scheduled orders")
+            msg = "Makes sense only for scheduled orders"
+            raise AttributeError(msg)
         if not self.scheduled_delivery_at:
-            raise RuntimeError("scheduled_delivery_at is not set")
+            msg = "scheduled_delivery_at is not set"
+            raise RuntimeError(msg)
         if not self.delivery_at:
-            raise RuntimeError("delivery_at is not set")
+            msg = "delivery_at is not set"
+            raise RuntimeError(msg)
         return max(dt.timedelta(), self.delivery_at - self.scheduled_delivery_at)
 
     @property
     def total_time(self) -> dt.timedelta:
         """Time from order placement to delivery for an `.ad_hoc` order."""
         if self.scheduled:
-            raise AttributeError("Scheduled orders have no total_time")
+            msg = "Scheduled orders have no total_time"
+            raise AttributeError(msg)
         if self.cancelled:
-            raise RuntimeError("Cancelled orders have no total_time")
+            msg = "Cancelled orders have no total_time"
+            raise RuntimeError(msg)
         if not self.delivery_at:
-            raise RuntimeError("delivery_at is not set")
+            msg = "delivery_at is not set"
+            raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
     # Other Methods
