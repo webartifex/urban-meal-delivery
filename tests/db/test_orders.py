@@ -916,6 +916,20 @@ class TestProperties:
 
         assert bool(result) is False
 
+    def test_courier_early_no_reached_pickup_at(self, order):
+        """Test `Order.courier_early` property."""
+        order.reached_pickup_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.courier_early)
+
+    def test_courier_late_no_reached_pickup_at(self, order):
+        """Test `Order.courier_late` property."""
+        order.reached_pickup_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.courier_late)
+
     def test_restaurant_early_at_pickup(self, order):
         """Test `Order.restaurant_early` property."""
         # Manipulate the attribute that determines `Order.scheduled_pickup_at`.
@@ -951,6 +965,20 @@ class TestProperties:
         result = order.restaurant_late
 
         assert bool(result) is False
+
+    def test_restaurant_early_no_pickup_at(self, order):
+        """Test `Order.restaurant_early` property."""
+        order.pickup_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.restaurant_early)
+
+    def test_restaurant_late_no_pickup_at(self, order):
+        """Test `Order.restaurant_late` property."""
+        order.pickup_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.restaurant_late)
 
     def test_time_to_delivery_no_reached_delivery_at(self, order):
         """Test `Order.time_to_delivery` property."""
@@ -1034,6 +1062,22 @@ class TestProperties:
 
         assert bool(result) is False
 
+    def test_delivery_early_no_scheduled_delivery_at(self, make_order):
+        """Test `Order.delivery_early` property."""
+        order = make_order(scheduled=True)
+        order.scheduled_delivery_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.delivery_early)
+
+    def test_delivery_early_no_delivery_at(self, make_order):
+        """Test `Order.delivery_early` property."""
+        order = make_order(scheduled=True)
+        order.delivery_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.delivery_early)
+
     def test_ad_hoc_order_cannot_be_late(self, order):
         """Test Order.delivery_late property."""
         # By default, the `OrderFactory` creates ad-hoc orders.
@@ -1060,6 +1104,22 @@ class TestProperties:
 
         assert bool(result) is False
 
+    def test_delivery_late_no_scheduled_delivery_at(self, make_order):
+        """Test `Order.delivery_late` property."""
+        order = make_order(scheduled=True)
+        order.scheduled_delivery_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.delivery_late)
+
+    def test_delivery_late_no_delivery_at(self, make_order):
+        """Test `Order.delivery_late` property."""
+        order = make_order(scheduled=True)
+        order.delivery_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
+            int(order.delivery_late)
+
     def test_no_total_time_for_scheduled_order(self, make_order):
         """Test `Order.total_time` property."""
         order = make_order(scheduled=True)
@@ -1072,6 +1132,13 @@ class TestProperties:
         order = make_order(cancel_before_pickup=True)
 
         with pytest.raises(RuntimeError, match="Cancelled"):
+            int(order.total_time)
+
+    def test_total_time_no_delivery_at(self, order):
+        """Test `Order.total_time` property."""
+        order.delivery_at = None
+
+        with pytest.raises(RuntimeError, match="not set"):
             int(order.total_time)
 
     def test_total_time_success(self, order):

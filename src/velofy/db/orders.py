@@ -604,6 +604,9 @@ class Order(meta.Base):
 
         Goes together with `.courier_late`.
         """
+        if not self.reached_pickup_at:
+            raise RuntimeError("reached_pickup_at is not set")
+
         return max(
             dt.timedelta(),
             self.scheduled_pickup_at - self.reached_pickup_at,
@@ -619,6 +622,9 @@ class Order(meta.Base):
 
         Goes together with `.courier_early`.
         """
+        if not self.reached_pickup_at:
+            raise RuntimeError("reached_pickup_at is not set")
+
         return max(
             dt.timedelta(),
             self.reached_pickup_at - self.scheduled_pickup_at,
@@ -634,6 +640,9 @@ class Order(meta.Base):
 
         Goes together with `.restaurant_late`.
         """
+        if not self.pickup_at:
+            raise RuntimeError("pickup_at is not set")
+
         return max(dt.timedelta(), self.scheduled_pickup_at - self.pickup_at)
 
     @property
@@ -646,6 +655,9 @@ class Order(meta.Base):
 
         Goes together with `.restaurant_early`.
         """
+        if not self.pickup_at:
+            raise RuntimeError("pickup_at is not set")
+
         return max(dt.timedelta(), self.pickup_at - self.scheduled_pickup_at)
 
     @property
@@ -685,6 +697,10 @@ class Order(meta.Base):
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
+        if not self.scheduled_delivery_at:
+            raise RuntimeError("scheduled_delivery_at is not set")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
         return max(dt.timedelta(), self.scheduled_delivery_at - self.delivery_at)
 
     @property
@@ -699,6 +715,10 @@ class Order(meta.Base):
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
+        if not self.scheduled_delivery_at:
+            raise RuntimeError("scheduled_delivery_at is not set")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
         return max(dt.timedelta(), self.delivery_at - self.scheduled_delivery_at)
 
     @property
@@ -708,6 +728,8 @@ class Order(meta.Base):
             raise AttributeError("Scheduled orders have no total_time")
         if self.cancelled:
             raise RuntimeError("Cancelled orders have no total_time")
+        if not self.delivery_at:
+            raise RuntimeError("delivery_at is not set")
         return self.delivery_at - self.placed_at
 
     # Other Methods
