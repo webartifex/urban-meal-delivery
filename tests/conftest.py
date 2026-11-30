@@ -12,9 +12,16 @@ from alembic import command as migrations_cmd
 from alembic import config as migrations_config
 from sqlalchemy import orm
 
-from tests.db import fake_data
 from velofy import config
 from velofy import db
+
+
+# Register the shared fixtures in `tests.db.fake_data` here,
+# as tests/console/, tests/db/, and tests/forecasts/ use them
+pytest_plugins = [
+    "tests.db.fake_data.fixture_makers",
+    "tests.db.fake_data.static_fixtures",
+]
 
 
 # The TESTING environment variable is set
@@ -100,27 +107,3 @@ def db_session(db_connection):
         session.close()
 
         transaction.rollback()
-
-
-# Import the fixtures from the `fake_data` sub-package.
-
-make_address = fake_data.make_address
-make_courier = fake_data.make_courier
-make_customer = fake_data.make_customer
-make_order = fake_data.make_order
-make_replay_order = fake_data.make_replay_order
-make_restaurant = fake_data.make_restaurant
-
-address = fake_data.address
-city = fake_data.city
-city_data = fake_data.city_data
-courier = fake_data.courier
-customer = fake_data.customer
-order = fake_data.order
-pre_order = fake_data.pre_order
-replayed_order = fake_data.replayed_order
-restaurant = fake_data.restaurant
-grid = fake_data.grid
-pixel = fake_data.pixel
-simulation = fake_data.simulation
-simulation_data = fake_data.simulation_data
