@@ -210,6 +210,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-pyproject",
         "flake8-pytest-style",
         "flake8-quotes",
+        "flake8-raise",
         "flake8-return",
         "flake8-sfs",
         "flake8-simplify",
