@@ -8,7 +8,7 @@ import os
 
 import pytest
 import sqlalchemy as sa
-from alembic import command as migrations_cmd
+from alembic import command as alembic_cmd
 from alembic import config as migrations_config
 from sqlalchemy import orm
 
@@ -60,7 +60,7 @@ def db_connection(request):
             db.Base.metadata.create_all(connection)
     else:
         cfg = migrations_config.Config("alembic.ini")
-        migrations_cmd.upgrade(cfg, "head")
+        alembic_cmd.upgrade(cfg, "head")
 
     try:
         yield connection
