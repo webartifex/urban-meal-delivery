@@ -254,6 +254,8 @@ select = [
     # ========================================
     # refurb => Modern idioms
     # "FURB",
+    # NumPy-specific rules => Modern `numpy` APIs
+    # "NPY",
     # Perflint => No performance anti-patterns
     # "PERF",
     # Pylint => Fewer bugs and simpler code
@@ -544,6 +546,8 @@ select = [
     "I",
     # flake8-import-conventions => Unified import aliases
     "ICN",
+    # NumPy-specific rules => Modern `numpy` APIs
+    "NPY",
     # Perflint => No performance anti-patterns
     "PERF",
     # Pylint => Fewer bugs and simpler code

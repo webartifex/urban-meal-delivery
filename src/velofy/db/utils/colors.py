@@ -20,14 +20,14 @@ def make_random_cmap(
     Returns:
         colormap
     """
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
 
     if bright:
         hsv_colors = [
             (
-                np.random.uniform(low=0.0, high=1),
-                np.random.uniform(low=0.2, high=1),
-                np.random.uniform(low=0.9, high=1),
+                rng.uniform(low=0.0, high=1),
+                rng.uniform(low=0.2, high=1),
+                rng.uniform(low=0.9, high=1),
             )
             for _ in range(n_colors)
         ]
@@ -40,9 +40,9 @@ def make_random_cmap(
 
         rgb_colors = [
             (
-                np.random.uniform(low=low, high=high),
-                np.random.uniform(low=low, high=high),
-                np.random.uniform(low=low, high=high),
+                rng.uniform(low=low, high=high),
+                rng.uniform(low=low, high=high),
+                rng.uniform(low=low, high=high),
             )
             for _ in range(n_colors)
         ]
