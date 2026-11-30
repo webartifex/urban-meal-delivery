@@ -630,6 +630,17 @@ select = [
     "T20",
     # pyupgrade => Modern syntax for the targeted Python version
     "UP",
+    # =====================================
+    # `flake8` only (no `ruff` counterpart)
+    # =====================================
+    # flake8-black => Complain if black would make changes
+    # "BLK",
+    # pydoclint => Docstring matches implementation
+    # "DOC",
+    # flake8-broken-line => No \ to end a line
+    # "N400",
+    # flake8-sfs => Use f-strings as the only type of string formatting
+    # "SFS",
 ]
 
 extend-ignore = [
