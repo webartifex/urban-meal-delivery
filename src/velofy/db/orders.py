@@ -1,6 +1,5 @@
 """Provide the ORM's `Order` model."""
 
-import datetime
 import datetime as dt
 
 import folium
@@ -544,7 +543,7 @@ class Order(meta.Base):
     # Timing-related properties
 
     @property
-    def time_to_accept(self) -> datetime.timedelta:
+    def time_to_accept(self) -> dt.timedelta:
         """Time until the `.courier` accepted the order.
 
         This measures the time it took the UDP to notify the `.courier` after dispatch.
@@ -556,7 +555,7 @@ class Order(meta.Base):
         return self.courier_accepted_at - self.dispatch_at
 
     @property
-    def time_to_react(self) -> datetime.timedelta:
+    def time_to_react(self) -> dt.timedelta:
         """Time the `.courier` took to accept an order.
 
         A subset of `.time_to_accept`.
@@ -568,7 +567,7 @@ class Order(meta.Base):
         return self.courier_accepted_at - self.courier_notified_at
 
     @property
-    def time_to_pickup(self) -> datetime.timedelta:
+    def time_to_pickup(self) -> dt.timedelta:
         """Time from the `.courier`'s acceptance to arrival at `.pickup_address`."""
         if not self.courier_accepted_at:
             raise RuntimeError("courier_accepted_at is not set")
@@ -577,7 +576,7 @@ class Order(meta.Base):
         return self.reached_pickup_at - self.courier_accepted_at
 
     @property
-    def time_at_pickup(self) -> datetime.timedelta:
+    def time_at_pickup(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.pickup_address`."""
         if not self.reached_pickup_at:
             raise RuntimeError("reached_pickup_at is not set")
@@ -586,71 +585,71 @@ class Order(meta.Base):
         return self.pickup_at - self.reached_pickup_at
 
     @property
-    def scheduled_pickup_at(self) -> datetime.datetime:
+    def scheduled_pickup_at(self) -> dt.datetime:
         """Point in time at which the pickup was scheduled."""
         if not self.restaurant_notified_at:
             raise RuntimeError("restaurant_notified_at is not set")
         if not self.estimated_prep_duration:
             raise RuntimeError("estimated_prep_duration is not set")
-        delta = datetime.timedelta(seconds=self.estimated_prep_duration)
+        delta = dt.timedelta(seconds=self.estimated_prep_duration)
         return self.restaurant_notified_at + delta
 
     @property
-    def courier_early(self) -> datetime.timedelta:
+    def courier_early(self) -> dt.timedelta:
         """Time by which the `.courier` is early for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.courier` is on time or late.
+        `dt.timedelta(seconds=0)` if the `.courier` is on time or late.
 
         Goes together with `.courier_late`.
         """
         return max(
-            datetime.timedelta(),
+            dt.timedelta(),
             self.scheduled_pickup_at - self.reached_pickup_at,
         )
 
     @property
-    def courier_late(self) -> datetime.timedelta:
+    def courier_late(self) -> dt.timedelta:
         """Time by which the `.courier` is late for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.courier` is on time or early.
+        `dt.timedelta(seconds=0)` if the `.courier` is on time or early.
 
         Goes together with `.courier_early`.
         """
         return max(
-            datetime.timedelta(),
+            dt.timedelta(),
             self.reached_pickup_at - self.scheduled_pickup_at,
         )
 
     @property
-    def restaurant_early(self) -> datetime.timedelta:
+    def restaurant_early(self) -> dt.timedelta:
         """Time by which the `.restaurant` is early for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.restaurant` is on time or late.
+        `dt.timedelta(seconds=0)` if the `.restaurant` is on time or late.
 
         Goes together with `.restaurant_late`.
         """
-        return max(datetime.timedelta(), self.scheduled_pickup_at - self.pickup_at)
+        return max(dt.timedelta(), self.scheduled_pickup_at - self.pickup_at)
 
     @property
-    def restaurant_late(self) -> datetime.timedelta:
+    def restaurant_late(self) -> dt.timedelta:
         """Time by which the `.restaurant` is late for pickup.
 
         Measured relative to `.scheduled_pickup_at`.
 
-        `datetime.timedelta(seconds=0)` if the `.restaurant` is on time or early.
+        `dt.timedelta(seconds=0)` if the `.restaurant` is on time or early.
 
         Goes together with `.restaurant_early`.
         """
-        return max(datetime.timedelta(), self.pickup_at - self.scheduled_pickup_at)
+        return max(dt.timedelta(), self.pickup_at - self.scheduled_pickup_at)
 
     @property
-    def time_to_delivery(self) -> datetime.timedelta:
+    def time_to_delivery(self) -> dt.timedelta:
         """Time the `.courier` took from `.pickup_address` to `.delivery_address`."""
         if not self.pickup_at:
             raise RuntimeError("pickup_at is not set")
@@ -659,7 +658,7 @@ class Order(meta.Base):
         return self.reached_delivery_at - self.pickup_at
 
     @property
-    def time_at_delivery(self) -> datetime.timedelta:
+    def time_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.delivery_address`."""
         if not self.reached_delivery_at:
             raise RuntimeError("reached_delivery_at is not set")
@@ -668,42 +667,42 @@ class Order(meta.Base):
         return self.delivery_at - self.reached_delivery_at
 
     @property
-    def courier_waited_at_delivery(self) -> datetime.timedelta:
+    def courier_waited_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` waited at the `.delivery_address`."""
         if self._courier_waited_at_delivery:
             return self.time_at_delivery
-        return datetime.timedelta()
+        return dt.timedelta()
 
     @property
-    def delivery_early(self) -> datetime.timedelta:
+    def delivery_early(self) -> dt.timedelta:
         """Time by which a `.scheduled` order was early.
 
         Measured relative to `.scheduled_delivery_at`.
 
-        `datetime.timedelta(seconds=0)` if the delivery is on time or late.
+        `dt.timedelta(seconds=0)` if the delivery is on time or late.
 
         Goes together with `.delivery_late`.
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
-        return max(datetime.timedelta(), self.scheduled_delivery_at - self.delivery_at)
+        return max(dt.timedelta(), self.scheduled_delivery_at - self.delivery_at)
 
     @property
-    def delivery_late(self) -> datetime.timedelta:
+    def delivery_late(self) -> dt.timedelta:
         """Time by which a `.scheduled` order was late.
 
         Measured relative to `.scheduled_delivery_at`.
 
-        `datetime.timedelta(seconds=0)` if the delivery is on time or early.
+        `dt.timedelta(seconds=0)` if the delivery is on time or early.
 
         Goes together with `.delivery_early`.
         """
         if not self.scheduled:
             raise AttributeError("Makes sense only for scheduled orders")
-        return max(datetime.timedelta(), self.delivery_at - self.scheduled_delivery_at)
+        return max(dt.timedelta(), self.delivery_at - self.scheduled_delivery_at)
 
     @property
-    def total_time(self) -> datetime.timedelta:
+    def total_time(self) -> dt.timedelta:
         """Time from order placement to delivery for an `.ad_hoc` order."""
         if self.scheduled:
             raise AttributeError("Scheduled orders have no total_time")
