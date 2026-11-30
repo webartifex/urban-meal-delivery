@@ -27,8 +27,9 @@ import itertools
 import os
 import pathlib
 import tempfile
+from collections.abc import Generator
 from collections.abc import Mapping
-from typing import Any, Generator
+from typing import Any
 
 import nox
 from nox.sessions import Session

@@ -5,7 +5,6 @@ from __future__ import annotations
 import functools
 import itertools
 import json
-from typing import List, Tuple
 
 import folium
 import googlemaps as gm
@@ -127,7 +126,7 @@ class Path(meta.Base):
         cls,
         *addresses: db.Address,
         google_maps: bool = False,
-    ) -> List[Path]:
+    ) -> list[Path]:
         """Calculate pair-wise paths for `Address` objects.
 
         This is the main constructor method for the class.
@@ -239,7 +238,7 @@ class Path(meta.Base):
         # get from A to B. As a step's "start_location" may equal the previous step's
         # "end_location", we use an `OrderedSet` to find the unique latitude-longitude
         # pairs that make up the path from `.first_address` to `.second_address`.
-        steps: ordered_set.OrderedSet[Tuple[float, float]] = ordered_set.OrderedSet()
+        steps: ordered_set.OrderedSet[tuple[float, float]] = ordered_set.OrderedSet()
         for step in route["steps"]:
             steps.add(
                 (step["start_location"]["lat"], step["start_location"]["lng"]),
@@ -262,7 +261,7 @@ class Path(meta.Base):
         return self.first_address.city.map
 
     @functools.cached_property
-    def waypoints(self) -> List[utils.Location]:
+    def waypoints(self) -> list[utils.Location]:
         """The couriers' route from `.first_address` to `.second_address`.
 
         The returned `Location`s all relate to `.first_address.city.southwest`.

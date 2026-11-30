@@ -5,7 +5,6 @@ using the `rpy2` library.
 """
 
 import math
-from typing import Optional
 
 import pandas as pd
 from rpy2 import robjects
@@ -17,14 +16,14 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
     *,
     frequency: int,
     ns: int,
-    nt: Optional[int] = None,
-    nl: Optional[int] = None,
+    nt: int | None = None,
+    nl: int | None = None,
     ds: int = 0,
     dt: int = 1,
     dl: int = 1,
-    js: Optional[int] = None,
-    jt: Optional[int] = None,
-    jl: Optional[int] = None,
+    js: int | None = None,
+    jt: int | None = None,
+    jl: int | None = None,
     ni: int = 2,
     no: int = 0,
 ) -> pd.DataFrame:

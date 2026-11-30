@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import functools
-from typing import List
 
 import folium
 import sqlalchemy as sa
@@ -131,7 +130,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> List[db.Restaurant]:  # pragma: no cover
+    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
         return (
             db.session.query(db.Restaurant)

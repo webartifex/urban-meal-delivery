@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Tuple
 
 import pandas as pd
 import sqlalchemy as sa
@@ -244,7 +243,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a horizontal time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -316,7 +315,7 @@ class OrderHistory:
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a vertical time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -405,7 +404,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> Tuple[pd.Series, int, pd.Series]:
+    ) -> tuple[pd.Series, int, pd.Series]:
         """Slice a vertical real-time time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used

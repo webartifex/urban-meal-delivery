@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import utm
 
 
@@ -38,8 +36,8 @@ class Location:
         self._zone = zone
         self._band = band.upper()
 
-        self._normalized_easting: Optional[int] = None
-        self._normalized_northing: Optional[int] = None
+        self._normalized_easting: int | None = None
+        self._normalized_northing: int | None = None
 
     def __repr__(self) -> str:
         """A non-literal text representation in the UTM system.
@@ -72,7 +70,7 @@ class Location:
         return self._longitude
 
     @property
-    def lat_lng(self) -> Tuple[float, float]:
+    def lat_lng(self) -> tuple[float, float]:
         """The `.latitude` and `.longitude` as a 2-`tuple`."""
         return self._latitude, self._longitude
 
@@ -92,7 +90,7 @@ class Location:
         return f"{self._zone}{self._band}"
 
     @property
-    def zone_details(self) -> Tuple[int, str]:
+    def zone_details(self) -> tuple[int, str]:
         """The UTM zone of the location as the zone number and the band."""
         return self._zone, self._band
 
