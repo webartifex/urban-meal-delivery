@@ -191,6 +191,7 @@ def lint_code(session: nox.Session) -> None:
         # because otherwise it treats missing packages as `Any`
         ".",
         "flake8",
+        "flake8-2020",
         "flake8-annotations",
         "flake8-bandit",
         "flake8-black",
