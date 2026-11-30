@@ -2,7 +2,7 @@
 
 import json
 
-import googlemaps
+import googlemaps as gm
 import pytest
 import sqlalchemy as sa
 from geopy import distance
@@ -635,7 +635,7 @@ class TestSyncWithGoogleMaps:
         def directions(_self, *_args, **_kwargs):
             return api_response
 
-        monkeypatch.setattr(googlemaps.Client, "directions", directions)
+        monkeypatch.setattr(gm.Client, "directions", directions)
 
     def test_sync_instances_with_google_maps(self, path):
         """Call the method for a `Path` object without Google data."""

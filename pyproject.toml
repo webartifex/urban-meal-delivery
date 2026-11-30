@@ -545,6 +545,7 @@ banned-from = [
 [tool.ruff.lint.flake8-import-conventions.extend-aliases]
 
 "collections.abc" = "cabc"
+"googlemaps" = "gm"
 "sqlalchemy" = "sa"
 "sqlalchemy.dialects.postgresql" = "psql"
 "sqlalchemy.ext.hybrid" = "sa_hybrid"
