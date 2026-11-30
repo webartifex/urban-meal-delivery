@@ -21,22 +21,49 @@ class City(meta.Base):
     __tablename__ = "cities"
 
     # Generic columns
-    id = sa.Column(
+    id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
         autoincrement=False,
     )
-    name = sa.Column(sa.Unicode(length=10), nullable=False)
-    kml = sa.Column(sa.UnicodeText, nullable=False)
+    name: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=10),
+        nullable=False,
+    )
+    kml: orm.Mapped[str] = orm.mapped_column(
+        sa.UnicodeText,
+        nullable=False,
+    )
 
     # Google Maps related columns
-    center_latitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    center_longitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    northeast_latitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    northeast_longitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    southwest_latitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    southwest_longitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    initial_zoom = sa.Column(sa.SmallInteger, nullable=False)
+    center_latitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    center_longitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    northeast_latitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    northeast_longitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    southwest_latitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    southwest_longitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    initial_zoom: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Relationships
     addresses = orm.relationship("Address", back_populates="city")

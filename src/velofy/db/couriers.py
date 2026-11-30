@@ -1,5 +1,7 @@
 """Provide the ORM's `Courier` model."""
 
+import datetime as dt
+
 import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql
@@ -13,13 +15,36 @@ class Courier(meta.Base):
     __tablename__ = "couriers"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=False)
-    created_at = sa.Column(sa.DateTime, nullable=False)
-    vehicle = sa.Column(sa.Unicode(length=10), nullable=False)
-    historic_speed = sa.Column("speed", postgresql.DOUBLE_PRECISION, nullable=False)
-    capacity = sa.Column(sa.SmallInteger, nullable=False)
-    pay_per_hour = sa.Column(sa.SmallInteger, nullable=False)
-    pay_per_order = sa.Column(sa.SmallInteger, nullable=False)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
+    created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+    )
+    vehicle: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=10),
+        nullable=False,
+    )
+    historic_speed: orm.Mapped[float] = orm.mapped_column(
+        "speed",
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    capacity: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    pay_per_hour: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    pay_per_order: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Constraints
     __table_args__ = (

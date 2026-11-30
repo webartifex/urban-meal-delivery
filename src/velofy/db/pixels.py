@@ -28,10 +28,26 @@ class Pixel(meta.Base):
     __tablename__ = "pixels"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=True)
-    grid_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    n_x = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    n_y = sa.Column(sa.SmallInteger, nullable=False, index=True)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    grid_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    n_x: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    n_y: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
 
     # Constraints
     __table_args__ = (

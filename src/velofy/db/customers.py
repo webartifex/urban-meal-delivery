@@ -17,7 +17,11 @@ class Customer(meta.Base):
     __tablename__ = "customers"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=False)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""

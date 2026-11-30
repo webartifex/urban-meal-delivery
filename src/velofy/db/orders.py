@@ -1,6 +1,7 @@
 """Provide the ORM's `Order` model."""
 
 import datetime
+import datetime as dt
 
 import folium
 import sqlalchemy as sa
@@ -18,64 +19,228 @@ class Order(meta.Base):
     __tablename__ = "orders"
 
     # Generic columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=False)
-    _delivery_id = sa.Column("delivery_id", sa.Integer, index=True, unique=True)
-    customer_id = sa.Column(sa.Integer, nullable=False, index=True)
-    placed_at = sa.Column(sa.DateTime, nullable=False, index=True)
-    ad_hoc = sa.Column(sa.Boolean, nullable=False)
-    scheduled_delivery_at = sa.Column(sa.DateTime, index=True)
-    scheduled_delivery_at_corrected = sa.Column(sa.Boolean, index=True)
-    first_estimated_delivery_at = sa.Column(sa.DateTime)
-    cancelled = sa.Column(sa.Boolean, nullable=False, index=True)
-    cancelled_at = sa.Column(sa.DateTime)
-    cancelled_at_corrected = sa.Column(sa.Boolean, index=True)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
+    _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
+        "delivery_id",
+        sa.Integer,
+        nullable=True,
+        index=True,
+        unique=True,
+    )
+    customer_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+        index=True,
+    )
+    ad_hoc: orm.Mapped[bool] = orm.mapped_column(
+        sa.Boolean,
+        nullable=False,
+    )
+    scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+        index=True,
+    )
+    scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    cancelled: orm.Mapped[bool] = orm.mapped_column(
+        sa.Boolean,
+        nullable=False,
+        index=True,
+    )
+    cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
 
     # Price-related columns
-    sub_total = sa.Column(sa.Integer, nullable=False)
-    delivery_fee = sa.Column(sa.SmallInteger, nullable=False)
-    total = sa.Column(sa.Integer, nullable=False)
+    sub_total: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+    )
+    delivery_fee: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    total: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+    )
 
     # Restaurant-related columns
-    restaurant_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    restaurant_notified_at = sa.Column(sa.DateTime)
-    restaurant_notified_at_corrected = sa.Column(sa.Boolean, index=True)
-    restaurant_confirmed_at = sa.Column(sa.DateTime)
-    restaurant_confirmed_at_corrected = sa.Column(sa.Boolean, index=True)
-    estimated_prep_duration = sa.Column(sa.Integer, index=True)
-    estimated_prep_duration_corrected = sa.Column(sa.Boolean, index=True)
-    estimated_prep_buffer = sa.Column(sa.Integer, nullable=False, index=True)
+    restaurant_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
 
     # Dispatch-related columns
-    courier_id = sa.Column(sa.Integer, index=True)
-    dispatch_at = sa.Column(sa.DateTime)
-    dispatch_at_corrected = sa.Column(sa.Boolean, index=True)
-    courier_notified_at = sa.Column(sa.DateTime)
-    courier_notified_at_corrected = sa.Column(sa.Boolean, index=True)
-    courier_accepted_at = sa.Column(sa.DateTime)
-    courier_accepted_at_corrected = sa.Column(sa.Boolean, index=True)
-    utilization = sa.Column(sa.SmallInteger, nullable=False)
+    courier_id: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+        nullable=True,
+        index=True,
+    )
+    dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    utilization: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Pickup-related columns
-    pickup_address_id = sa.Column(sa.Integer, nullable=False, index=True)
-    reached_pickup_at = sa.Column(sa.DateTime)
-    pickup_at = sa.Column(sa.DateTime)
-    pickup_at_corrected = sa.Column(sa.Boolean, index=True)
-    pickup_not_confirmed = sa.Column(sa.Boolean)
-    left_pickup_at = sa.Column(sa.DateTime)
-    left_pickup_at_corrected = sa.Column(sa.Boolean, index=True)
+    pickup_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+    )
+    left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
 
     # Delivery-related columns
-    delivery_address_id = sa.Column(sa.Integer, nullable=False, index=True)
-    reached_delivery_at = sa.Column(sa.DateTime)
-    delivery_at = sa.Column(sa.DateTime)
-    delivery_at_corrected = sa.Column(sa.Boolean, index=True)
-    delivery_not_confirmed = sa.Column(sa.Boolean)
-    _courier_waited_at_delivery = sa.Column("courier_waited_at_delivery", sa.Boolean)
+    delivery_address_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+        nullable=True,
+    )
+    delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+        index=True,
+    )
+    delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+        nullable=True,
+    )
+    _courier_waited_at_delivery: orm.Mapped[bool | None] = orm.mapped_column(
+        "courier_waited_at_delivery",
+        sa.Boolean,
+        nullable=True,
+    )
 
     # Statistical columns
-    logged_delivery_distance = sa.Column(sa.SmallInteger, nullable=True)
-    logged_avg_speed = sa.Column(postgresql.DOUBLE_PRECISION, nullable=True)
-    logged_avg_speed_distance = sa.Column(sa.SmallInteger, nullable=True)
+    logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
+    logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=True,
+    )
+    logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (

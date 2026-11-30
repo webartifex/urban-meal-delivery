@@ -15,11 +15,26 @@ class ReplaySimulation(meta.Base):
     __tablename__ = "replay_simulations"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=True)
-    city_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    strategy = sa.Column(sa.Unicode(length=100), nullable=False, index=True)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=True,
+    )
+    city_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    strategy: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=100),
+        nullable=False,
+        index=True,
+    )
     # `.run` may be used as random seed.
-    run = sa.Column(sa.SmallInteger, nullable=False)
+    run: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
 
     # Constraints
     __table_args__ = (

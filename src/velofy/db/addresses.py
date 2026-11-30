@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import functools
 from typing import Any
 
@@ -22,17 +23,56 @@ class Address(meta.Base):
     __tablename__ = "addresses"
 
     # Columns
-    id = sa.Column(sa.Integer, primary_key=True, autoincrement=False)
-    primary_id = sa.Column(sa.Integer, nullable=False, index=True)
-    created_at = sa.Column(sa.DateTime, nullable=False)
-    place_id = sa.Column(sa.Unicode(length=120), nullable=False, index=True)
-    latitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    longitude = sa.Column(postgresql.DOUBLE_PRECISION, nullable=False)
-    city_id = sa.Column(sa.SmallInteger, nullable=False, index=True)
-    city_name = sa.Column("city", sa.Unicode(length=25), nullable=False)
-    zip_code = sa.Column(sa.Integer, nullable=False, index=True)
-    street = sa.Column(sa.Unicode(length=80), nullable=False)
-    floor = sa.Column(sa.SmallInteger)
+    id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        primary_key=True,
+        autoincrement=False,
+    )
+    primary_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
+        sa.DateTime,
+        nullable=False,
+    )
+    place_id: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=120),
+        nullable=False,
+        index=True,
+    )
+    latitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    longitude: orm.Mapped[float] = orm.mapped_column(
+        postgresql.DOUBLE_PRECISION,
+        nullable=False,
+    )
+    city_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        index=True,
+    )
+    city_name: orm.Mapped[str] = orm.mapped_column(
+        "city",
+        sa.Unicode(length=25),
+        nullable=False,
+    )
+    zip_code: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+        nullable=False,
+        index=True,
+    )
+    street: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=80),
+        nullable=False,
+    )
+    floor: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=True,
+    )
 
     # Constraints
     __table_args__ = (

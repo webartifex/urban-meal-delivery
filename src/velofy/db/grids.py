@@ -22,13 +22,20 @@ class Grid(meta.Base):
     __tablename__ = "grids"
 
     # Columns
-    id = sa.Column(
+    id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
         autoincrement=True,
     )
-    city_id = sa.Column(sa.SmallInteger, nullable=False)
-    side_length = sa.Column(sa.SmallInteger, nullable=False, unique=True)
+    city_id: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+    )
+    side_length: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+        nullable=False,
+        unique=True,
+    )
 
     # Constraints
     __table_args__ = (
