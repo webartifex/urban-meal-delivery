@@ -220,6 +220,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-unused-arguments",
         "isort",
         "mypy",
+        "pandas-stubs",
         "pandas-vet",
         "pep8-naming",
         "pydoclint[flake8]",
