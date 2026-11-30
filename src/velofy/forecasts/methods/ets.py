@@ -49,7 +49,7 @@ def predict(
         frequency=frequency,
     )
 
-    model = "ZZZ" if bool(seasonal_fit) else "ZZN"
+    model = "ZZZ" if seasonal_fit else "ZZN"
     n_steps_ahead = len(forecast_interval)
 
     # Make the predictions in R.
