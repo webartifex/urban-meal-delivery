@@ -243,6 +243,8 @@ select = [
     # ========================================
     # `ruff` only (no working `flake8` plugin)
     # ========================================
+    # refurb => Modern idioms
+    # "FURB",
     # Perflint => No performance anti-patterns
     # "PERF",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
@@ -511,6 +513,8 @@ select = [
     # =======================================
     # eradicate => no commented-out code
     "ERA",
+    # refurb => Modern idioms
+    "FURB",
     # isort => imports are sorted
     "I",
     # flake8-import-conventions => Unified import aliases
