@@ -545,6 +545,7 @@ banned-from = [
 [tool.ruff.lint.flake8-import-conventions.extend-aliases]
 
 "alembic.command" = "alembic_cmd"
+"alembic.config" = "alembic_config"
 "click.core" = "cli_core"
 "click.testing" = "cli_testing"
 "collections.abc" = "cabc"
