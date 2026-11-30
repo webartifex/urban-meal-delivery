@@ -7,14 +7,14 @@ The Jupyter notebook "research/00_r_dependencies.ipynb" can be used to install a
 R dependencies on a Ubuntu/Debian based system.
 """
 
-from rpy2.rinterface_lib import callbacks as rcallbacks
+from rpy2.rinterface_lib import callbacks as r_callbacks
 from rpy2.robjects import packages as rpackages
 
 
 # Suppress R's messages to stdout and stderr.
 # Source: https://stackoverflow.com/a/63220287
-rcallbacks.consolewrite_print = lambda *_args, **_kwargs: None  # pragma: no cover
-rcallbacks.consolewrite_warnerror = lambda *_args, **_kwargs: None  # pragma: no cover
+r_callbacks.consolewrite_print = lambda *_args, **_kwargs: None  # pragma: no cover
+r_callbacks.consolewrite_warnerror = lambda *_args, **_kwargs: None  # pragma: no cover
 
 
 # For clarity and convenience, re-raise the error that results from missing R

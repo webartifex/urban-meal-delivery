@@ -549,6 +549,7 @@ banned-from = [
 "collections.abc" = "cabc"
 "geopy.distance" = "geo_distance"
 "googlemaps" = "gm"
+"rpy2.rinterface_lib.callbacks" = "r_callbacks"
 "sqlalchemy" = "sa"
 "sqlalchemy.dialects.postgresql" = "psql"
 "sqlalchemy.ext.hybrid" = "sa_hybrid"
