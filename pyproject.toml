@@ -255,6 +255,8 @@ select = [
     # ========================================
     # `ruff` only (no working `flake8` plugin)
     # ========================================
+    # flake8-blind-except => No blind `except Exception:`
+    # "BLE",
     # refurb => Modern idioms
     # "FURB",
     # NumPy-specific rules => Modern `numpy` APIs
@@ -545,6 +547,8 @@ select = [
     # =======================================
     # Violations not covered by `flake8` above
     # =======================================
+    # flake8-blind-except => No blind `except Exception:`
+    "BLE",
     # eradicate => No commented-out code
     "ERA",
     # refurb => Modern idioms
