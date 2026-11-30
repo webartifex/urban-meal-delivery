@@ -1,6 +1,6 @@
 """Test the `OrderHistory.aggregate_orders()` method."""
 
-import datetime
+import datetime as dt
 
 import pytest
 
@@ -78,7 +78,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -112,7 +112,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -148,7 +148,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -183,15 +183,15 @@ class TestAggregateOrders:
         ad_hoc_order = make_order(
             scheduled=False,
             restaurant=restaurant,
-            placed_at=datetime.datetime(*test_config.DATE, 11, 11),
+            placed_at=dt.datetime(*test_config.DATE, 11, 11),
         )
         db_session.add(ad_hoc_order)
 
         pre_order = make_order(
             scheduled=True,
             restaurant=restaurant,
-            placed_at=datetime.datetime(*test_config.DATE, 9, 0),
-            scheduled_delivery_at=datetime.datetime(*test_config.DATE, 12, 0),
+            placed_at=dt.datetime(*test_config.DATE, 9, 0),
+            scheduled_delivery_at=dt.datetime(*test_config.DATE, 12, 0),
         )
         db_session.add(pre_order)
 
@@ -228,7 +228,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -268,7 +268,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -277,7 +277,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=datetime.datetime(
+                placed_at=dt.datetime(
                     test_config.YEAR,
                     test_config.MONTH,
                     test_config.DAY + 1,
@@ -356,7 +356,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant1,
-                placed_at=datetime.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(*test_config.DATE, hour, 11),
             )
             db_session.add(order)
 
@@ -365,7 +365,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant2,
-                placed_at=datetime.datetime(
+                placed_at=dt.datetime(
                     test_config.YEAR,
                     test_config.MONTH,
                     test_config.DAY,
@@ -378,7 +378,7 @@ class TestAggregateOrders:
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant2,
-                placed_at=datetime.datetime(
+                placed_at=dt.datetime(
                     test_config.YEAR,
                     test_config.MONTH,
                     test_config.DAY,

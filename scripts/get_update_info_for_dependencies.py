@@ -8,7 +8,7 @@ uv.lock file are out-of-date and how long ago releases were published.
 It is run as part of the "deps-upgrade-check" `nox` session.
 """
 
-import datetime
+import datetime as dt
 import http.client
 import json
 import pathlib
@@ -77,9 +77,9 @@ def get_years_since_release(
     latest_version = data["info"]["version"]
 
     release_date = infos_for_pinned_release[0]["upload_time"]
-    release_date = datetime.datetime.fromisoformat(release_date.replace("Z", "+00:00"))
+    release_date = dt.datetime.fromisoformat(release_date.replace("Z", "+00:00"))
 
-    years_since_release = (datetime.datetime.now() - release_date).days / 365.25
+    years_since_release = (dt.datetime.now() - release_date).days / 365.25
 
     return round(years_since_release, 1), latest_version
 
@@ -116,7 +116,7 @@ def make_comment(
 def write_report(lines: list[tuple[str, bool]]) -> None:
     """Write all lines to the report file and the noteworthy ones to the CLI."""
     header = f"""
-    # Created on: {datetime.date.today()}
+    # Created on: {dt.date.today()}
     #
     # The versions pinned in the uv.lock file are amended with information
     # regarding the latest available version on PyPI and the no. of years
