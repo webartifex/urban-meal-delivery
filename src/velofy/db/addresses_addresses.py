@@ -147,9 +147,9 @@ class Path(meta.Base):
         paths = []
 
         # We consider all 2-tuples of `Address`es. The symmetric graph is ...
-        for first, second in itertools.combinations(addresses, 2):
+        for pair in itertools.combinations(addresses, 2):
             # ... implicitly enforced by a precedence constraint for the `.id`s.
-            first, second = (first, second) if first.id < second.id else (second, first)
+            first, second = sorted(pair, key=lambda address: address.id)
 
             # If there is no `Path` object in the database ...
             path = (

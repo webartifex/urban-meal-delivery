@@ -253,6 +253,8 @@ select = [
     # "FURB",
     # Perflint => No performance anti-patterns
     # "PERF",
+    # Pylint => Fewer bugs and simpler code
+    # "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     # "PTH",
     # pyupgrade => Modern syntax for the targeted Python version
@@ -535,8 +537,8 @@ select = [
     "ICN",
     # Perflint => No performance anti-patterns
     "PERF",
-    # Pylint's refactoring rules => simpler and smaller functions
-    "PLR",
+    # Pylint => Fewer bugs and simpler code
+    "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     "PTH",
     # flake8-print => no `print()`
