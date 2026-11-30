@@ -552,6 +552,7 @@ banned-from = [
 "sqlalchemy" = "sa"
 "sqlalchemy.dialects.postgresql" = "psql"
 "sqlalchemy.ext.hybrid" = "sa_hybrid"
+"statsmodels.tsa.api" = "tsa"
 "typing" = "t"
 
 
