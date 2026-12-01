@@ -555,9 +555,9 @@ class OrderHistory:
         first_day = training_ts.index.min().date()
         last_day = training_ts.index.max().date()
         # `+1` as both `first_day` and `last_day` are included.
-        n_days = (last_day - first_day).days + 1
+        n_days: int = (last_day - first_day).days + 1
 
-        return round(training_ts.sum() / n_days, 1)
+        return round(float(training_ts.sum()) / n_days, 1)
 
     def choose_tactical_model(
         self,
