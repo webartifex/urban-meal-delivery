@@ -47,9 +47,18 @@ repos:
         always_run: true
         require_serial: true
 
-      - id: local-doctest
+      - id: local-test-docstrings
         name: Run the doctests
-        entry: uv run nox -s doctest
+        entry: uv run nox -s test-docstrings
+        language: unsupported
+        stages: [pre-merge-commit]
+        pass_filenames: false  # => No `--` at the end of the "entry"
+        always_run: true
+        require_serial: true
+
+      - id: local-test-types
+        name: Check the type annotations at runtime
+        entry: uv run nox -s test-types
         language: unsupported
         stages: [pre-merge-commit]
         pass_filenames: false  # => No `--` at the end of the "entry"

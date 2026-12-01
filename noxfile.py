@@ -5,7 +5,8 @@ By default, `uv run nox` runs the sessions that assure code quality:
 - "format": Format source files with `autoflake`, `black`, `flynt`, `isort`, and `ruff`
 - "lint": Lint source files with `flake8`, `isort`, `mypy`, `pyright`, and `ruff`
 - "test": Run the test suite with `pytest`
-- "doctest": Check if code snippets in the docstrings run
+- "test-docstrings": Check if code snippets in the docstrings run
+- "test-types": Run the test suite with runtime type checks by `typeguard`
 
 Further sessions run on demand with `uv run nox -s <session>`:
 
@@ -93,6 +94,19 @@ SCRIPTS_LOCATION = "scripts/"
 
 TESTS_LOCATION = "tests/"
 
+# Packages the "test" and "test-types" sessions need to run the test suite
+TEST_DEPENDENCIES = (
+    # The tests import `velofy`, so it and its dependencies must be installed
+    ".",  # => A non-editable copy as it would really be installed
+    "factory-boy",
+    "Faker",
+    "packaging",
+    "pytest",
+    "pytest-cov",
+    "pytest-env",
+    "pytest-mock",
+)
+
 # Locations that `mypy` and `pyright` always check as a whole
 TYPECHECK_LOCATIONS = (
     NOXFILE_LOCATION,
@@ -108,7 +122,6 @@ SRC_LOCATIONS = (
     *TYPECHECK_LOCATIONS,
     TESTS_LOCATION,
 )
-
 
 SUPPORTED_PYTHONS = load_supported_python_versions()
 
@@ -138,7 +151,8 @@ nox.options.sessions = (
     "format",
     "lint",
     "test",
-    "doctest",
+    "test-docstrings",
+    "test-types",
 )
 
 
@@ -274,18 +288,7 @@ def test_code(session: nox.Session) -> None:
     """
     start(session)
 
-    install_pinned(
-        session,
-        # The tests import `velofy`, so it and its dependencies must be installed
-        ".",  # => A non-editable copy as it would really be installed
-        "factory-boy",
-        "Faker",
-        "packaging",
-        "pytest",
-        "pytest-cov",
-        "pytest-env",
-        "pytest-mock",
-    )
+    install_pinned(session, *TEST_DEPENDENCIES)
 
     session.run("pytest", "--version")
 
@@ -302,7 +305,7 @@ def test_code(session: nox.Session) -> None:
     session.run("pytest", *(session.posargs or pytest_default_args))
 
 
-@nox.session(name="doctest", python=MAIN_PYTHON)
+@nox.session(name="test-docstrings", python=MAIN_PYTHON)
 def test_docstrings(session: nox.Session) -> None:
     """Test the code snippets in the docstrings with `xdoctest`.
 
@@ -325,6 +328,28 @@ def test_docstrings(session: nox.Session) -> None:
         PACKAGE,
         *(session.posargs or ("all",)),
     )
+
+
+@nox.session(name="test-types", python=MAIN_PYTHON)
+def test_types(session: nox.Session) -> None:
+    """Check the type annotations at runtime with `typeguard`.
+
+    This runs the entire `pytest` suite.
+
+    Unlike the "test" session, no coverage is measured
+    because the instrumentation of `typeguard` distorts the branch coverage.
+
+    Extra arguments are forwarded to `pytest`.
+    """
+    start(session)
+
+    install_pinned(session, *TEST_DEPENDENCIES, "typeguard")
+
+    # Make tests/__init__.py install the import hook for `typeguard`
+    session.env["TYPEGUARD"] = "true"
+
+    session.run("pytest", "--version")
+    session.run("pytest", *(session.posargs or (TESTS_LOCATION,)))
 
 
 @nox.session(name="docs", python=MAIN_PYTHON)

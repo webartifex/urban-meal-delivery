@@ -78,10 +78,13 @@ jobs:
       - name: Run the test suite
         run: uv run nox -s test
 
-      - name: Run the doctests
-        run: uv run nox -s doctest
+      - name: Test the code snippets in the docstrings with `xdoctest`
+        run: uv run nox -s test-docstrings
+
+      - name: Check the type annotations at runtime with `typeguard`
+        run: uv run nox -s test-types
 
       - name: Run the `pre-commit` hooks not covered by `nox`
         run: uv run pre-commit run --all-files --show-diff-on-failure
         env:
-          SKIP: local-format,local-lint,local-test,local-doctest,no-commit-to-branch
+          SKIP: local-format,local-lint,local-test,local-test-docstrings,local-test-types,no-commit-to-branch
