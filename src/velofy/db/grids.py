@@ -91,10 +91,14 @@ class Grid(meta.Base):
         # `Pixel`s grouped by `.n_x`-`.n_y` coordinates.
         pixels = {}
 
+        # `.unique()` because the `JOIN` yields an `Address` once per `Order`.
         pickup_addresses = (
-            db.session.query(db.Address)
-            .join(db.Order, db.Address.id == db.Order.pickup_address_id)
-            .filter(db.Address.city == city)
+            db.session.scalars(
+                sa.select(db.Address)
+                .join(db.Order, db.Address.id == db.Order.pickup_address_id)
+                .where(db.Address.city == city),
+            )
+            .unique()
             .all()
         )
 

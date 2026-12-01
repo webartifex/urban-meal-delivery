@@ -151,12 +151,11 @@ class Path(meta.Base):
             first, second = sorted(pair, key=lambda address: address.id)
 
             # If there is no `Path` object in the database ...
-            path = (
-                db.session.query(cls)
-                .filter(cls.first_address == first)
-                .filter(cls.second_address == second)
-                .first()
-            )
+            path = db.session.scalars(
+                sa.select(cls)
+                .where(cls.first_address == first)
+                .where(cls.second_address == second),
+            ).first()
             # ... create a new one.
             if path is None:
                 air_distance = geo_distance.great_circle(
