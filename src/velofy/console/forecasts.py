@@ -10,7 +10,7 @@ import sys
 
 import click
 import sqlalchemy as sa
-from sqlalchemy.orm import exc as orm_exc
+from sqlalchemy import exc as sa_exc
 
 from velofy import config as pkg_config
 from velofy import db
@@ -69,7 +69,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
     try:
         city_obj = db.session.query(db.City).filter_by(name=city.title()).one()
-    except orm_exc.NoResultFound:
+    except sa_exc.NoResultFound:
         click.echo('NAME must be one of "Paris", "Lyon", or "Bordeaux"')
         sys.exit(1)
 
