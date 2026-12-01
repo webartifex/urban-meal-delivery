@@ -40,7 +40,7 @@ class TestGenericForecastingModelProperties:
         assert model is not None
 
     def test_model_has_a_name(self, model_cls, order_history):
-        """Access the `*Model.name` property."""
+        """Access the `*Model.name` class variable."""
         model = model_cls(order_history=order_history)
 
         result = model.name
