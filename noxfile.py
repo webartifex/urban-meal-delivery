@@ -93,14 +93,19 @@ SCRIPTS_LOCATION = "scripts/"
 
 TESTS_LOCATION = "tests/"
 
+# Locations that `mypy` and `pyright` always check as a whole
+TYPECHECK_LOCATIONS = (
+    NOXFILE_LOCATION,
+    SCRIPTS_LOCATION,
+    PACKAGE_LOCATION,
+)
+
 # Locations of all *.py files
 SRC_LOCATIONS = (
     f"{DOCS_LOCATION}conf.py",
     "migrations/env.py",
     "migrations/versions/",
-    NOXFILE_LOCATION,
-    SCRIPTS_LOCATION,
-    PACKAGE_LOCATION,
+    *TYPECHECK_LOCATIONS,
     TESTS_LOCATION,
 )
 
@@ -253,10 +258,10 @@ def lint_code(session: nox.Session) -> None:
     session.run("ruff", "check", *locations)
 
     session.run("mypy", "--version")
-    session.run("mypy", NOXFILE_LOCATION, SCRIPTS_LOCATION, PACKAGE_LOCATION)
+    session.run("mypy", *TYPECHECK_LOCATIONS)
 
     session.run("pyright", "--version")
-    session.run("pyright", NOXFILE_LOCATION, SCRIPTS_LOCATION, PACKAGE_LOCATION)
+    session.run("pyright", *TYPECHECK_LOCATIONS)
 
 
 @nox.session(name="test", python=MAIN_PYTHON)
