@@ -109,11 +109,11 @@ class Path(meta.Base):
     )
 
     # Relationships
-    first_address = orm.relationship(
+    first_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.first_address_id, Path.city_id]",
     )
-    second_address = orm.relationship(
+    second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.second_address_id, Path.city_id]",
         overlaps="first_address",
