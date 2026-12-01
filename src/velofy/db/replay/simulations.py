@@ -63,4 +63,4 @@ class ReplaySimulation(meta.Base):
     def __repr__(self) -> str:
         """Non-literal text representation."""
         cls = self.__class__.__name__
-        return f"<{cls}({self.strategy} #{self.run} in {self.city.name})>"
+        return f"<{cls}({self.strategy} #{self.run} in city #{self.city_id})>"

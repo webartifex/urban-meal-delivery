@@ -21,7 +21,7 @@ class TestSpecialMethods:
         """`ReplayedOrder` has a non-literal text representation."""
         result = repr(replayed_order)
 
-        assert result == f"<ReplayedOrder(#{replayed_order.actual.id})>"
+        assert result == f"<ReplayedOrder(#{replayed_order.actual_order_id})>"
 
 
 @pytest.mark.db

@@ -1,7 +1,4 @@
-"""Create the database from scratch.
-
-Revision: #f11cd76d2f45 at 2020-08-06 23:24:32
-"""
+"""Create the database from scratch."""
 
 import os
 
@@ -22,7 +19,7 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 
 def upgrade():
-    """Upgrade to revision f11cd76d2f45."""
+    """Upgrade to the next revision."""
     op.execute(f"CREATE SCHEMA {config.CLEAN_SCHEMA};")
     op.create_table(
         "cities",
@@ -806,5 +803,5 @@ def upgrade():
 
 
 def downgrade():
-    """Downgrade to revision None."""
+    """Downgrade to the previous revision."""
     op.execute(f"DROP SCHEMA {config.CLEAN_SCHEMA} CASCADE;")

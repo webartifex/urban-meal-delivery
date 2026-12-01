@@ -1,8 +1,4 @@
-"""Add confidence intervals to forecasts.
-
-Revision: #26711cd3f9b9 at 2021-01-20 16:08:21
-Revises: #e40623e10405
-"""
+"""Add confidence intervals to forecasts."""
 
 import os
 
@@ -23,7 +19,7 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 
 def upgrade():
-    """Upgrade to revision 26711cd3f9b9."""
+    """Upgrade to the next revision."""
     op.alter_column(
         "forecasts",
         "method",
@@ -109,7 +105,7 @@ def upgrade():
 
 
 def downgrade():
-    """Downgrade to revision e40623e10405."""
+    """Downgrade to the previous revision."""
     op.alter_column(
         "forecasts",
         "model",

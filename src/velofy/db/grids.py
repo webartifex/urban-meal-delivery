@@ -32,7 +32,6 @@ class Grid(meta.Base):
     side_length: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
-        unique=True,
     )
 
     # Constraints

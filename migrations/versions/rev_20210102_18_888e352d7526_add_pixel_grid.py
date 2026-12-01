@@ -1,8 +1,4 @@
-"""Add pixel grid.
-
-Revision: #888e352d7526 at 2021-01-02 18:11:02
-Revises: #f11cd76d2f45
-"""
+"""Add pixel grid."""
 
 import os
 
@@ -22,7 +18,7 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 
 def upgrade():
-    """Upgrade to revision 888e352d7526."""
+    """Upgrade to the next revision."""
     op.create_table(
         "grids",
         sa.Column("id", sa.SmallInteger(), autoincrement=True, nullable=False),
@@ -153,7 +149,7 @@ def upgrade():
 
 
 def downgrade():
-    """Downgrade to revision f11cd76d2f45."""
+    """Downgrade to the previous revision."""
     op.drop_table("addresses_pixels", schema=config.CLEAN_SCHEMA)
     op.drop_constraint(
         "uq_addresses_on_id_city_id",
