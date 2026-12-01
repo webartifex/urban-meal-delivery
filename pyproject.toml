@@ -301,6 +301,8 @@ select = [
     # "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     # "PTH",
+    # flake8-pyi (only two codes) => `t.Self` instead of the class name
+    # "PYI019", "PYI034",
     # Ruff-specific rules => Fewer bugs and cleaner code
     # "RUF",
     # flake8-self => No access to private members from outside
@@ -646,6 +648,8 @@ select = [
     "PL",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     "PTH",
+    # flake8-pyi (only two codes) => `t.Self` instead of the class name
+    "PYI019", "PYI034",
     # Ruff-specific rules => Fewer bugs and cleaner code
     "RUF",
     # flake8-self => No access to private members from outside
