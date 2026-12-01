@@ -6,6 +6,7 @@ import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
+from velofy import db
 from velofy.db import meta
 
 
@@ -68,7 +69,10 @@ class Courier(meta.Base):
     )
 
     # Relationships
-    orders = orm.relationship("Order", back_populates="courier")
+    orders: orm.Mapped[list["db.Order"]] = orm.relationship(
+        "Order",
+        back_populates="courier",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
