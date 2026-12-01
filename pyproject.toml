@@ -482,6 +482,8 @@ enable_error_code = [
     "redundant-expr",
     # Report truthiness checks on objects that are always true
     "truthy-bool",
+    # Report truthiness checks on `Iterable`s that are always true
+    "truthy-iterable",
 ]
 
 # Check further edge cases that are rarely an issue in practice
