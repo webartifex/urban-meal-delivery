@@ -459,7 +459,7 @@ disallow_subclassing_any = true
 disallow_untyped_calls = true
 # ... except for libraries without type annotations
 untyped_calls_exclude = [
-    "folium",
+    "folium.vector_layers",
 ]
 
 # Disallow decorators without type annotations
