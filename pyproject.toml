@@ -123,6 +123,7 @@ dev = [
     "pandas-vet (>=2023.8.2)",
     "pep8-naming (>=0.15.1,<0.16.0)",
     "pydoclint[flake8] (>=0.12.0,<0.13.0)",
+    "pyright[nodejs] (>=1.1.414,<2.0.0)",
     "ruff (>=0.17.6,<0.18.0)",
     "tryceratops (>=2.4.1,<3.0.0)",
 ]
@@ -522,6 +523,14 @@ module = [
 ]
 
 ignore_missing_imports = true
+
+
+
+[tool.pyright]
+# Source: https://microsoft.github.io/pyright/#/configuration
+
+# Treat libraries without type annotations as `Any`, like `mypy` does
+useLibraryCodeForTypes = false
 
 
 

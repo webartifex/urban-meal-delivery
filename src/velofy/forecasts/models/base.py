@@ -2,6 +2,7 @@
 
 import abc
 import datetime as dt
+import typing as t
 
 import pandas as pd
 
@@ -20,16 +21,14 @@ class ForecastingModelABC(abc.ABC):
         """
         self._order_history = order_history
 
-    @property
-    @abc.abstractmethod
-    def name(self) -> str:
-        """The name of the model.
+    name: t.ClassVar[str]
+    """The name of the model.
 
-        Used to identify `Forecast`s of the same `*Model` in the database.
-        So, these must be chosen carefully and must not be changed later on!
+    Used to identify `Forecast`s of the same `*Model` in the database.
+    So, these must be chosen carefully and must not be changed later on!
 
-        Example: "hets" or "varima" for tactical demand forecasting
-        """
+    Example: "hets" or "varima" for tactical demand forecasting
+    """
 
     @abc.abstractmethod
     def predict(
