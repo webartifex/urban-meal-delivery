@@ -3725,6 +3725,18 @@ wheels = [
 ]
 
 [[package]]
+name = "sqlalchemy-diff"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sqlalchemy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bb/ec/657d1a5e53204daa31f60d78cec3e7dbd7d3c279f5d7c025da96bd03f3dc/sqlalchemy_diff-1.2.0.tar.gz", hash = "sha256:8d3b31c6d56907fb94faae173236440f2c8e367dad6685548cd11856b7a6479e", size = 17058, upload-time = "2026-11-18T16:37:38.945Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5f/00/f5e1699c7db36a3122de3f6776c3a6cafddaae06cbc1e8c9ab837f9d7ef4/sqlalchemy_diff-1.2.0-py3-none-any.whl", hash = "sha256:d456eea49135da86c6b654f046dae4d00c023ce7f05762949aedebed99125da4", size = 17531, upload-time = "2026-11-18T16:37:37.904Z" },
+]
+
+[[package]]
 name = "stack-data"
 version = "0.6.3"
 source = { registry = "https://pypi.org/simple" }
@@ -4055,6 +4067,9 @@ test = [
     { name = "typeguard" },
     { name = "xdoctest", extra = ["colors"] },
 ]
+verify-db = [
+    { name = "sqlalchemy-diff" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -4138,6 +4153,7 @@ test = [
     { name = "typeguard", specifier = ">=4.6.1,<5.0.0" },
     { name = "xdoctest", extras = ["colors"], specifier = ">=1.3.2,<2.0.0" },
 ]
+verify-db = [{ name = "sqlalchemy-diff", specifier = ">=1.2.0,<2.0.0" }]
 
 [[package]]
 name = "virtualenv"

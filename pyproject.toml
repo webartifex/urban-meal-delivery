@@ -145,6 +145,9 @@ docs = [
     "sphinx-autodoc-typehints (>=3.17.7,<4.0.0)",
 ]
 
+verify-db = [
+    "sqlalchemy-diff (>=1.2.0,<2.0.0)",
+]
 
 
 [tool.autoflake]
@@ -519,6 +522,7 @@ module = [
     "geopy.*",
     "googlemaps.*",
     "rpy2.*",
+    "sqlalchemydiff.*",
     "statsmodels.*",
     "utm.*",
 ]
