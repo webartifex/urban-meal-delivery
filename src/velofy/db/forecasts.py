@@ -8,6 +8,7 @@ import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
+from velofy import db
 from velofy.db import meta
 
 
@@ -174,7 +175,10 @@ class Forecast(meta.Base):
     )
 
     # Relationships
-    pixel = orm.relationship("Pixel", back_populates="forecasts")
+    pixel: orm.Mapped["db.Pixel"] = orm.relationship(
+        "Pixel",
+        back_populates="forecasts",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
@@ -255,6 +259,3 @@ class Forecast(meta.Base):
             )
 
         return forecasts
-
-
-from velofy import db  # noqa:E402  isort:skip
