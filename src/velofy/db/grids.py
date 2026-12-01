@@ -51,8 +51,14 @@ class Grid(meta.Base):
     )
 
     # Relationships
-    city = orm.relationship("City", back_populates="grids")
-    pixels = orm.relationship("Pixel", back_populates="grid")
+    city: orm.Mapped[db.City] = orm.relationship(
+        "City",
+        back_populates="grids",
+    )
+    pixels: orm.Mapped[list["db.Pixel"]] = orm.relationship(
+        "Pixel",
+        back_populates="grid",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
