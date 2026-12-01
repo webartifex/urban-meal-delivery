@@ -141,6 +141,7 @@ class TestProperties:
         assert result1 is result2
 
     @pytest.mark.db
+    @pytest.mark.usefixtures("db_session")
     def test_restaurants_with_db(self, pixel):
         """Test `Pixel.restaurants` property.
 
