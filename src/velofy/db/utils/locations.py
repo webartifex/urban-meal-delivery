@@ -22,7 +22,6 @@ class Location:
 
     def __init__(self, latitude: float, longitude: float) -> None:
         """Create a location from a WGS84-conforming `latitude`-`longitude` pair."""
-        # The SQLAlchemy columns come as `Decimal`s due to the `DOUBLE_PRECISION`.
         self._latitude = float(latitude)
         self._longitude = float(longitude)
 
