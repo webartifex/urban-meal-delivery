@@ -474,6 +474,8 @@ enable_error_code = [
     "deprecated",
     # Require an error code in all "# type: ignore" comments
     "ignore-without-code",
+    # Report overrides of mutable attributes with incompatible types
+    "mutable-override",
 ]
 
 # Check further edge cases that are rarely an issue in practice
