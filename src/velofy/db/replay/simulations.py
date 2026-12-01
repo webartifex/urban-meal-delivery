@@ -3,6 +3,7 @@
 import sqlalchemy as sa
 from sqlalchemy import orm
 
+from velofy import db
 from velofy.db import meta
 
 
@@ -50,8 +51,14 @@ class ReplaySimulation(meta.Base):
     )
 
     # Relationships
-    city = orm.relationship("City", back_populates="replays")
-    orders = orm.relationship("ReplayedOrder", back_populates="simulation")
+    city: orm.Mapped[db.City] = orm.relationship(
+        "City",
+        back_populates="replays",
+    )
+    orders: orm.Mapped[list["db.ReplayedOrder"]] = orm.relationship(
+        "ReplayedOrder",
+        back_populates="simulation",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
