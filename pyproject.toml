@@ -476,6 +476,8 @@ enable_error_code = [
     "ignore-without-code",
     # Report overrides of mutable attributes with incompatible types
     "mutable-override",
+    # Report variables that may be used before they are assigned
+    "possibly-undefined",
 ]
 
 # Check further edge cases that are rarely an issue in practice
