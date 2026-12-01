@@ -28,12 +28,12 @@ class TestConstraints:
 
     def test_insert_into_database(self, db_session, grid):
         """Insert an instance into the (empty) database."""
-        assert db_session.query(db.Grid).count() == 0
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Grid)) == 0
 
         db_session.add(grid)
         db_session.commit()
 
-        assert db_session.query(db.Grid).count() == 1
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Grid)) == 1
 
     def test_delete_a_referenced_city(self, db_session, grid):
         """Remove a record that is referenced with a FK."""
@@ -102,7 +102,7 @@ class TestGridification:
         all considered `Order.pickup_address` attributes for some orders.
         """
         mock = mocker.Mock()
-        query = mock.query.return_value.join.return_value.filter.return_value.all
+        query = mock.scalars.return_value.unique.return_value.all
         monkeypatch.setattr(db, "session", mock)
 
         return query

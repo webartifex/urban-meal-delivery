@@ -34,23 +34,23 @@ class TestConstraints:
         """Insert an instance into the (empty) database."""
         assert order.ad_hoc is True
 
-        assert db_session.query(db.Order).count() == 0
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 0
 
         db_session.add(order)
         db_session.commit()
 
-        assert db_session.query(db.Order).count() == 1
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
 
     def test_insert_scheduled_order_into_into_database(self, db_session, pre_order):
         """Insert an instance into the (empty) database."""
         assert pre_order.ad_hoc is False
 
-        assert db_session.query(db.Order).count() == 0
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 0
 
         db_session.add(pre_order)
         db_session.commit()
 
-        assert db_session.query(db.Order).count() == 1
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
 
     def test_delete_a_referenced_customer(self, db_session, order):
         """Remove a record that is referenced with a FK."""
@@ -211,12 +211,12 @@ class TestConstraints:
             scheduled_delivery_at=dt.datetime(*test_config.DATE, 11, 45),
         )
 
-        assert db_session.query(db.Order).count() == 0
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 0
 
         db_session.add(pre_order)
         db_session.commit()
 
-        assert db_session.query(db.Order).count() == 1
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
 
     def test_scheduled_order_too_late(self, db_session, make_order):
         """Insert an instance with invalid data."""

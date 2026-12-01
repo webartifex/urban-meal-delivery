@@ -1,6 +1,7 @@
 """Integration test for the `velofy.console.gridify` module."""
 
 import pytest
+import sqlalchemy as sa
 
 import velofy
 from velofy import db
@@ -50,5 +51,5 @@ def test_two_pixels_with_two_addresses(
 
     assert result.exit_code == 0
 
-    assert db_session.query(db.Grid).count() == 1
-    assert db_session.query(db.Pixel).count() == 2
+    assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Grid)) == 1
+    assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Pixel)) == 2

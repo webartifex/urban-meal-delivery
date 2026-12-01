@@ -112,35 +112,32 @@ class Restaurant(meta.Base):
         if customers:
             # Obtain all primary `Address`es in the city that
             # received at least one delivery from `self`.
-            delivery_addresses = (
-                db.session.query(db.Address)
-                .filter(
+            delivery_addresses = db.session.scalars(
+                sa.select(db.Address).where(
                     db.Address.id.in_(
-                        row.primary_id
-                        for row in (
-                            db.session.query(db.Address.primary_id)
-                            .join(
-                                db.Order,
-                                db.Address.id == db.Order.delivery_address_id,
-                            )
-                            .filter(db.Order.restaurant_id == self.id)
-                            .distinct()
-                            .all()
+                        sa.select(db.Address.primary_id)
+                        .join(
+                            db.Order,
+                            db.Address.id == db.Order.delivery_address_id,
                         )
+                        .where(db.Order.restaurant_id == self.id)
+                        .distinct(),
                     ),
-                )
-                .all()
-            )
+                ),
+            ).all()
 
             for address in delivery_addresses:
                 if order_counts:
-                    n_orders = (
-                        db.session.query(db.Order)
-                        .join(db.Address, db.Order.delivery_address_id == db.Address.id)
-                        .filter(db.Order.restaurant_id == self.id)
-                        .filter(db.Address.primary_id == address.id)
-                        .count()
-                    )
+                    n_orders = db.session.execute(
+                        sa.select(sa.func.count())
+                        .select_from(db.Order)
+                        .join(
+                            db.Address,
+                            db.Order.delivery_address_id == db.Address.id,
+                        )
+                        .where(db.Order.restaurant_id == self.id)
+                        .where(db.Address.primary_id == address.id),
+                    ).scalar_one()
                     if n_orders >= 25:
                         radius = 20
                     elif n_orders >= 10:

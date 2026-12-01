@@ -28,12 +28,12 @@ class TestConstraints:
 
     def test_insert_into_database(self, db_session, pixel):
         """Insert an instance into the (empty) database."""
-        assert db_session.query(db.Pixel).count() == 0
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Pixel)) == 0
 
         db_session.add(pixel)
         db_session.commit()
 
-        assert db_session.query(db.Pixel).count() == 1
+        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Pixel)) == 1
 
     def test_delete_a_referenced_grid(self, db_session, pixel):
         """Remove a record that is referenced with a FK."""
@@ -121,7 +121,7 @@ class TestProperties:
     def _restaurants_mock(self, mocker, monkeypatch, restaurant):
         """A `Mock` whose `.return_value` is `[restaurant]`."""
         mock = mocker.Mock()
-        query = mock.query.return_value.join.return_value.filter.return_value.all
+        query = mock.scalars.return_value.all
         query.return_value = [restaurant]
         monkeypatch.setattr(db, "session", mock)
 
@@ -141,6 +141,7 @@ class TestProperties:
         assert result1 is result2
 
     @pytest.mark.db
+    @pytest.mark.usefixtures("db_session")
     def test_restaurants_with_db(self, pixel):
         """Test `Pixel.restaurants` property.
 

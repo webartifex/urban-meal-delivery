@@ -71,32 +71,26 @@ class Customer(meta.Base):
 
         # Obtain all primary `Address`es where
         # at least one delivery was made to `self`.
-        delivery_addresses = (
-            db.session.query(db.Address)
-            .filter(
+        delivery_addresses = db.session.scalars(
+            sa.select(db.Address).where(
                 db.Address.id.in_(
-                    row.primary_id
-                    for row in (
-                        db.session.query(db.Address.primary_id)
-                        .join(db.Order, db.Address.id == db.Order.delivery_address_id)
-                        .filter(db.Order.customer_id == self.id)
-                        .distinct()
-                        .all()
-                    )
+                    sa.select(db.Address.primary_id)
+                    .join(db.Order, db.Address.id == db.Order.delivery_address_id)
+                    .where(db.Order.customer_id == self.id)
+                    .distinct(),
                 ),
-            )
-            .all()
-        )
+            ),
+        ).all()
 
         for address in delivery_addresses:
             if order_counts:
-                n_orders = (
-                    db.session.query(db.Order)
+                n_orders = db.session.execute(
+                    sa.select(sa.func.count())
+                    .select_from(db.Order)
                     .join(db.Address, db.Order.delivery_address_id == db.Address.id)
-                    .filter(db.Order.customer_id == self.id)
-                    .filter(db.Address.primary_id == address.id)
-                    .count()
-                )
+                    .where(db.Order.customer_id == self.id)
+                    .where(db.Address.primary_id == address.id),
+                ).scalar_one()
                 if n_orders >= 25:
                     radius = 20
                 elif n_orders >= 10:
@@ -123,30 +117,26 @@ class Customer(meta.Base):
                 )
 
         if restaurants:
-            pickup_addresses = (
-                db.session.query(db.Address)
-                .filter(
+            pickup_addresses = db.session.scalars(
+                sa.select(db.Address).where(
                     db.Address.id.in_(
-                        db.session.query(db.Address.primary_id)
+                        sa.select(db.Address.primary_id)
                         .join(db.Order, db.Address.id == db.Order.pickup_address_id)
-                        .filter(db.Order.customer_id == self.id)
-                        .distinct()
-                        .all(),
+                        .where(db.Order.customer_id == self.id)
+                        .distinct(),
                     ),
-                )
-                .all()
-            )
+                ),
+            ).all()
 
             for address in pickup_addresses:
                 # Show the restaurant's name if there is only one.
                 # Otherwise, list all the restaurants' ID's.
                 # We cannot show the `Order.restaurant.name` due to the aggregation.
-                restaurants_at_address = (
-                    db.session.query(db.Restaurant)
+                restaurants_at_address = db.session.scalars(
+                    sa.select(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)
-                    .filter(db.Address.primary_id == address.id)
-                    .all()
-                )
+                    .where(db.Address.primary_id == address.id),
+                ).all()
                 if len(restaurants_at_address) == 1:
                     restaurant = restaurants_at_address[0]
                     tooltip = f"{restaurant.name} (#{restaurant.id})"
@@ -155,13 +145,13 @@ class Customer(meta.Base):
                     tooltip = f"Restaurants {ids}"
 
                 if order_counts:
-                    n_orders = (
-                        db.session.query(db.Order)
+                    n_orders = db.session.execute(
+                        sa.select(sa.func.count())
+                        .select_from(db.Order)
                         .join(db.Address, db.Order.pickup_address_id == db.Address.id)
-                        .filter(db.Order.customer_id == self.id)
-                        .filter(db.Address.primary_id == address.id)
-                        .count()
-                    )
+                        .where(db.Order.customer_id == self.id)
+                        .where(db.Address.primary_id == address.id),
+                    ).scalar_one()
                     if n_orders >= 25:
                         radius = 20
                     elif n_orders >= 10:

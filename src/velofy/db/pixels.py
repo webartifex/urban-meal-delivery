@@ -140,14 +140,15 @@ class Pixel(meta.Base):
     @functools.cached_property
     def restaurants(self) -> list["db.Restaurant"]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
-        return (
-            db.session.query(db.Restaurant)
-            .join(
-                db.AddressPixelAssociation,
-                db.Restaurant.address_id == db.AddressPixelAssociation.address_id,
-            )
-            .filter(db.AddressPixelAssociation.pixel_id == self.id)
-            .all()
+        return list(
+            db.session.scalars(
+                sa.select(db.Restaurant)
+                .join(
+                    db.AddressPixelAssociation,
+                    db.Restaurant.address_id == db.AddressPixelAssociation.address_id,
+                )
+                .where(db.AddressPixelAssociation.pixel_id == self.id),
+            ).all(),
         )
 
     def clear_map(self) -> t.Self:  # pragma: no cover
@@ -203,38 +204,32 @@ class Pixel(meta.Base):
         if restaurants:
             # Obtain all primary `Address`es in the city that host `Restaurant`s
             # and are in the `self` `Pixel`.
-            addresses = (
-                db.session.query(db.Address)
-                .filter(
+            addresses = db.session.scalars(
+                sa.select(db.Address).where(
                     db.Address.id.in_(
-                        (
-                            db.session.query(db.Address.primary_id)
-                            .join(
-                                db.Restaurant,
-                                db.Address.id == db.Restaurant.address_id,
-                            )
-                            .join(
-                                db.AddressPixelAssociation,
-                                db.Address.id == db.AddressPixelAssociation.address_id,
-                            )
-                            .filter(db.AddressPixelAssociation.pixel_id == self.id)
+                        sa.select(db.Address.primary_id)
+                        .join(
+                            db.Restaurant,
+                            db.Address.id == db.Restaurant.address_id,
                         )
-                        .distinct()
-                        .all(),
+                        .join(
+                            db.AddressPixelAssociation,
+                            db.Address.id == db.AddressPixelAssociation.address_id,
+                        )
+                        .where(db.AddressPixelAssociation.pixel_id == self.id)
+                        .distinct(),
                     ),
-                )
-                .all()
-            )
+                ),
+            ).all()
 
             for address in addresses:
                 # Show the restaurant's name if there is only one.
                 # Otherwise, list all the restaurants' ID's.
-                restaurants_at_address = (
-                    db.session.query(db.Restaurant)
+                restaurants_at_address = db.session.scalars(
+                    sa.select(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)
-                    .filter(db.Address.primary_id == address.id)
-                    .all()
-                )
+                    .where(db.Address.primary_id == address.id),
+                ).all()
                 if len(restaurants_at_address) == 1:
                     restaurant = restaurants_at_address[0]
                     tooltip = f"{restaurant.name} (#{restaurant.id})"
@@ -244,12 +239,11 @@ class Pixel(meta.Base):
 
                 if order_counts:
                     # Calculate the number of orders for ALL restaurants ...
-                    n_orders = (
-                        db.session.query(db.Order.id)
+                    n_orders = db.session.execute(
+                        sa.select(sa.func.count(db.Order.id))
                         .join(db.Address, db.Order.pickup_address_id == db.Address.id)
-                        .filter(db.Address.primary_id == address.id)
-                        .count()
-                    )
+                        .where(db.Address.primary_id == address.id),
+                    ).scalar_one()
                     # ... and adjust the size of the red dot on the `.map`.
                     if n_orders >= 1000:
                         radius = 20

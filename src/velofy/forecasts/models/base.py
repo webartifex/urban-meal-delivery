@@ -5,6 +5,7 @@ import datetime as dt
 import typing as t
 
 import pandas as pd
+import sqlalchemy as sa
 
 from velofy import db
 from velofy.forecasts import timify
@@ -80,15 +81,15 @@ class ForecastingModelABC(abc.ABC):
         Raises:
             RuntimeError: `*Model.predict()` misses the prediction for `predict_at`
         """
-        if (
-            cached_forecast := db.session.query(db.Forecast)
-            .filter_by(pixel=pixel)
-            .filter_by(start_at=predict_at)
-            .filter_by(time_step=self._order_history.time_step)
-            .filter_by(train_horizon=train_horizon)
-            .filter_by(model=self.name)
-            .first()
-        ):
+        if cached_forecast := db.session.scalars(
+            sa.select(db.Forecast).filter_by(
+                pixel=pixel,
+                start_at=predict_at,
+                time_step=self._order_history.time_step,
+                train_horizon=train_horizon,
+                model=self.name,
+            ),
+        ).one_or_none():
             return cached_forecast
 
         # Horizontal and real-time `*Model`s return a `pd.DataFrame` with one
