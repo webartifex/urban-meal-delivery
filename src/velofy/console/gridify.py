@@ -1,6 +1,7 @@
 """CLI script to create pixel grids."""
 
 import click
+import sqlalchemy as sa
 
 from velofy import config as pkg_config
 from velofy import db
@@ -20,7 +21,7 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
 
     All data are persisted to the database.
     """
-    cities = db.session.query(db.City).all()
+    cities = db.session.scalars(sa.select(db.City)).all()
     click.echo(f"{len(cities)} cities retrieved from the database")
 
     for city in cities:
@@ -37,10 +38,10 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
         # Because the number of assigned addresses is the same across
         # different `side_length`s, we can take the last `grid` from the `city`.
         last_grid_id = grid.id  # type: ignore[possibly-undefined]
-        n_assigned = (
-            db.session.query(db.AddressPixelAssociation)
-            .filter(db.AddressPixelAssociation.grid_id == last_grid_id)
-            .count()
+        n_assigned = db.session.scalar(
+            sa.select(sa.func.count())
+            .select_from(db.AddressPixelAssociation)
+            .where(db.AddressPixelAssociation.grid_id == last_grid_id),
         )
         click.echo(
             f"=> Assigned {n_assigned} out of {len(city.addresses)} addresses in {city.name}",  # noqa:E501
