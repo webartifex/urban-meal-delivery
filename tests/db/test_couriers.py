@@ -1,6 +1,7 @@
 """Test the ORM's `Courier` model."""
 
 import pytest
+import sqlalchemy as sa
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
@@ -27,12 +28,16 @@ class TestConstraints:
 
     def test_insert_into_database(self, db_session, courier):
         """Insert an instance into the (empty) database."""
-        assert db_session.query(db.Courier).count() == 0
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.Courier)) == 0
+        )
 
         db_session.add(courier)
         db_session.commit()
 
-        assert db_session.query(db.Courier).count() == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.Courier)) == 1
+        )
 
     def test_invalid_vehicle(self, db_session, courier):
         """Insert an instance with invalid data."""

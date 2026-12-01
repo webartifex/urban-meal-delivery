@@ -28,12 +28,18 @@ class TestConstraints:
 
     def test_insert_into_database(self, db_session, restaurant):
         """Insert an instance into the (empty) database."""
-        assert db_session.query(db.Restaurant).count() == 0
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.Restaurant))
+            == 0
+        )
 
         db_session.add(restaurant)
         db_session.commit()
 
-        assert db_session.query(db.Restaurant).count() == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.Restaurant))
+            == 1
+        )
 
     def test_delete_a_referenced_address(self, db_session, restaurant):
         """Remove a record that is referenced with a FK."""
