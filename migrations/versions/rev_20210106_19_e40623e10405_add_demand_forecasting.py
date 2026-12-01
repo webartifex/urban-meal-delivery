@@ -1,8 +1,4 @@
-"""Add demand forecasting.
-
-Revision: #e40623e10405 at 2021-01-06 19:55:56
-Revises: #888e352d7526
-"""
+"""Add demand forecasting."""
 
 import os
 
@@ -23,7 +19,7 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 
 def upgrade():
-    """Upgrade to revision e40623e10405."""
+    """Upgrade to the next revision."""
     op.create_table(
         "forecasts",
         sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
@@ -93,5 +89,5 @@ def upgrade():
 
 
 def downgrade():
-    """Downgrade to revision 888e352d7526."""
+    """Downgrade to the previous revision."""
     op.drop_table("forecasts", schema=config.CLEAN_SCHEMA)
