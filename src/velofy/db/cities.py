@@ -1,6 +1,7 @@
 """Provide the ORM's `City` model."""
 
 import functools
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -127,7 +128,7 @@ class City(meta.Base):
         """
         return self.northeast.northing - self.southwest.northing
 
-    def clear_map(self) -> "City":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Create a new `folium.Map` object aligned with the city's viewport.
 
         The map is available via the `.map` property. Note that it is mutable

@@ -179,7 +179,7 @@ class Address(meta.Base):
         """
         return self.location.y
 
-    def clear_map(self) -> "Address":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:

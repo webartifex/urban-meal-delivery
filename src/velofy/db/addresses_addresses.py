@@ -3,6 +3,7 @@
 import functools
 import itertools
 import json
+import typing as t
 
 import folium
 import googlemaps as gm
@@ -124,7 +125,7 @@ class Path(meta.Base):
         cls,
         *addresses: db.Address,
         google_maps: bool = False,
-    ) -> list["Path"]:
+    ) -> list[t.Self]:
         """Calculate pair-wise paths for `Address` objects.
 
         This is the main constructor method for the class.
@@ -151,9 +152,9 @@ class Path(meta.Base):
 
             # If there is no `Path` object in the database ...
             path = (
-                db.session.query(db.Path)
-                .filter(db.Path.first_address == first)
-                .filter(db.Path.second_address == second)
+                db.session.query(cls)
+                .filter(cls.first_address == first)
+                .filter(cls.second_address == second)
                 .first()
             )
             # ... create a new one.
@@ -181,7 +182,7 @@ class Path(meta.Base):
         return paths
 
     @classmethod
-    def from_order(cls, order: "db.Order", *, google_maps: bool = False) -> "Path":
+    def from_order(cls, order: "db.Order", *, google_maps: bool = False) -> t.Self:
         """Calculate the path for an `Order` object.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.

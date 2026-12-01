@@ -2,6 +2,7 @@
 
 import datetime as dt
 import math
+import typing as t
 
 import pandas as pd
 import sqlalchemy as sa
@@ -194,7 +195,7 @@ class Forecast(meta.Base):
         train_horizon: int,
         model: str,
         data: pd.DataFrame,
-    ) -> list["db.Forecast"]:
+    ) -> list[t.Self]:
         """Convert results from the forecasting `*Model`s into `Forecast` objects.
 
         This is an alternative constructor method.

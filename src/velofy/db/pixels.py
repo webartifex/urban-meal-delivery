@@ -1,6 +1,7 @@
 """Provide the ORM's `Pixel` model."""
 
 import functools
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -149,7 +150,7 @@ class Pixel(meta.Base):
             .all()
         )
 
-    def clear_map(self) -> "Pixel":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:

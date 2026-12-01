@@ -1,5 +1,7 @@
 """Provide the ORM's `Customer` model."""
 
+import typing as t
+
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -31,7 +33,7 @@ class Customer(meta.Base):
         back_populates="customer",
     )
 
-    def clear_map(self) -> "Customer":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `...city.clear_map()` method.
 
         Returns:

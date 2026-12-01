@@ -1,6 +1,7 @@
 """Provide the ORM's `Restaurant` model."""
 
 import datetime as dt
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -76,7 +77,7 @@ class Restaurant(meta.Base):
         """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
 
-    def clear_map(self) -> "Restaurant":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.address.city.clear_map()` method.
 
         Returns:

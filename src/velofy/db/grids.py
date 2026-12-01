@@ -71,7 +71,7 @@ class Grid(meta.Base):
         return round((self.side_length**2) / 1_000_000, 1)
 
     @classmethod
-    def gridify(cls, city: db.City, side_length: int) -> "db.Grid":
+    def gridify(cls, city: db.City, side_length: int) -> t.Self:
         """Create a fully populated `Grid` for a `city`.
 
         The `Grid` contains only `Pixel`s that have at least one
@@ -126,7 +126,7 @@ class Grid(meta.Base):
 
         return grid
 
-    def clear_map(self) -> "Grid":  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:
