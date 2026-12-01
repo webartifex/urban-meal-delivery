@@ -52,7 +52,7 @@ class TestSpecialMethods:
 
         assert (
             result
-            == f"<Forecast: {forecast.prediction} for pixel ({forecast.pixel.n_x}|{forecast.pixel.n_y}) at {forecast.start_at}>"  # noqa:E501
+            == f"<Forecast: {forecast.prediction} for pixel #{forecast.pixel_id} at {forecast.start_at}>"  # noqa:E501
         )
 
 

@@ -184,8 +184,9 @@ class Forecast(meta.Base):
     def __repr__(self) -> str:
         """Non-literal text representation."""
         cls = self.__class__.__name__
-        pixel = f"({self.pixel.n_x}|{self.pixel.n_y})"
-        return f"<{cls}: {self.prediction} for pixel {pixel} at {self.start_at}>"
+        return (
+            f"<{cls}: {self.prediction} for pixel #{self.pixel_id} at {self.start_at}>"
+        )
 
     @classmethod
     def from_dataframe(

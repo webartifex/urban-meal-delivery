@@ -13,5 +13,5 @@ class TestSpecialMethods:
         result = repr(simulation)
 
         assert result.startswith("<ReplaySimulation(")
-        assert simulation.city.name in result
+        assert f"city #{simulation.city_id}" in result
         assert simulation.strategy in result
