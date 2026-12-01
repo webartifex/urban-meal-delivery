@@ -1,7 +1,5 @@
 """Provide the ORM's `Address` model."""
 
-from __future__ import annotations
-
 import datetime as dt
 import functools
 import typing as t
@@ -13,6 +11,7 @@ from sqlalchemy.dialects import postgresql as psql
 from sqlalchemy.ext import hybrid as sa_hybrid
 
 from velofy import config as pkg_config
+from velofy import db
 from velofy.db import meta
 from velofy.db import utils
 
@@ -106,19 +105,28 @@ class Address(meta.Base):
     )
 
     # Relationships
-    city = orm.relationship("City", back_populates="addresses")
-    restaurants = orm.relationship("Restaurant", back_populates="address")
-    orders_picked_up = orm.relationship(
+    city: orm.Mapped["db.City"] = orm.relationship(
+        "City",
+        back_populates="addresses",
+    )
+    restaurants: orm.Mapped[list["db.Restaurant"]] = orm.relationship(
+        "Restaurant",
+        back_populates="address",
+    )
+    orders_picked_up: orm.Mapped[list["db.Order"]] = orm.relationship(
         "Order",
         back_populates="pickup_address",
         foreign_keys="[Order.pickup_address_id]",
     )
-    orders_delivered = orm.relationship(
+    orders_delivered: orm.Mapped[list["db.Order"]] = orm.relationship(
         "Order",
         back_populates="delivery_address",
         foreign_keys="[Order.delivery_address_id]",
     )
-    pixels = orm.relationship("AddressPixelAssociation", back_populates="address")
+    pixels: orm.Mapped[list["db.AddressPixelAssociation"]] = orm.relationship(
+        "AddressPixelAssociation",
+        back_populates="address",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
@@ -171,7 +179,7 @@ class Address(meta.Base):
         """
         return self.location.y
 
-    def clear_map(self) -> Address:  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:

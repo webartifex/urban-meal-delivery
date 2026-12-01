@@ -1,15 +1,15 @@
 """Provide the ORM's `Forecast` model."""
 
-from __future__ import annotations
-
 import datetime as dt
 import math
+import typing as t
 
 import pandas as pd
 import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
+from velofy import db
 from velofy.db import meta
 
 
@@ -176,7 +176,10 @@ class Forecast(meta.Base):
     )
 
     # Relationships
-    pixel = orm.relationship("Pixel", back_populates="forecasts")
+    pixel: orm.Mapped["db.Pixel"] = orm.relationship(
+        "Pixel",
+        back_populates="forecasts",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
@@ -187,12 +190,12 @@ class Forecast(meta.Base):
     @classmethod
     def from_dataframe(
         cls,
-        pixel: db.Pixel,
+        pixel: "db.Pixel",
         time_step: int,
         train_horizon: int,
         model: str,
         data: pd.DataFrame,
-    ) -> list[db.Forecast]:
+    ) -> list[t.Self]:
         """Convert results from the forecasting `*Model`s into `Forecast` objects.
 
         This is an alternative constructor method.
@@ -257,6 +260,3 @@ class Forecast(meta.Base):
             )
 
         return forecasts
-
-
-from velofy import db  # noqa:E402  isort:skip

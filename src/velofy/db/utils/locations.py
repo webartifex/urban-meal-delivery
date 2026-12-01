@@ -1,7 +1,5 @@
 """A `Location` class to unify working with coordinates."""
 
-from __future__ import annotations
-
 import utm
 
 
@@ -132,7 +130,7 @@ class Location:
 
         return self._normalized_northing
 
-    def relate_to(self, other: Location) -> None:
+    def relate_to(self, other: "Location") -> None:
         """Make the origin in the lower-left corner relative to `other`.
 
         The `.x` and `.y` properties are the `.easting` and `.northing` values
@@ -145,10 +143,6 @@ class Location:
         if self._normalized_easting is not None:
             msg = "the `other` origin may only be set once"
             raise RuntimeError(msg)
-
-        if not isinstance(other, Location):
-            msg = "`other` is not a `Location` object"
-            raise TypeError(msg)
 
         if self.zone != other.zone:
             msg = "`other` must be in the same zone, including the band"

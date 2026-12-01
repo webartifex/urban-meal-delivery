@@ -1,8 +1,7 @@
 """Provide the ORM's `City` model."""
 
-from __future__ import annotations
-
 import functools
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -66,9 +65,18 @@ class City(meta.Base):
     )
 
     # Relationships
-    addresses = orm.relationship("Address", back_populates="city")
-    grids = orm.relationship("Grid", back_populates="city")
-    replays = orm.relationship("ReplaySimulation", back_populates="city")
+    addresses: orm.Mapped[list[db.Address]] = orm.relationship(
+        "Address",
+        back_populates="city",
+    )
+    grids: orm.Mapped[list["db.Grid"]] = orm.relationship(
+        "Grid",
+        back_populates="city",
+    )
+    replays: orm.Mapped[list["db.ReplaySimulation"]] = orm.relationship(
+        "ReplaySimulation",
+        back_populates="city",
+    )
 
     # We do not implement a `.__init__()` method and use SQLAlchemy's default.
     # The uninitialized attribute `._map` is computed on the fly.  note:d334120ei
@@ -120,7 +128,7 @@ class City(meta.Base):
         """
         return self.northeast.northing - self.southwest.northing
 
-    def clear_map(self) -> City:  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Create a new `folium.Map` object aligned with the city's viewport.
 
         The map is available via the `.map` property. Note that it is mutable

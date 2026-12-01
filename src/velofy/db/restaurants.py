@@ -1,8 +1,7 @@
 """Provide the ORM's `Restaurant` model."""
 
-from __future__ import annotations
-
 import datetime as dt
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -64,8 +63,11 @@ class Restaurant(meta.Base):
     )
 
     # Relationships
-    address = orm.relationship("Address", back_populates="restaurants")
-    orders = orm.relationship(
+    address: orm.Mapped[db.Address] = orm.relationship(
+        "Address",
+        back_populates="restaurants",
+    )
+    orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",
         overlaps="orders_picked_up,pickup_address",
@@ -75,7 +77,7 @@ class Restaurant(meta.Base):
         """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
 
-    def clear_map(self) -> Restaurant:  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.address.city.clear_map()` method.
 
         Returns:

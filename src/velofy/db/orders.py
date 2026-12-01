@@ -493,24 +493,33 @@ class Order(meta.Base):
     )
 
     # Relationships
-    customer = orm.relationship("Customer", back_populates="orders")
-    restaurant = orm.relationship(
+    customer: orm.Mapped[db.Customer] = orm.relationship(
+        "Customer",
+        back_populates="orders",
+    )
+    restaurant: orm.Mapped["db.Restaurant"] = orm.relationship(
         "Restaurant",
         back_populates="orders",
         primaryjoin="Restaurant.id == Order.restaurant_id",
     )
-    courier = orm.relationship("Courier", back_populates="orders")
-    pickup_address = orm.relationship(
+    courier: orm.Mapped[db.Courier | None] = orm.relationship(
+        "Courier",
+        back_populates="orders",
+    )
+    pickup_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="orders_picked_up",
         foreign_keys="[Order.pickup_address_id]",
     )
-    delivery_address = orm.relationship(
+    delivery_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="orders_delivered",
         foreign_keys="[Order.delivery_address_id]",
     )
-    replays = orm.relationship("ReplayedOrder", back_populates="actual")
+    replays: orm.Mapped[list["db.ReplayedOrder"]] = orm.relationship(
+        "ReplayedOrder",
+        back_populates="actual",
+    )
 
     # Convenience properties
 

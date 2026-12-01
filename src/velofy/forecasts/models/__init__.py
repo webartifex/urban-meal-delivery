@@ -35,3 +35,13 @@ from velofy.forecasts.models.tactical.horizontal import HorizontalSMAModel
 from velofy.forecasts.models.tactical.other import TrivialModel
 from velofy.forecasts.models.tactical.realtime import RealtimeARIMAModel
 from velofy.forecasts.models.tactical.vertical import VerticalARIMAModel
+
+
+__all__ = [
+    "ForecastingModelABC",
+    "HorizontalETSModel",
+    "HorizontalSMAModel",
+    "RealtimeARIMAModel",
+    "TrivialModel",
+    "VerticalARIMAModel",
+]

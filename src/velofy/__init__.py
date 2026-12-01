@@ -15,6 +15,13 @@ from velofy import db
 from velofy import forecasts
 
 
+__all__ = [
+    "config",
+    "db",
+    "forecasts",
+]
+
+
 try:
     _pkg_info = _metadata.metadata(__name__)
 

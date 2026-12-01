@@ -1,7 +1,5 @@
 """Obtain and work with time series data."""
 
-from __future__ import annotations
-
 import datetime as dt
 import typing as t
 
@@ -257,7 +255,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> tuple[pd.Series, int, pd.Series]:
+    ) -> tuple["pd.Series[int]", int, "pd.Series[int]"]:
         """Slice a horizontal time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -333,7 +331,7 @@ class OrderHistory:
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
-    ) -> tuple[pd.Series, int, pd.Series]:
+    ) -> tuple["pd.Series[int]", int, "pd.Series[int]"]:
         """Slice a vertical time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -426,7 +424,7 @@ class OrderHistory:
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
-    ) -> tuple[pd.Series, int, pd.Series]:
+    ) -> tuple["pd.Series[int]", int, "pd.Series[int]"]:
         """Slice a vertical real-time time series out of the `.totals`.
 
         Create a time series covering `train_horizon` weeks that can be used
@@ -557,7 +555,7 @@ class OrderHistory:
         first_day = training_ts.index.min().date()
         last_day = training_ts.index.max().date()
         # `+1` as both `first_day` and `last_day` are included.
-        n_days = (last_day - first_day).days + 1
+        n_days: int = (last_day - first_day).days + 1
 
         return round(training_ts.sum() / n_days, 1)
 
@@ -566,7 +564,7 @@ class OrderHistory:
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
-    ) -> models.ForecastingModelABC:
+    ) -> "models.ForecastingModelABC":
         """Choose the most promising forecasting `*Model` for tactical purposes.
 
         The rules are deduced from "Table 1: Top-3 models by ..." in the article

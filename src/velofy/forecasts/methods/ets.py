@@ -65,7 +65,7 @@ def predict(
     )
 
     # Convert the results into a nice `pd.DataFrame` with the right `.index`.
-    forecasts = pandas2ri.rpy2py(result)
+    forecasts: pd.DataFrame = pandas2ri.rpy2py(result)
     forecasts.index = forecast_interval
 
     return forecasts.round(5).rename(

@@ -1,8 +1,7 @@
 """Provide the ORM's `Pixel` model."""
 
-from __future__ import annotations
-
 import functools
+import typing as t
 
 import folium
 import sqlalchemy as sa
@@ -65,9 +64,18 @@ class Pixel(meta.Base):
     )
 
     # Relationships
-    grid = orm.relationship("Grid", back_populates="pixels")
-    addresses = orm.relationship("AddressPixelAssociation", back_populates="pixel")
-    forecasts = orm.relationship("Forecast", back_populates="pixel")
+    grid: orm.Mapped[db.Grid] = orm.relationship(
+        "Grid",
+        back_populates="pixels",
+    )
+    addresses: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
+        "AddressPixelAssociation",
+        back_populates="pixel",
+    )
+    forecasts: orm.Mapped[list[db.Forecast]] = orm.relationship(
+        "Forecast",
+        back_populates="pixel",
+    )
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
@@ -130,7 +138,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
+    def restaurants(self) -> list["db.Restaurant"]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
         return (
             db.session.query(db.Restaurant)
@@ -142,7 +150,7 @@ class Pixel(meta.Base):
             .all()
         )
 
-    def clear_map(self) -> Pixel:  # pragma: no cover
+    def clear_map(self) -> t.Self:  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:
