@@ -1,7 +1,5 @@
 """Provide the ORM's `Pixel` model."""
 
-from __future__ import annotations
-
 import functools
 
 import folium
@@ -130,7 +128,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
+    def restaurants(self) -> list["db.Restaurant"]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
         return (
             db.session.query(db.Restaurant)
@@ -142,7 +140,7 @@ class Pixel(meta.Base):
             .all()
         )
 
-    def clear_map(self) -> Pixel:  # pragma: no cover
+    def clear_map(self) -> "Pixel":  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:

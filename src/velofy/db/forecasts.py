@@ -1,7 +1,5 @@
 """Provide the ORM's `Forecast` model."""
 
-from __future__ import annotations
-
 import datetime as dt
 import math
 
@@ -187,12 +185,12 @@ class Forecast(meta.Base):
     @classmethod
     def from_dataframe(
         cls,
-        pixel: db.Pixel,
+        pixel: "db.Pixel",
         time_step: int,
         train_horizon: int,
         model: str,
         data: pd.DataFrame,
-    ) -> list[db.Forecast]:
+    ) -> list["db.Forecast"]:
         """Convert results from the forecasting `*Model`s into `Forecast` objects.
 
         This is an alternative constructor method.

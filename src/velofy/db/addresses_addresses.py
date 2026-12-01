@@ -1,7 +1,5 @@
 """Model for the `Path` relationship between two `Address` objects."""
 
-from __future__ import annotations
-
 import functools
 import itertools
 import json
@@ -126,7 +124,7 @@ class Path(meta.Base):
         cls,
         *addresses: db.Address,
         google_maps: bool = False,
-    ) -> list[Path]:
+    ) -> list["Path"]:
         """Calculate pair-wise paths for `Address` objects.
 
         This is the main constructor method for the class.
@@ -183,7 +181,7 @@ class Path(meta.Base):
         return paths
 
     @classmethod
-    def from_order(cls, order: db.Order, *, google_maps: bool = False) -> Path:
+    def from_order(cls, order: "db.Order", *, google_maps: bool = False) -> "Path":
         """Calculate the path for an `Order` object.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.

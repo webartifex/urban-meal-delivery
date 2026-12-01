@@ -1,7 +1,5 @@
 """A `Location` class to unify working with coordinates."""
 
-from __future__ import annotations
-
 import utm
 
 
@@ -132,7 +130,7 @@ class Location:
 
         return self._normalized_northing
 
-    def relate_to(self, other: Location) -> None:
+    def relate_to(self, other: "Location") -> None:
         """Make the origin in the lower-left corner relative to `other`.
 
         The `.x` and `.y` properties are the `.easting` and `.northing` values

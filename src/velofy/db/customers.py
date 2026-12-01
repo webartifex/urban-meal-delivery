@@ -1,7 +1,5 @@
 """Provide the ORM's `Customer` model."""
 
-from __future__ import annotations
-
 import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -30,7 +28,7 @@ class Customer(meta.Base):
     # Relationships
     orders = orm.relationship("Order", back_populates="customer")
 
-    def clear_map(self) -> Customer:  # pragma: no cover
+    def clear_map(self) -> "Customer":  # pragma: no cover
         """Shortcut to the `...city.clear_map()` method.
 
         Returns:

@@ -1,7 +1,5 @@
 """Obtain and work with time series data."""
 
-from __future__ import annotations
-
 import datetime as dt
 import typing as t
 
@@ -566,7 +564,7 @@ class OrderHistory:
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
-    ) -> models.ForecastingModelABC:
+    ) -> "models.ForecastingModelABC":
         """Choose the most promising forecasting `*Model` for tactical purposes.
 
         The rules are deduced from "Table 1: Top-3 models by ..." in the article

@@ -1,7 +1,5 @@
 """Provide the ORM's `Address` model."""
 
-from __future__ import annotations
-
 import datetime as dt
 import functools
 import typing as t
@@ -171,7 +169,7 @@ class Address(meta.Base):
         """
         return self.location.y
 
-    def clear_map(self) -> Address:  # pragma: no cover
+    def clear_map(self) -> "Address":  # pragma: no cover
         """Shortcut to the `.city.clear_map()` method.
 
         Returns:

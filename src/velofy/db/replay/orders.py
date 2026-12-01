@@ -1,7 +1,5 @@
 """Provide the ORM's `ReplayedOrder` model for the replay simulations."""
 
-from __future__ import annotations
-
 import datetime as dt
 
 import sqlalchemy as sa
@@ -409,22 +407,22 @@ class ReplayedOrder(meta.Base):
     # Convenience properties
 
     @property
-    def customer(self) -> db.Customer:
+    def customer(self) -> "db.Customer":
         """`.customer` of the actual `Order`."""
         return self.actual.customer
 
     @property
-    def restaurant(self) -> db.Restaurant:
+    def restaurant(self) -> "db.Restaurant":
         """`.restaurant` of the actual `Order`."""
         return self.actual.restaurant
 
     @property
-    def pickup_address(self) -> db.Address:
+    def pickup_address(self) -> "db.Address":
         """`.pickup_address` of the actual `Order`."""
         return self.actual.pickup_address
 
     @property
-    def delivery_address(self) -> db.Address:
+    def delivery_address(self) -> "db.Address":
         """`.delivery_address` of the actual `Order`."""
         return self.actual.delivery_address
 

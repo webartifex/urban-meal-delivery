@@ -1,7 +1,5 @@
 """Provide the ORM's `Restaurant` model."""
 
-from __future__ import annotations
-
 import datetime as dt
 
 import folium
@@ -75,7 +73,7 @@ class Restaurant(meta.Base):
         """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
 
-    def clear_map(self) -> Restaurant:  # pragma: no cover
+    def clear_map(self) -> "Restaurant":  # pragma: no cover
         """Shortcut to the `.address.city.clear_map()` method.
 
         Returns:
