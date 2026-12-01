@@ -144,10 +144,6 @@ class Location:
             msg = "the `other` origin may only be set once"
             raise RuntimeError(msg)
 
-        if not isinstance(other, Location):
-            msg = "`other` is not a `Location` object"
-            raise TypeError(msg)
-
         if self.zone != other.zone:
             msg = "`other` must be in the same zone, including the band"
             raise ValueError(msg)

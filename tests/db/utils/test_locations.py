@@ -169,11 +169,6 @@ class TestRelateTo:
         with pytest.raises(RuntimeError, match="once"):
             location.relate_to(origin)
 
-    def test_call_relate_to_with_wrong_other_type(self, location):
-        """`other` must be another `Location`."""
-        with pytest.raises(TypeError, match="Location"):
-            location.relate_to(object())
-
     def test_call_relate_to_with_far_away_other(
         self,
         location,

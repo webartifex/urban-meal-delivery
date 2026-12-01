@@ -486,6 +486,9 @@ warn_redundant_casts = true
 # Report functions returning `Any` despite a non-`Any` return type
 warn_return_any = true
 
+# Report code that can never be reached
+warn_unreachable = true
+
 # Report "[[tool.mypy.overrides]]" sections that match no module
 warn_unused_configs = true
 
