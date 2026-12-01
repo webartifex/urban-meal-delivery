@@ -1,15 +1,15 @@
 """Provide the ORM's declarative base."""
 
-import typing as t
-
 import sqlalchemy as sa
 from sqlalchemy import orm
 
 import velofy
 
 
-Base: t.Any = orm.declarative_base(
-    metadata=sa.MetaData(
+class Base(orm.DeclarativeBase):
+    """The declarative base of all ORM models."""
+
+    metadata = sa.MetaData(
         schema=velofy.config.CLEAN_SCHEMA,
         naming_convention={
             "pk": "pk_%(table_name)s",
@@ -18,5 +18,4 @@ Base: t.Any = orm.declarative_base(
             "ix": "ix_%(table_name)s_on_%(column_0_N_name)s",
             "ck": "ck_%(table_name)s_on_%(constraint_name)s",
         },
-    ),
-)
+    )

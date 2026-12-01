@@ -449,8 +449,8 @@ disallow_any_generics = true
 # Disallow functions with incomplete type annotations
 disallow_incomplete_defs = true
 
-# Allow subclassing `Any` as long as the ORM models' `Base` is untyped
-disallow_subclassing_any = false
+# Disallow subclassing classes typed `Any`
+disallow_subclassing_any = true
 
 # Disallow calling functions without type annotations ...
 disallow_untyped_calls = true
