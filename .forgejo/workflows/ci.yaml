@@ -70,6 +70,21 @@ jobs:
         env:
           SKIP: local-format,local-lint,local-test,local-test-docstrings,local-test-types,no-commit-to-branch
 
+      # Only this job saves the `uv` cache that ./.forgejo/actions/setup restores
+      # => Keep only what is expensive to rebuild, not wheels that are cheap to download
+      - name: Shrink the `uv` cache
+        if: env.UV_CACHE_HIT != 'true'
+        run: uv cache prune --ci
+
+      - name: Save the `uv` cache
+        if: env.UV_CACHE_HIT != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/uv
+            ~/.local/share/uv/python
+          key: ${{ env.UV_CACHE_KEY }}
+
 
   tests:
     name: Tests (${{ matrix.session }})
