@@ -14,8 +14,11 @@ defaults:
 
 jobs:
   checks:
-    name: Checks (Python 3.14)
+    name: Checks
     runs-on: debian-13
+
+    # Stop hanging jobs (e.g., a test waiting for a database lock)
+    timeout-minutes: 20
 
     # Throwaway database, reachable from the job as host `postgres`
     services:
