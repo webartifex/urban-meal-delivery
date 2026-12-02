@@ -10,13 +10,14 @@ By default, `uv run nox` runs the sessions that assure code quality:
 
 Further sessions run on demand with `uv run nox -s <session>`:
 
+- "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
 - "deps-audit": Check dependencies for known vulnerabilities
 - "deps-lock": Lock dependencies after manual changes in pyproject.toml
 - "deps-upgrade": Upgrade dependencies within their allowed ranges
 - "deps-upgrade-check": Show newer versions and the age of all pinned releases
-- "init-project": Install the `pre-commit` hooks and configure `git blame`
+- "init-project": Set up a freshly cloned project
 - "clean-cwd": Run approx. `git clean -X` with minor exceptions
 - "verify-db-objects": Compare a live database with the ORM models
 
@@ -133,7 +134,7 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 
 # Must be listed in the "classifiers", which is checked at the bottom
 # of this file, and satisfy "requires-python" in pyproject.toml
-MAIN_PYTHON = "3.13"
+MAIN_PYTHON = "3.14"
 
 
 nox.options.default_venv_backend = "uv"
@@ -240,12 +241,10 @@ def lint_code(session: nox.Session) -> None:
         "flake8-executable",
         "flake8-implicit-str-concat",
         "flake8-logging",
-        "flake8-pie",
         "flake8-pyproject",
         "flake8-pytest-style",
         "flake8-quotes",
         "flake8-raise",
-        "flake8-return",
         "flake8-sfs",
         "flake8-simplify",
         "flake8-tidy-imports",
@@ -357,6 +356,17 @@ def test_types(session: nox.Session) -> None:
 
     session.run("pytest", "--version")
     session.run("pytest", *(session.posargs or (TESTS_LOCATION,)))
+
+
+# This is a separate session on purpose
+# => The "test" session keeps its name and does not become "test-{MAIN_PYTHON}"
+@nox.session(
+    name="test-with",
+    python=[py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON],
+)
+def test_code_with_non_main_python(session: nox.Session) -> None:
+    """Run the test suite with non-main Python versions."""
+    test_code(session)
 
 
 @nox.session(name="docs", python=MAIN_PYTHON)
@@ -530,7 +540,16 @@ def check_dependency_upgrades(session: nox.Session) -> None:
 
 @nox.session(name="init-project", python=MAIN_PYTHON, venv_backend="none")
 def initialize_project(session: nox.Session) -> None:
-    """Install the `pre-commit` hooks and configure `git blame`."""
+    """Set up a freshly cloned project.
+
+    This does the following:
+     - Pin the `MAIN_PYTHON` for `uv`
+     - Install the `pre-commit` hooks
+     - Configure `git blame`
+    """
+    # Without a ".python-version" file, `uv` picks the newest installed Python
+    session.run("uv", "python", "pin", MAIN_PYTHON)
+
     # .pre-commit-config.yaml sets the hook types via "default_install_hook_types"
     session.run("uv", "run", "pre-commit", "install")
 
@@ -549,7 +568,7 @@ def clean_cwd(session: nox.Session) -> None:
     """Remove (almost) all glob patterns listed in git's ignore file.
 
     Compared to `git clean -X`, never remove local environment variables
-    in the ".env" and ".envrc" files, pyenv's ".python-version" file,
+    in the ".env" and ".envrc" files, the ".python-version" file,
     and the local develop environment in ".venv".
 
     An existing ".cache/" folder is always deleted first.

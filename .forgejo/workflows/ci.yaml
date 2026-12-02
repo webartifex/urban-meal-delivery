@@ -14,7 +14,7 @@ defaults:
 
 jobs:
   checks:
-    name: Checks (Python 3.13)
+    name: Checks (Python 3.14)
     runs-on: debian-13
 
     # Throwaway database, reachable from the job as host `postgres`
@@ -60,11 +60,11 @@ jobs:
                 -y
 
       # Same `uv` version as pinned in pyproject.toml
-      - name: Install `uv` and `python3.13`
+      - name: Install `uv` and `python3.14`
         run: |
             curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
             echo "$HOME/.local/bin" >> "$FORGEJO_PATH"
-            "$HOME/.local/bin/uv" python install 3.13
+            "$HOME/.local/bin/uv" python install 3.14
 
       - name: Install `velofy` and its dependencies
         run: uv sync --locked
