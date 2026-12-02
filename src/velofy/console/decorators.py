@@ -12,7 +12,7 @@ import velofy
 from velofy.db import connection
 
 
-def current_db_revision() -> str | None:  # pragma: no cover
+def current_db_revision() -> str | None:
     """The `alembic` revision the database is at."""
     with connection.get_engine().connect() as conn:
         context = migration.MigrationContext.configure(
