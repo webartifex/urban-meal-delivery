@@ -134,7 +134,7 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 
 # Must be listed in the "classifiers", which is checked at the bottom
 # of this file, and satisfy "requires-python" in pyproject.toml
-MAIN_PYTHON = "3.13"
+MAIN_PYTHON = "3.14"
 
 
 nox.options.default_venv_backend = "uv"
