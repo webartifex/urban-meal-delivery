@@ -12,16 +12,25 @@ defaults:
     shell: bash
 
 
+# Same variables as in `.env` on `nehemiah`, the main development machine
+env:
+  DATABASE_URI: postgresql://user:password@postgres:5432/db
+  GOOGLE_MAPS_API_KEY: AIzaDummyKeyForTests  # Fake key to mock the Google API
+  R_LIBS: /usr/lib/R/site-library
+  UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
+
+
 jobs:
-  checks:
-    name: Checks
+
+  lint:
+    name: Lint
     runs-on: debian-13
 
     # Stop hanging jobs (e.g., a test waiting for a database lock)
     timeout-minutes: 20
 
     # Throwaway database, reachable from the job as host `postgres`
-    services:
+    services: &database
       postgres:
         image: postgres:17
         env:
@@ -34,14 +43,6 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 15
-
-    # Same variables as in `.env` on `nehemiah`, the main development machine
-    env:
-      DATABASE_URI: postgresql://user:password@postgres:5432/db
-      GOOGLE_MAPS_API_KEY: AIzaDummyKeyForTests  # Fake key to mock the Google API
-      R_LIBS: /usr/lib/R/site-library
-      UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
-
 
     steps:
 
@@ -61,16 +62,41 @@ jobs:
       - name: Lint the source files
         run: uv run nox -s lint
 
-      - name: Run the test suite
-        run: uv run nox -s test
-
       - name: Test the code snippets in the docstrings with `xdoctest`
         run: uv run nox -s test-docstrings
-
-      - name: Check the type annotations at runtime with `typeguard`
-        run: uv run nox -s test-types
 
       - name: Run the `pre-commit` hooks not covered by `nox`
         run: uv run pre-commit run --all-files --show-diff-on-failure
         env:
           SKIP: local-format,local-lint,local-test,local-test-docstrings,local-test-types,no-commit-to-branch
+
+
+  tests:
+    name: Tests (${{ matrix.session }})
+    runs-on: debian-13
+
+    # Stop hanging jobs (e.g., a test waiting for a database lock)
+    timeout-minutes: 20
+
+    # Run the sessions in parallel, each with its own database
+    strategy:
+      matrix:
+        session:
+          - test
+          - test-types
+          # One job per non-main Python version listed in the "classifiers"
+          # in pyproject.toml => Keep in sync manually
+          - test-with-3.13
+          - test-with-3.15
+
+    # Same database as in the "lint" job
+    services: *database
+
+    steps:
+
+      - uses: actions/checkout@v6
+
+      - uses: ./.forgejo/actions/setup
+
+      - name: Run the `nox` session
+        run: uv run nox -s ${{ matrix.session }}
