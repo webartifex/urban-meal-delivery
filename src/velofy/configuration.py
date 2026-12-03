@@ -92,6 +92,9 @@ class TestingConfig(Config):
     TESTING = True
 
     DATABASE_URI = os.getenv("DATABASE_URI_TESTING") or Config.DATABASE_URI
+
+    # Fall back to a random schema per test run
+    # => Test runs cannot collide in a shared database
     CLEAN_SCHEMA = os.getenv("CLEAN_SCHEMA_TESTING") or random_schema_name()
 
 
