@@ -131,7 +131,7 @@ class Location:
         return self._normalized_northing
 
     def relate_to(self, other: Location) -> None:
-        """Make the origin in the lower-left corner relative to `other`.
+        """Use `other` as the origin of `.x` and `.y`.
 
         The `.x` and `.y` properties are the `.easting` and `.northing` values
         of `self` minus the ones from `other`. So, `.x` and `.y` make up a
