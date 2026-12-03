@@ -14,8 +14,8 @@ def make_random_cmap(
     """Create a random `Colormap` with `n_colors` different colors.
 
     Args:
-        n_colors: number of of different colors; size of `Colormap`
-        bright: `True` for strong colors, `False` for pastel colors
+        n_colors: number of different colors; size of `Colormap`
+        bright: `True` for strong colors, `False` for muted colors
 
     Returns:
         colormap
