@@ -96,7 +96,6 @@ class ForecastingModelABC(abc.ABC):
         # vertical ones all time steps of the day
         predictions = self.predict(pixel, predict_at, train_horizon)
 
-        # Convert the `predictions` into a `list` of `Forecast` objects
         forecasts = db.Forecast.from_dataframe(
             pixel=pixel,
             time_step=self._order_history.time_step,

@@ -123,7 +123,6 @@ class Grid(meta.Base):
 
             pixel = pixels[(n_x, n_y)]
 
-            # Create an association between the `address` and `pixel`
             assoc = db.AddressPixelAssociation(address=address, pixel=pixel)
             pixel.addresses.append(assoc)
 

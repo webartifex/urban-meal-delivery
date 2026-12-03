@@ -205,7 +205,7 @@ class OrderHistory:
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
 
-        # Return a proper `datetime.datetime` object
+        # A plain `dt.datetime` instead of a `pd.Timestamp`
         return dt.datetime(
             first_order.year,
             first_order.month,
@@ -240,7 +240,7 @@ class OrderHistory:
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
 
-        # Return a proper `datetime.datetime` object
+        # A plain `dt.datetime` instead of a `pd.Timestamp`
         return dt.datetime(
             last_order.year,
             last_order.month,
