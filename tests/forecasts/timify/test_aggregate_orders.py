@@ -125,8 +125,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # Even though there are only 10 orders, there are 12 rows in the `DataFrame`.
-        # That is so as `0`s are filled in for hours without any demand at the end.
+        # `0`s fill the hours without demand at the end => 12 rows from 10 orders
         assert len(result) == 12
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -241,8 +240,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 24 rows for the 24 30-minute time steps.
-        # The rows' values are `0` and `1` alternating.
+        # 24 rows for the 24 30-minute time steps, alternating between `0` and `1`
         assert len(result) == 24
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -314,7 +312,7 @@ class TestAggregateOrders:
         """A persisted `Grid` with two `Pixel` objects."""
         # One `Address` in the lower-left `Pixel`, ...
         address1 = make_address(latitude=48.8357377, longitude=2.2517412)
-        # ... and another one in the upper-right one.
+        # ... and another one in the upper-right one
         address2 = make_address(latitude=48.8898312, longitude=2.4357622)
 
         addresses_mock.return_value = [address1, address2]

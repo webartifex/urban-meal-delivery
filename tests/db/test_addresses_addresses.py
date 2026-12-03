@@ -383,9 +383,8 @@ class TestSyncWithGoogleMaps:
                 "copyrights": "Map data ©2021",
                 "legs": [
                     {
-                        # We choose an artificially high distance of `9999`
-                        # so that the synced bicycle distance is longer
-                        # than the randomized air distance (i.e., fake data) for sure
+                        # An artificially high distance of `9999` ensures
+                        # that the synced bicycle distance exceeds the fake air distance
                         "distance": {"text": "3.0 km", "value": 9999},
                         "duration": {"text": "10 mins", "value": 596},
                         "end_address": "13 Place Paul et Jean Paul Avisseau, ...",

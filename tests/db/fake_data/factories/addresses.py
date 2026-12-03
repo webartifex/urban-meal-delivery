@@ -20,10 +20,8 @@ class AddressFactory(alchemy.SQLAlchemyModelFactory):
     id = factory.Sequence(lambda num: num)
     created_at = factory.LazyFunction(utils.early_in_the_morning)
 
-    # When testing, all addresses are considered primary ones.
-    # As non-primary addresses have no different behavior
-    # and the property is only kept from the original dataset for
-    # completeness sake, that is ok to do.
+    # Non-primary addresses behave no differently in the tests
+    # => Treat all addresses as primary ones
     primary_id = factory.LazyAttribute(lambda obj: obj.id)
 
     # Mimic a Google Maps Place ID with just random characters
