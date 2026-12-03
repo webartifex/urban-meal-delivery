@@ -16,8 +16,7 @@ class Location:
         - can be used for visualizations and calculations directly
         - distances are in meters
 
-    Further info how WGS84 and UTM are related:
-        https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
+    See: https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
     """
 
     def __init__(self, latitude: float, longitude: float) -> None:
