@@ -102,7 +102,6 @@ jobs:
           - test-types
           # One job per non-main Python version listed in the "classifiers"
           # in pyproject.toml => Keep in sync manually
-          - test-with-3.13
           - test-with-3.15
 
     # Same database as in the "lint" job
