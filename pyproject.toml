@@ -26,9 +26,8 @@ license = "MIT"
 readme = "README.md"
 
 classifiers = [
-    # All `SUPPORTED_PYTHONS` listed here are automatically
-    # loaded by `nox`, our task runner, and made available
-    # for testing in isolated environments
+    # `nox` loads all `SUPPORTED_PYTHONS` listed here
+    # => The test suite runs with each of them in isolated environments
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
@@ -318,8 +317,7 @@ select = [
     # "UP",
 ]
 
-# By default, flake8 ignores some errors.
-# Instead, do not ignore anything.
+# flake8 ignores some errors by default => Ignore nothing
 ignore = []
 
 # If --ignore is passed on the command
@@ -331,7 +329,7 @@ extend-ignore = [
     "B950",
     # PEP 257 documents the arguments of `__init__()` in its own docstring
     "DOC301",
-    # Comply with black's style.
+    # Comply with black's style
     # Source: https://github.com/psf/black/blob/master/docs/compatible_configs.md#flake8
     "E203", "W503",
     # `ruff`'s FBT003 does this better, as it allows builtins like `setattr()`
@@ -365,12 +363,11 @@ per-file-ignores = [
     "tests/*.py:ANN0,ANN2,D106,DOC106,DOC107,S101,S311",
 ]
 
-# Explicitly set mccabe's maximum complexity to 10 as recommended by
-# Thomas McCabe, the inventor of the McCabe complexity, and the NIST.
+# 10 as recommended by Thomas McCabe, the metric's inventor, and the NIST
 # Source: https://en.wikipedia.org/wiki/Cyclomatic_complexity#Limiting_complexity_during_development
 max-complexity = 10
 
-# Comply with black's style.
+# Comply with black's style
 # Source: https://github.com/psf/black/blob/master/docs/the_black_code_style.md#line-length
 max-line-length = 88
 
