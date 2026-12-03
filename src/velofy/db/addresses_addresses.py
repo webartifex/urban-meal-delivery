@@ -144,9 +144,9 @@ class Path(meta.Base):
         """
         paths = []
 
-        # We consider all 2-tuples of `Address`es. The symmetric graph is ...
+        # All 2-tuples of `Address`es suffice as the graph is symmetric ...
         for pair in itertools.combinations(addresses, 2):
-            # ... implicitly enforced by a precedence constraint for the `.id`s.
+            # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
             # If there is no `Path` object in the database ...
@@ -155,7 +155,7 @@ class Path(meta.Base):
                 .where(cls.first_address == first)
                 .where(cls.second_address == second),
             ).first()
-            # ... create a new one.
+            # ... create a new one
             if path is None:
                 air_distance = geo_distance.great_circle(
                     first.location.lat_lng,
@@ -223,18 +223,16 @@ class Path(meta.Base):
             mode="bicycling",
             alternatives=False,
         )
-        # Without "alternatives" and "waypoints", the `response` contains
-        # exactly one "route" that consists of exactly one "leg".
+        # Without "alternatives" and "waypoints",
+        # the `response` has exactly one "route" with exactly one "leg"
         # Source: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
         route = response[0]["legs"][0]
 
         self.bicycle_distance = route["distance"]["value"]
         self.bicycle_duration = route["duration"]["value"]
 
-        # Each route consists of many "steps" that are instructions as to how to
-        # get from A to B. As a step's "start_location" may equal the previous step's
-        # "end_location", we use an `OrderedSet` to find the unique latitude-longitude
-        # pairs that make up the path from `.first_address` to `.second_address`.
+        # A step's "start_location" may equal the previous step's "end_location"
+        # => `OrderedSet` keeps only the unique points, in order
         steps: ordered_set.OrderedSet[tuple[float, float]] = ordered_set.OrderedSet([])
         for step in route["steps"]:
             steps.add(

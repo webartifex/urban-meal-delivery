@@ -223,8 +223,7 @@ class Pixel(meta.Base):
             ).all()
 
             for address in addresses:
-                # Show the restaurant's name if there is only one.
-                # Otherwise, list all the restaurants' ID's.
+                # Show a single restaurant's name, but only the IDs of several
                 restaurants_at_address = db.session.scalars(
                     sa.select(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)
@@ -244,7 +243,7 @@ class Pixel(meta.Base):
                         .join(db.Address, db.Order.pickup_address_id == db.Address.id)
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
-                    # ... and adjust the size of the red dot on the `.map`.
+                    # ... and adjust the size of the red dot on the `.map`
                     if n_orders >= 1000:
                         radius = 20
                     elif n_orders >= 500:

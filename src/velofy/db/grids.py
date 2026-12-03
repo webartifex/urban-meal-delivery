@@ -110,13 +110,13 @@ class Grid(meta.Base):
                 or address.y < 0
                 or address.y > city.total_y
             )
-            # ... and, if so, the `address` does not belong to any `Pixel`.
+            # ... and, if so, the `address` does not belong to any `Pixel`
             if not_within_city_viewport:
                 continue
 
             # Determine which `pixel` the `address` belongs to ...
             n_x, n_y = address.x // side_length, address.y // side_length
-            # ... and create a new `Pixel` object if necessary.
+            # ... and create a new `Pixel` object if necessary
             if (n_x, n_y) not in pixels:
                 pixels[(n_x, n_y)] = db.Pixel(n_x=n_x, n_y=n_y)
                 grid.pixels.append(pixels[(n_x, n_y)])

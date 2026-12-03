@@ -66,8 +66,8 @@ class Customer(meta.Base):
         Returns:
             `...city.map` for convenience in interactive usage
         """
-        # Note: a `Customer` may have more than one delivery `Address`es.
-        # That is not true for `Restaurant`s after the data cleaning.
+        # Unlike a `Restaurant` after the data cleaning,
+        # a `Customer` may have several delivery `Address`es
 
         # Obtain all primary `Address`es
         # where at least one delivery was made to `self`
@@ -129,9 +129,8 @@ class Customer(meta.Base):
             ).all()
 
             for address in pickup_addresses:
-                # Show the restaurant's name if there is only one.
-                # Otherwise, list all the restaurants' ID's.
-                # We cannot show the `Order.restaurant.name` due to the aggregation.
+                # Show a single restaurant's name, but only the IDs of several
+                # => `Order.restaurant.name` is not available after the aggregation
                 restaurants_at_address = db.session.scalars(
                     sa.select(db.Restaurant)
                     .join(db.Address, db.Restaurant.address_id == db.Address.id)

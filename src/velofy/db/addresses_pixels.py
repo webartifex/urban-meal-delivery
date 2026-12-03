@@ -46,7 +46,7 @@ class AddressPixelAssociation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # ... if their `.city` attributes match.
+        # ... if their `.city` attributes match
         sa.ForeignKeyConstraint(
             ["grid_id", "city_id"],
             ["grids.id", "grids.city_id"],
