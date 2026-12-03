@@ -105,25 +105,25 @@ class Address(meta.Base):
     )
 
     # Relationships
-    city: orm.Mapped["db.City"] = orm.relationship(
+    city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="addresses",
     )
-    restaurants: orm.Mapped[list["db.Restaurant"]] = orm.relationship(
+    restaurants: orm.Mapped[list[db.Restaurant]] = orm.relationship(
         "Restaurant",
         back_populates="address",
     )
-    orders_picked_up: orm.Mapped[list["db.Order"]] = orm.relationship(
+    orders_picked_up: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="pickup_address",
         foreign_keys="[Order.pickup_address_id]",
     )
-    orders_delivered: orm.Mapped[list["db.Order"]] = orm.relationship(
+    orders_delivered: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="delivery_address",
         foreign_keys="[Order.delivery_address_id]",
     )
-    pixels: orm.Mapped[list["db.AddressPixelAssociation"]] = orm.relationship(
+    pixels: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
         "AddressPixelAssociation",
         back_populates="address",
     )

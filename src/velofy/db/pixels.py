@@ -138,7 +138,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> list["db.Restaurant"]:  # pragma: no cover
+    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
         """Obtain all `Restaurant`s in `self`."""
         return list(
             db.session.scalars(

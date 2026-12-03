@@ -69,7 +69,7 @@ class AddressPixelAssociation(meta.Base):
         "Address",
         back_populates="pixels",
     )
-    pixel: orm.Mapped["db.Pixel"] = orm.relationship(
+    pixel: orm.Mapped[db.Pixel] = orm.relationship(
         "Pixel",
         back_populates="addresses",
     )
