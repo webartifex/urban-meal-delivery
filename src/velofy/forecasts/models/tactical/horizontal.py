@@ -118,9 +118,8 @@ class HorizontalSMAModel(base.ForecastingModelABC):
             msg = "the hsma model can only predict one step into the future"
             raise RuntimeError(msg)
 
-        # The "prediction" is calculated as the `np.mean()`.
-        # As the `training_ts` covers only full week horizons,
-        # no adjustment regarding the weekly seasonality is needed.
+        # The `training_ts` covers only full weeks
+        # => Its `np.mean()` needs no adjustment for weekly seasonality
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,

@@ -92,9 +92,8 @@ class ForecastingModelABC(abc.ABC):
         ).one_or_none():
             return cached_forecast
 
-        # Horizontal and real-time `*Model`s return a `pd.DataFrame` with one
-        # row corresponding to the time step starting at `predict_at`
-        # whereas vertical models return several rows, covering all time steps of a day
+        # Horizontal and real-time `*Model`s predict one time step,
+        # vertical ones all time steps of the day
         predictions = self.predict(pixel, predict_at, train_horizon)
 
         # Convert the `predictions` into a `list` of `Forecast` objects

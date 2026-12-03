@@ -32,8 +32,7 @@ def predict(
     Raises:
         ValueError: if `training_ts` contains `NaN` values
     """
-    # Initialize R only if it is actually used.
-    # For example, the nox session "ci-tests-fast" does not use it.
+    # Import R lazily => Code and tests not using it do not need R
     from velofy import init_r  # noqa:F401,PLC0415
 
     # Re-seed R every time it is used to ensure reproducibility

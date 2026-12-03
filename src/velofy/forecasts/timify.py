@@ -66,8 +66,8 @@ class OrderHistory:
 
     def aggregate_orders(self) -> pd.DataFrame:  # pragma: no cover
         """Generate and load all order totals from the database."""
-        # `data` is probably missing "pixel_id"-"start_at" pairs.
-        # This happens when there is no demand in the `Pixel` in the given `time_step`.
+        # Without any demand in a `time_step`, `data` lacks
+        # the corresponding "pixel_id"-"start_at" pair
         data = pd.read_sql_query(
             sa.text(
                 f"""
@@ -165,8 +165,7 @@ class OrderHistory:
             end_day.day,
             pkg_config.SERVICE_END,
         )
-        # ... and all possible `tuple`s of "pixel_id"-"start_at" combinations.
-        # The "start_at" values must lie within the operating hours.
+        # ... and all "pixel_id"-"start_at" pairs within the operating hours
         gen = (
             (pixel_id, start_at)
             for pixel_id in sorted(index.levels[0])
@@ -287,9 +286,8 @@ class OrderHistory:
             msg = "Internal error: cannot predict beyond the given data"
             raise RuntimeError(msg)
 
-        # The first and last training day are just before the `predict_at` day
-        # and span exactly `train_horizon` weeks covering only the times of the
-        # day equal to the hour/minute of `predict_at`
+        # The training days end just before the `predict_at` day and span
+        # `train_horizon` weeks, but only at the time of day of `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
         first_start_at = dt.datetime(
             first_train_day.year,
@@ -456,9 +454,8 @@ class OrderHistory:
             msg = "Internal error: cannot predict beyond the given data"
             raise RuntimeError(msg)
 
-        # The first and last training day are just before the `predict_at` day
-        # and span exactly `train_horizon` weeks covering all times of the day,
-        # including times on the `predict_at` day that are earlier than `predict_at`
+        # The training days span `train_horizon` weeks before the `predict_at` day
+        # plus the times on the `predict_at` day before `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
         first_start_at = dt.datetime(
             first_train_day.year,
@@ -467,10 +464,8 @@ class OrderHistory:
             pkg_config.SERVICE_START,
             0,
         )
-        # Predicting the first time step on the `predict_at` day is a corner case.
-        # Then, the previous day is indeed the `last_train_day`. Predicting any
-        # other time step implies that the `predict_at` day is the `last_train_day`.
-        # `last_train_time` is the last "start_at" before the one being predicted.
+        # Predicting the day's first time step is a corner case
+        # => Only then is the previous day the `last_train_day`
         if predict_at.hour == pkg_config.SERVICE_START:
             last_train_day = predict_at.date() - dt.timedelta(days=1)
             last_train_time = dt.time(pkg_config.SERVICE_END, 0)

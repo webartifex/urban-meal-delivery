@@ -81,10 +81,8 @@ class VerticalARIMAModel(base.ForecastingModelABC):
             seasonal_fit=False,
         )
 
-        # The overall `predictions` are the sum of the separate predictions above.
-        # As the linear extrapolation of the seasonal component has no
-        # confidence interval, we put the one from the ARIMA model around
-        # the extrapolated seasonal component.
+        # The seasonal extrapolation has no confidence interval
+        # => The ARIMA model's one is shifted by the seasonal predictions
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
