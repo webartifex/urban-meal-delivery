@@ -98,6 +98,8 @@ class Location:
         if not isinstance(other, Location):
             return NotImplemented
 
+        # Eastings and northings of different zones are not comparable
+        # => Fail loudly
         if self.zone != other.zone:
             msg = "locations must be in the same zone, including the band"
             raise ValueError(msg)
