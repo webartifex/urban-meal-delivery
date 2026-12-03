@@ -384,8 +384,8 @@ class TestSyncWithGoogleMaps:
                 "legs": [
                     {
                         # We choose an artificially high distance of `9999`
-                        # so that the synced bicycle distance is longer than
-                        # the randomized air distance (i.e., fake data) for sure
+                        # so that the synced bicycle distance is longer
+                        # than the randomized air distance (i.e., fake data) for sure
                         "distance": {"text": "3.0 km", "value": 9999},
                         "duration": {"text": "10 mins", "value": 596},
                         "end_address": "13 Place Paul et Jean Paul Avisseau, ...",

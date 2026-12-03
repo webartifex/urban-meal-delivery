@@ -216,8 +216,8 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             # A simulation must fill in at least all the timing and dispatch related
             # columns, unless an order is cancelled in a run.
-            # Only `.estimated_prep_duration`, `.first_estimated_delivery_at`, and
-            # `.utilization` are truly optional.
+            # Only `.estimated_prep_duration`, `.first_estimated_delivery_at`,
+            # and `.utilization` are truly optional.
             # This constraint does allow missing columns for cancelled orders
             # in any combination of the below columns. So, no precedence constraints
             # are enforced (e.g., `.restaurant_notified_at` and `.restaurant_ready_at`
@@ -326,8 +326,8 @@ class ReplayedOrder(meta.Base):
             name="orders_dispatched_in_business_hours",
         ),
         *(
-            # The timestamps must be in a logically correct order. That is the same as
-            # in the actual `Order` model with an extra `restaurant_ready_at` column
+            # The timestamps must be in a logically correct order. That is the same
+            # as in the actual `Order` model with an extra `restaurant_ready_at` column
             # and the non-simulated columns removed.
             sa.CheckConstraint(
                 constraint,

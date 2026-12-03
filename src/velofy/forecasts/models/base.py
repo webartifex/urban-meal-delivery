@@ -93,8 +93,8 @@ class ForecastingModelABC(abc.ABC):
             return cached_forecast
 
         # Horizontal and real-time `*Model`s return a `pd.DataFrame` with one
-        # row corresponding to the time step starting at `predict_at` whereas
-        # vertical models return several rows, covering all time steps of a day
+        # row corresponding to the time step starting at `predict_at`
+        # whereas vertical models return several rows, covering all time steps of a day
         predictions = self.predict(pixel, predict_at, train_horizon)
 
         # Convert the `predictions` into a `list` of `Forecast` objects

@@ -30,9 +30,9 @@ def test_two_pixels_with_two_addresses(
     # ... and another one in the upper-right one.
     address2 = make_address(latitude=48.8898312, longitude=2.4357622)
 
-    # Locate a `Restaurant` at the two `Address` objects and
-    # place one `Order` for each of them so that the `Address`
-    # objects are used as `Order.pickup_address`s
+    # Locate a `Restaurant` at the two `Address`es
+    # and place one `Order` for each of them
+    # so that the `Address`es are used as `Order.pickup_address`es
     restaurant1 = make_restaurant(address=address1)
     restaurant2 = make_restaurant(address=address2)
     order1 = make_order(restaurant=restaurant1)

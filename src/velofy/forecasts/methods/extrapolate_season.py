@@ -44,8 +44,8 @@ def predict(
     seasonal_lag = frequency * (training_ts.index[1] - training_ts.index[0])
 
     for lag in range(frequency):
-        # Obtain all `observations` of the same seasonal lag and
-        # fit a straight line through them (= `trend`)
+        # Obtain all `observations` of the same seasonal lag
+        # and fit a straight line through them (= `trend`)
         observations = training_ts[slice(lag, 999_999_999, frequency)]
         trend = observations - tsa.detrend(observations)
 

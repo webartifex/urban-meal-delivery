@@ -305,8 +305,8 @@ class Path(meta.Base):
         # the `.waypoints` are not available
         self.sync_with_google_maps()
 
-        # First, plot the couriers' path between the start and
-        # end locations, so that it is below the `folium.Circle`s
+        # First, plot the couriers' path between the start and end locations,
+        # so that it is below the `folium.Circle`s
         line = folium.PolyLine(
             locations=(
                 self.first_address.location.lat_lng,

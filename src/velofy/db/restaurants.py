@@ -110,8 +110,8 @@ class Restaurant(meta.Base):
             `.address.city.map` for convenience in interactive usage
         """
         if customers:
-            # Obtain all primary `Address`es in the city that
-            # received at least one delivery from `self`
+            # Obtain all primary `Address`es in the city
+            # that received at least one delivery from `self`
             delivery_addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(

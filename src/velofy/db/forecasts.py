@@ -50,8 +50,8 @@ class Forecast(meta.Base):
         nullable=False,
     )
     # We also store the actual order counts for convenient retrieval.
-    # A `UniqueConstraint` below ensures that redundant values that
-    # are to be expected are consistent across rows.
+    # A `UniqueConstraint` below ensures that redundant values
+    # that are to be expected are consistent across rows.
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
