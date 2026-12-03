@@ -20,6 +20,7 @@ def make_random_cmap(
     Returns:
         colormap
     """
+    # A fixed seed => Maps get the same colors in every run
     rng = np.random.default_rng(42)
 
     if bright:
