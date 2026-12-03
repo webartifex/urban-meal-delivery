@@ -20,7 +20,7 @@ def test_config_repr(env):
 
 def test_invalid_config():
     """There are only 'production' and 'testing' configurations."""
-    with pytest.raises(ValueError, match="'production' or 'testing'"):
+    with pytest.raises(ValueError, match='"production" or "testing"'):
         configuration.make_config("invalid")
 
 

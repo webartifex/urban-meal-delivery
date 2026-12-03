@@ -110,15 +110,16 @@ def make_config(env: str = "production") -> Config:
     Raises:
         ValueError: if `env` is not as specified
     """
-    config: Config  # otherwise mypy is confused
+    configs = {
+        "production": ProductionConfig,
+        "testing": TestingConfig,
+    }
 
-    if env.strip().lower() == "production":
-        config = ProductionConfig()
-    elif env.strip().lower() == "testing":
-        config = TestingConfig()
-    else:
-        msg = "Must be either 'production' or 'testing'"
-        raise ValueError(msg)
+    try:
+        config = configs[env.strip().lower()]()
+    except KeyError:
+        msg = 'Must be either "production" or "testing"'
+        raise ValueError(msg) from None
 
     # pytest sets `TESTING` and fails all "db" tests without a database anyway
     # => Warn only outside pytest
