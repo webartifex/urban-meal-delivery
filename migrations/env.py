@@ -10,13 +10,13 @@ from velofy import config as pkg_config
 from velofy import db
 
 
-# Disable the --sql option, a.k.a, the "offline mode".
+# Disable the --sql option, a.k.a, the "offline mode"
 if context.is_offline_mode():
     msg = "The --sql option is not implemented in this project"
     raise NotImplementedError(msg)
 
 
-# Set up the default Python logger from the alembic.ini file.
+# Set up the default Python logger from the alembic.ini file
 log_config.fileConfig(context.config.config_file_name)
 
 

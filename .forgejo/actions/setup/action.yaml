@@ -17,8 +17,7 @@ runs:
               r-cran-zoo \
               -y
 
-    # Built wheels (e.g., `rpy2`) and Python versions
-    # => A new key whenever the pinned dependencies or Python versions change
+    # Built wheels (e.g., `rpy2`) and Python versions, keyed by their pins
     # => Only the "lint" job in ci.yaml saves the cache
     - name: Restore the `uv` cache
       id: uv-cache

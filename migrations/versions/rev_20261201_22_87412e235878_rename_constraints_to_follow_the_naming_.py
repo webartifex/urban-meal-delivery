@@ -29,7 +29,7 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 
 # The order matters: the "ordered_timestamps_N" constraints are shifted
-# by one from the top down such that every new name is free.
+# by one from the top down such that every new name is free
 RENAMES = (
     (
         "forecasts",

@@ -49,21 +49,20 @@ class Forecast(meta.Base):
         sa.Unicode(length=20),
         nullable=False,
     )
-    # We also store the actual order counts for convenient retrieval.
-    # A `UniqueConstraint` below ensures that redundant values that
-    # are to be expected are consistent across rows.
+    # The actual order counts are stored for convenient retrieval
+    # => A `UniqueConstraint` below keeps the redundant values consistent
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
-    # Raw `.prediction`s are stored as `float`s (possibly negative).
-    # The rounding is then done on the fly if required.
+    # Raw `.prediction`s are stored as `float`s (possibly negative)
+    # => They are rounded on the fly if required
     prediction: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
-    # but they may be nullable as some methods do not calculate them.
+    # but they may be nullable as some methods do not calculate them
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=True,
@@ -165,7 +164,7 @@ class Forecast(meta.Base):
             """,
             name="ci95_must_be_wider_than_ci80",
         ),
-        # There can be only one prediction per forecasting setting.
+        # There can be only one prediction per forecasting setting
         sa.UniqueConstraint(
             "pixel_id",
             "start_at",
@@ -243,8 +242,8 @@ class Forecast(meta.Base):
                     model=model,
                     actual=int(actual),
                     prediction=float(round(prediction, 5)),
-                    # Explicit type casting. SQLAlchemy does not convert
-                    # `float('NaN')`s into plain `None`s.
+                    # `sqlalchemy` does not convert `float('NaN')`s into `None`s
+                    # => Cast the values explicitly
                     low80=None if math.isnan(low80) else float(round(low80, 5)),
                     high80=None if math.isnan(high80) else float(round(high80, 5)),
                     low95=None if math.isnan(low95) else float(round(low95, 5)),

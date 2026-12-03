@@ -275,7 +275,7 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Needed by a `ForeignKeyConstraint` in `ReplayedOrder`.
+        # Needed by a `ForeignKeyConstraint` in `ReplayedOrder`
         sa.UniqueConstraint("id", "ad_hoc"),
         sa.CheckConstraint(
             """
@@ -789,7 +789,7 @@ class Order(meta.Base):
         customer_tooltip = f"Customer #{self.customer.id}"
 
         # Because the underlying distance matrix is symmetric (i.e., a DB constraint),
-        # we must check if the `.pickup_address` is the couriers' `Path`'s start.
+        # we must check if the `.pickup_address` is the couriers' `Path`'s start
         if path.first_address is self.pickup_address:
             reverse = False
             start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip
@@ -797,7 +797,7 @@ class Order(meta.Base):
             reverse = True
             start_tooltip, end_tooltip = customer_tooltip, restaurant_tooltip
 
-        # This triggers `Path.sync_with_google_maps()` behind the scenes.
+        # This triggers `Path.sync_with_google_maps()` behind the scenes
         return path.draw(
             reverse=reverse,
             start_tooltip=start_tooltip,

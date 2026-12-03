@@ -11,14 +11,14 @@ from rpy2.rinterface_lib import callbacks as r_callbacks
 from rpy2.robjects import packages as r_packages
 
 
-# Suppress R's messages to stdout and stderr.
-# Source: https://stackoverflow.com/a/63220287
+# R's console messages would clutter the output => Suppress them
+# See: https://stackoverflow.com/a/63220287
 r_callbacks.consolewrite_print = lambda *_args, **_kwargs: None  # pragma: no cover
 r_callbacks.consolewrite_warnerror = lambda *_args, **_kwargs: None  # pragma: no cover
 
 
 # For clarity and convenience, re-raise the error that results from missing R
-# dependencies with clearer instructions as to how to deal with it.
+# dependencies with clearer instructions as to how to deal with it
 try:
     r_packages.importr("forecast")
     r_packages.importr("zoo")

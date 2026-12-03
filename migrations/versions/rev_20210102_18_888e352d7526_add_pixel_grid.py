@@ -37,7 +37,7 @@ def upgrade():
             "side_length",
             name=op.f("uq_grids_on_city_id_side_length"),
         ),
-        # This `UniqueConstraint` is needed by the `addresses_pixels` table below.
+        # This `UniqueConstraint` is needed by the `addresses_pixels` table below
         sa.UniqueConstraint("id", "city_id", name=op.f("uq_grids_on_id_city_id")),
         schema=config.CLEAN_SCHEMA,
     )
@@ -90,7 +90,7 @@ def upgrade():
         schema=config.CLEAN_SCHEMA,
     )
 
-    # This `UniqueConstraint` is needed by the `addresses_pixels` table below.
+    # This `UniqueConstraint` is needed by the `addresses_pixels` table below
     op.create_unique_constraint(
         "uq_addresses_on_id_city_id",
         "addresses",

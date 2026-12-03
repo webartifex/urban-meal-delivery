@@ -40,7 +40,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
         """
 
         # Timestamps after `cancelled_at` are discarded
-        # by the `post_generation` hook at the end of the `OrderFactory`.
+        # by the `post_generation` hook at the end of the `OrderFactory`
         cancel_ = factory.Trait(  # -> leading underscore does not work
             cancelled=True,
             cancelled_at_corrected=False,
@@ -72,8 +72,8 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     id = factory.Sequence(lambda num: num)
     # customer -> set by the `make_order` fixture for better control
 
-    # Attributes regarding the specialization of an `Order`: ad-hoc or scheduled.
-    # Ad-hoc `Order`s are placed between 11.45 and 14.15.
+    # Attributes regarding the specialization of an `Order`: ad-hoc or scheduled
+    # Ad-hoc `Order`s are placed between 11.45 and 14.15
     placed_at = factory.LazyFunction(
         lambda: (
             dt.datetime(*test_config.DATE, 11, 45)
@@ -83,13 +83,13 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     ad_hoc = True
     scheduled_delivery_at = None
     scheduled_delivery_at_corrected = None
-    # Without statistical info, we assume an ad-hoc `Order` delivered after 45 minutes.
+    # Without statistical info, we assume an ad-hoc `Order` delivered after 45 minutes
     first_estimated_delivery_at = factory.LazyAttribute(
         lambda obj: obj.placed_at + dt.timedelta(minutes=45),
     )
 
-    # Attributes regarding the cancellation of an `Order`.
-    # May be overwritten with the `cancel_before_pickup` or `cancel_after_pickup` flags.
+    # Attributes regarding the cancellation of an `Order`
+    # May be overwritten with the `cancel_before_pickup` or `cancel_after_pickup` flags
     cancelled = False
     cancelled_at = None
     cancelled_at_corrected = None
@@ -118,7 +118,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     restaurant_confirmed_at_corrected = factory.LazyAttribute(
         lambda obj: False if obj.restaurant_confirmed_at else None,
     )
-    # Use the database defaults of the historic data.
+    # Use the database defaults of the historic data
     estimated_prep_duration = 900
     estimated_prep_duration_corrected = False
     estimated_prep_buffer = 480
@@ -150,7 +150,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     courier_accepted_at_corrected = factory.LazyAttribute(
         lambda obj: False if obj.courier_accepted_at else None,
     )
-    # Sample a realistic utilization.
+    # Sample a realistic utilization
     utilization = factory.LazyFunction(lambda: random.choice([50, 60, 70, 80, 90, 100]))
 
     # Pickup-related attributes

@@ -65,7 +65,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
     TRAIN_HORIZON: length of the training horizon; defaults to `8`
     """  # noqa:D412,D417 => Formatted as `click` help text
-    # Input validation.
+    # Input validation
 
     try:
         city_obj = db.session.scalars(
@@ -96,16 +96,15 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
         f"time_step={time_step}, train_horizon={train_horizon}",
     )
 
-    # Load the historic order data.
+    # Load the historic order data
     order_history = timify.OrderHistory(grid=grid, time_step=time_step)
     order_history.aggregate_orders()
 
-    # Run the tactical heuristic.
+    # Run the tactical heuristic
 
     for pixel in grid.pixels:
-        # Important: this check may need to be adapted once further
-        # commands are added the make `Forecast`s without the heuristic!
-        # Continue with forecasting on the day the last prediction was made ...
+        # Continue on the day of the last prediction ...
+        # (assuming that no other command makes `Forecast`s)
         last_predict_at = db.session.scalar(
             sa.select(sa.func.max(db.Forecast.start_at))
             .join(db.Pixel, db.Forecast.pixel_id == db.Pixel.id)
@@ -116,7 +115,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
             .where(db.Forecast.train_horizon == train_horizon),
         )
         # ... or start `train_horizon` weeks after the first `Order`
-        # if no `Forecast`s are in the database yet.
+        # if no `Forecast`s are in the database yet
         if last_predict_at is None:
             predict_day = order_history.first_order_at(pixel_id=pixel.id).date()
             predict_day += dt.timedelta(weeks=train_horizon)
@@ -125,7 +124,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
         # Go over all days in chronological order ...
         while predict_day <= order_history.last_order_at(pixel_id=pixel.id).date():
-            # ... and choose the most promising `*Model` for that day.
+            # ... and choose the most promising `*Model` for that day
             model = order_history.choose_tactical_model(
                 pixel_id=pixel.id,
                 predict_day=predict_day,
@@ -136,7 +135,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
                 f"for {predict_day} with {model.name}",
             )
 
-            # Only loop over the time steps corresponding to working hours.
+            # Only loop over the time steps corresponding to working hours
             predict_at = dt.datetime(
                 predict_day.year,
                 predict_day.month,

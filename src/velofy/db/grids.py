@@ -43,9 +43,9 @@ class Grid(meta.Base):
             ondelete="RESTRICT",
         ),
         # Each `Grid`, characterized by its `.side_length`,
-        # may only exists once for a given `.city`.
+        # may only exists once for a given `.city`
         sa.UniqueConstraint("city_id", "side_length"),
-        # Needed by a `ForeignKeyConstraint` in `address_pixel_association`.
+        # Needed by a `ForeignKeyConstraint` in `address_pixel_association`
         sa.UniqueConstraint("id", "city_id"),
     )
 
@@ -88,10 +88,10 @@ class Grid(meta.Base):
 
         city.grids.append(grid)
 
-        # `Pixel`s grouped by `.n_x`-`.n_y` coordinates.
+        # `Pixel`s grouped by `.n_x`-`.n_y` coordinates
         pixels = {}
 
-        # `.unique()` because the `JOIN` yields an `Address` once per `Order`.
+        # `.unique()` because the `JOIN` yields an `Address` once per `Order`
         pickup_addresses = (
             db.session.scalars(
                 sa.select(db.Address)
@@ -110,20 +110,19 @@ class Grid(meta.Base):
                 or address.y < 0
                 or address.y > city.total_y
             )
-            # ... and, if so, the `address` does not belong to any `Pixel`.
+            # ... and, if so, the `address` does not belong to any `Pixel`
             if not_within_city_viewport:
                 continue
 
             # Determine which `pixel` the `address` belongs to ...
             n_x, n_y = address.x // side_length, address.y // side_length
-            # ... and create a new `Pixel` object if necessary.
+            # ... and create a new `Pixel` object if necessary
             if (n_x, n_y) not in pixels:
                 pixels[(n_x, n_y)] = db.Pixel(n_x=n_x, n_y=n_y)
                 grid.pixels.append(pixels[(n_x, n_y)])
 
             pixel = pixels[(n_x, n_y)]
 
-            # Create an association between the `address` and `pixel`.
             assoc = db.AddressPixelAssociation(address=address, pixel=pixel)
             pixel.addresses.append(assoc)
 

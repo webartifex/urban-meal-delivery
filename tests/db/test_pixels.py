@@ -40,7 +40,7 @@ class TestConstraints:
         db_session.add(pixel)
         db_session.commit()
 
-        # Must delete without ORM as otherwise an UPDATE statement is emitted.
+        # Must delete without ORM as otherwise an UPDATE statement is emitted
         stmt = sa.delete(db.Grid).where(db.Grid.id == pixel.grid.id)
 
         with pytest.raises(

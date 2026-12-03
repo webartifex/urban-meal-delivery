@@ -27,8 +27,7 @@ def horizontal_datetime_index():
     index = pd.Index(gen)
     index.name = "start_at"
 
-    # Sanity check.
-    # `+1` as both the `START` and `END` day are included.
+    # `n_days` includes both the `START` and `END` day => `+1`
     n_days = (test_config.END - test_config.START).days + 1
     assert len(index) == n_days
 
@@ -63,8 +62,7 @@ def vertical_datetime_index():
     index = pd.Index(gen)
     index.name = "start_at"
 
-    # Sanity check: n_days * n_number_of_opening_hours.
-    # `+1` as both the `START` and `END` day are included.
+    # `n_days` includes both the `START` and `END` day => `+1`
     n_days = (test_config.END - test_config.START).days + 1
     assert len(index) == n_days * 12
 
@@ -116,14 +114,13 @@ def order_totals(good_pixel_id):
         if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
     )
 
-    # Re-index `data` filling in `0`s where there is no demand.
+    # Re-index `data` filling in `0`s where there is no demand
     index = pd.MultiIndex.from_tuples(gen)
     index.names = ["pixel_id", "start_at"]
 
     df = pd.DataFrame(data={"n_orders": 1}, index=index)
 
-    # Sanity check: n_pixels * n_time_steps_per_day * n_days.
-    # `+1` as both the `START` and `END` day are included.
+    # `n_days` includes both the `START` and `END` day => `+1`
     n_days = (test_config.END - test_config.START).days + 1
     assert len(df) == 2 * 12 * n_days
 

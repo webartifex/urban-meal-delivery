@@ -95,7 +95,7 @@ class Address(meta.Base):
             "-180 <= longitude AND longitude <= 180",
             name="longitude_between_180_degrees",
         ),
-        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`.
+        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`
         sa.UniqueConstraint("id", "city_id"),
         sa.CheckConstraint(
             "30000 <= zip_code AND zip_code <= 99999",

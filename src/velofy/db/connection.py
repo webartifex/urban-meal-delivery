@@ -21,9 +21,8 @@ def get_engine() -> sa.Engine:
     return sa.create_engine(t.cast(str, velofy.config.DATABASE_URI))
 
 
-# `scoped_session()` accepts any callable creating sessions
-# while its type stubs expect a `sessionmaker`
-# => The lambda defers creating the engine to first use.
+# `scoped_session()` accepts any session factory but its stubs expect a `sessionmaker`
+# => The lambda defers creating the engine to first use
 session: orm.scoped_session[orm.Session] = orm.scoped_session(
     t.cast(
         "orm.sessionmaker[orm.Session]",

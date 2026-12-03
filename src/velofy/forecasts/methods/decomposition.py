@@ -91,7 +91,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
     Raises:
         ValueError: some argument does not adhere to the specifications above
     """
-    # Validate all arguments and set default values.
+    # Validate all arguments and set default values
 
     if time_series.isna().any():
         msg = "`time_series` must not contain `NaN` values"
@@ -163,14 +163,13 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
         raise ValueError(msg)
     robust = no > 0
 
-    # Initialize R only if it is actually used.
-    # For example, the nox session "ci-tests-fast" does not use it.
+    # Import R lazily => Code and tests not using it do not need R
     from velofy import init_r  # noqa:F401,PLC0415
 
-    # Re-seed R every time it is used to ensure reproducibility.
+    # Re-seed R every time it is used to ensure reproducibility
     robjects.r("set.seed(42)")
 
-    # Call the STL function in R.
+    # Call the STL function in R
     ts = robjects.r["ts"](pandas2ri.py2rpy(time_series), frequency=frequency)
     result = robjects.r["stl"](
         ts,
@@ -188,7 +187,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
         no,
     )
 
-    # Unpack the result to a `pd.DataFrame`.
+    # Unpack the result to a `pd.DataFrame`
     result = pandas2ri.rpy2py(result[0])
     result = pd.DataFrame(
         data={

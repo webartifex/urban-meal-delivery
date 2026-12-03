@@ -25,9 +25,8 @@ class ReplayedOrder(meta.Base):
     )
 
     # `Order`-type related columns
-    # `.ad_hoc` is part of a `ForeignKeyConstraint` to ensure the type
-    # of the `ReplayedOrder` (i.e., ad-hoc or scheduled) is in line
-    # with the `.actual` order.
+    # `.ad_hoc` is part of a `ForeignKeyConstraint`
+    # => The type (i.e., ad-hoc or scheduled) matches the `.actual` order's
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
         nullable=False,
@@ -36,13 +35,13 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
         nullable=False,
     )
-    # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not.
+    # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
     )
     # If an order is cancelled in a simulation,
-    # some of the columns below do not apply any more.
+    # some of the columns below do not apply any more
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
@@ -137,11 +136,10 @@ class ReplayedOrder(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # The check constraints model some of the assumptions made in the simulations.
+        # The check constraints model some of the assumptions made in the simulations
         sa.CheckConstraint(
-            # Align the order's type, ad-hoc or scheduled, with the type of the
-            # `.actual` order and ensure the corresponding datetime column is set
-            # or not set.
+            # The type (i.e., ad-hoc or scheduled) must match the `.actual` order's
+            # => The corresponding datetime column is set accordingly
             """
                 (
                     ad_hoc IS TRUE
@@ -214,15 +212,8 @@ class ReplayedOrder(meta.Base):
             name="scheduled_orders_not_within_30_minutes",
         ),
         sa.CheckConstraint(
-            # A simulation must fill in at least all the timing and dispatch related
-            # columns, unless an order is cancelled in a run.
-            # Only `.estimated_prep_duration`, `.first_estimated_delivery_at`, and
-            # `.utilization` are truly optional.
-            # This constraint does allow missing columns for cancelled orders
-            # in any combination of the below columns. So, no precedence constraints
-            # are enforced (e.g., `.restaurant_notified_at` and `.restaurant_ready_at`
-            # could be set without `.restaurant_confirmed_at`). That is acceptable
-            # as cancelled orders are left out in the optimized KPIs.
+            # Simulated orders must fill in all timing and dispatch columns
+            # => Cancelled orders are exempt as the optimized KPIs exclude them
             """
                 cancelled_at IS NOT NULL
                 OR
@@ -255,15 +246,8 @@ class ReplayedOrder(meta.Base):
             name="orders_must_be_either_cancelled_or_fully_simulated",
         ),
         sa.CheckConstraint(
-            # 23,487 out of the 660,608 orders were cancelled. In 685 of them, the
-            # cancellation occurred after the pickup (as modeled by the `.pickup_at`
-            # and `.left_pickup_at` columns, where the latter may be set with the
-            # former being unset). As a simplification, we only allow cancellations
-            # before the pickup in the simulations. Then, the restaurant throws away
-            # the meal and the courier is free for other orders right away. Orders
-            # cancelled after pickup in the actual data are assumed to be delivered
-            # to the customer's door (and then still accepted or thrown away by the
-            # customer). So, the courier becomes free only after the "fake" delivery.
+            # Simulations only allow cancellations before the pickup (simplification)
+            # => 685 of 23,487 actual cancellations after pickup count as delivered
             """
                 NOT (  -- Only occurred in 528 of 660,608 orders in the actual data.
                     cancelled_at IS NOT NULL
@@ -292,30 +276,26 @@ class ReplayedOrder(meta.Base):
             name="cancellations_may_only_occur_before_pickup",
         ),
         sa.CheckConstraint(
-            # The actual `.estimated_prep_duration` and `.estimated_prep_buffer`
-            # are modeled together as only one value. Therefore, the individual
-            # upper limits of 2700 and 900 are added and result in 3600.
+            # One value models the actual prep duration and buffer together
+            # => Their upper limits of 2700 and 900 add up to 3600
             "0 <= estimated_prep_duration AND estimated_prep_duration <= 3600",
             name="estimated_prep_duration_between_0_and_3600",
         ),
         sa.CheckConstraint(
-            # We still round estimates of the preparation time to whole minutes.
-            # Other estimates are unlikely to change the simulation results in
-            # a significant way.
+            # Prep time estimates are still rounded to whole minutes
+            # => Other estimates are unlikely to change the simulation results
             "estimated_prep_duration % 60 = 0",
             name="estimated_prep_duration_must_be_whole_minutes",
         ),
         sa.CheckConstraint(
-            # If a simulation's `.strategy` models `.utilization`, it must be
-            # realistic. The value can be deduced from the actual order's
-            # courier's `.capacity` and the actual order's `.utilization`.
+            # A modeled `.utilization` must be realistic
+            # => It follows from the actual `.capacity` and `.utilization`
             "0 <= utilization AND utilization <= 100",
             name="utilization_between_0_and_100",
         ),
         sa.CheckConstraint(
-            # The UDP is open from 11 am to 11 pm. So, before 11 am there is no
-            # activity. After 11 pm, the last orders of a day are all assumed to be
-            # dispatched before midnight.
+            # The UDP operates from 11 am to 11 pm
+            # => All orders are dispatched between 11 am and midnight
             """
                 NOT (
                     EXTRACT(HOUR FROM restaurant_notified_at) < 11
@@ -326,9 +306,8 @@ class ReplayedOrder(meta.Base):
             name="orders_dispatched_in_business_hours",
         ),
         *(
-            # The timestamps must be in a logically correct order. That is the same as
-            # in the actual `Order` model with an extra `restaurant_ready_at` column
-            # and the non-simulated columns removed.
+            # The timestamps must be in the same order as in `Order`, extended by
+            # `.restaurant_ready_at` and without the non-simulated columns
             sa.CheckConstraint(
                 constraint,
                 name=f"ordered_timestamps_{index}",

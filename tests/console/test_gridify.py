@@ -24,15 +24,12 @@ def test_two_pixels_with_two_addresses(
     `tests.db.test_grids.test_two_pixels_with_two_addresses`.
     The difference is that the result is written to the database.
     """
-    # Create two `Address` objects in distinct `Pixel`s.
-    # One `Address` in the lower-left `Pixel`, ...
+    # Two `Address`es in distinct `Pixel`s: one in the lower-left `Pixel`, ...
     address1 = make_address(latitude=48.8357377, longitude=2.2517412)
-    # ... and another one in the upper-right one.
+    # ... and another one in the upper-right one
     address2 = make_address(latitude=48.8898312, longitude=2.4357622)
 
-    # Locate a `Restaurant` at the two `Address` objects and
-    # place one `Order` for each of them so that the `Address`
-    # objects are used as `Order.pickup_address`s.
+    # `Restaurant`s with one `Order` each make the `Address`es pickup addresses
     restaurant1 = make_restaurant(address=address1)
     restaurant2 = make_restaurant(address=address2)
     order1 = make_order(restaurant=restaurant1)
@@ -44,10 +41,10 @@ def test_two_pixels_with_two_addresses(
 
     side_length = max(city.total_x // 2, city.total_y // 2) + 1
 
-    # Hack the configuration regarding the grids to be created.
+    # Hack the configuration regarding the grids to be created
     monkeypatch.setattr(velofy.config, "GRID_SIDE_LENGTHS", (side_length,))
 
-    # The `gridify` stage is locked to the revision it was carried out at.
+    # The `gridify` stage is locked to the revision it was carried out at
     monkeypatch.setattr(
         gridify.decorators,
         "current_db_revision",

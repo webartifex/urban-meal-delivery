@@ -97,6 +97,9 @@ PACKAGE_LOCATION = "src/"
 DOCS_BUILD = ".cache/docs/"
 DOCS_LOCATION = "docs/"
 
+# Only `ruff` lints the notebooks because the formatters would rewrite them
+NOTEBOOKS_LOCATION = "research/"
+
 SCRIPTS_LOCATION = "scripts/"
 
 TESTS_LOCATION = "tests/"
@@ -266,6 +269,8 @@ def lint_code(session: nox.Session) -> None:
     # Interpret extra arguments as `locations` of source files
     locations = session.posargs or SRC_LOCATIONS
 
+    ruff_locations = session.posargs or (*SRC_LOCATIONS, NOTEBOOKS_LOCATION)
+
     # `flake8` reads the "[tool.flake8]" section in pyproject.toml
     # only with the `flake8-pyproject` plugin installed
     session.run("flake8", "--version")
@@ -275,7 +280,7 @@ def lint_code(session: nox.Session) -> None:
     session.run("isort", "--check-only", *locations)
 
     session.run("ruff", "--version")
-    session.run("ruff", "check", *locations)
+    session.run("ruff", "check", *ruff_locations)
 
     session.run("mypy", "--version")
     session.run("mypy", *TYPECHECK_LOCATIONS)
@@ -299,9 +304,8 @@ def test_code(session: nox.Session) -> None:
     session.run("pytest", "--version")
 
     pytest_default_args = (
-        # See "[tool.coverage]" in pyproject.toml for `coverage` settings,
-        # for example, branch coverage and report format,
-        # and "[tool.coverage.paths]" mapping `coverage` to src/
+        # See "[tool.coverage]" in pyproject.toml for the branch coverage,
+        # the report format, and the mapping to src/
         "--cov",
         "--no-cov-on-fail",
         "--cov-fail-under=100",
@@ -478,10 +482,8 @@ def lock_dependencies(session: nox.Session) -> None:
     """
     do_not_accept_arguments(session)
 
-    # Little hack: Create a flag in the env(ironment)
-    # and call `upgrade_dependencies()` directly
-    # because `session.notify()` starts sessions with a new
-    # `nox.Session` object that does not have the flag set
+    # `session.notify()` would start a new `nox.Session` without the flag
+    # => Set the flag in the env(ironment) and call `upgrade_dependencies()` directly
     session.env["_lock_only"] = "true"
 
     upgrade_dependencies(session)

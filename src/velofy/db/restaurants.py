@@ -58,7 +58,7 @@ class Restaurant(meta.Base):
             "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
             name="realistic_estimated_prep_duration",
         ),
-        # Needed by a `ForeignKeyConstraint` in `Order`.
+        # Needed by a `ForeignKeyConstraint` in `Order`
         sa.UniqueConstraint("id", "address_id"),
     )
 
@@ -110,8 +110,8 @@ class Restaurant(meta.Base):
             `.address.city.map` for convenience in interactive usage
         """
         if customers:
-            # Obtain all primary `Address`es in the city that
-            # received at least one delivery from `self`.
+            # Obtain all primary `Address`es in the city
+            # that received at least one delivery from `self`
             delivery_addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(

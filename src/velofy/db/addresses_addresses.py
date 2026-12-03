@@ -48,7 +48,7 @@ class Path(meta.Base):
         sa.SmallInteger,
         nullable=False,
     )
-    # Distances are measured in meters.
+    # Distances are measured in meters
     air_distance: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         nullable=False,
@@ -57,12 +57,12 @@ class Path(meta.Base):
         sa.Integer,
         nullable=True,
     )
-    # The duration is measured in seconds.
+    # The duration is measured in seconds
     bicycle_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
         nullable=True,
     )
-    # An array of latitude-longitude pairs approximating a courier's way.
+    # An array of latitude-longitude pairs approximating a courier's way
     _directions: orm.Mapped[list[list[float]] | None] = orm.mapped_column(
         "directions",
         psql.JSON,
@@ -71,7 +71,7 @@ class Path(meta.Base):
 
     # Constraints
     __table_args__ = (
-        # The two `Address` objects must be in the same `.city`.
+        # The two `Address` objects must be in the same `.city`
         sa.ForeignKeyConstraint(
             ["first_address_id", "city_id"],
             ["addresses.id", "addresses.city_id"],
@@ -84,7 +84,7 @@ class Path(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Address`-`Address` pair only has one distance.
+        # Each `Address`-`Address` pair only has one distance
         sa.UniqueConstraint("first_address_id", "second_address_id"),
         sa.CheckConstraint(
             "first_address_id < second_address_id",
@@ -96,7 +96,7 @@ class Path(meta.Base):
         ),
         sa.CheckConstraint(
             "bicycle_distance < 25000",  # `.bicycle_distance` may not be negative
-            name="realistic_bicycle_distance",  # due to the constraint below.
+            name="realistic_bicycle_distance",  # due to the constraint below
         ),
         sa.CheckConstraint(
             "air_distance <= bicycle_distance",
@@ -144,9 +144,9 @@ class Path(meta.Base):
         """
         paths = []
 
-        # We consider all 2-tuples of `Address`es. The symmetric graph is ...
+        # All 2-tuples of `Address`es suffice as the graph is symmetric ...
         for pair in itertools.combinations(addresses, 2):
-            # ... implicitly enforced by a precedence constraint for the `.id`s.
+            # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
             # If there is no `Path` object in the database ...
@@ -155,7 +155,7 @@ class Path(meta.Base):
                 .where(cls.first_address == first)
                 .where(cls.second_address == second),
             ).first()
-            # ... create a new one.
+            # ... create a new one
             if path is None:
                 air_distance = geo_distance.great_circle(
                     first.location.lat_lng,
@@ -212,7 +212,7 @@ class Path(meta.Base):
             https://developers.google.com/maps/documentation/directions
         """
         # To save costs, we do not make an API call
-        # if we already have data from Google Maps.
+        # if we already have data from Google Maps
         if self.bicycle_distance is not None:
             return
 
@@ -223,18 +223,16 @@ class Path(meta.Base):
             mode="bicycling",
             alternatives=False,
         )
-        # Without "alternatives" and "waypoints", the `response` contains
-        # exactly one "route" that consists of exactly one "leg".
-        # Source: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
+        # Without "alternatives" and "waypoints",
+        # the `response` has exactly one "route" with exactly one "leg"
+        # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
         route = response[0]["legs"][0]
 
         self.bicycle_distance = route["distance"]["value"]
         self.bicycle_duration = route["duration"]["value"]
 
-        # Each route consists of many "steps" that are instructions as to how to
-        # get from A to B. As a step's "start_location" may equal the previous step's
-        # "end_location", we use an `OrderedSet` to find the unique latitude-longitude
-        # pairs that make up the path from `.first_address` to `.second_address`.
+        # A step's "start_location" may equal the previous step's "end_location"
+        # => `OrderedSet` keeps only the unique points, in order
         steps: ordered_set.OrderedSet[tuple[float, float]] = ordered_set.OrderedSet([])
         for step in route["steps"]:
             steps.add(
@@ -302,11 +300,11 @@ class Path(meta.Base):
             `.map` for convenience in interactive usage
         """
         # Without `self._directions` synced from Google Maps,
-        # the `.waypoints` are not available.
+        # the `.waypoints` are not available
         self.sync_with_google_maps()
 
-        # First, plot the couriers' path between the start and
-        # end locations, so that it is below the `folium.Circle`s.
+        # First, plot the couriers' path between the start and end locations,
+        # so that it is below the `folium.Circle`s
         line = folium.PolyLine(
             locations=(
                 self.first_address.location.lat_lng,
@@ -319,7 +317,7 @@ class Path(meta.Base):
         line.add_to(self.map)
 
         # Draw the path's start and end locations, possibly reversed,
-        # on top of the couriers' path.
+        # on top of the couriers' path
 
         if reverse:
             start, end = self.second_address, self.first_address

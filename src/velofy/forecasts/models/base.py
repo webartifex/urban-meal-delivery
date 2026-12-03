@@ -92,12 +92,10 @@ class ForecastingModelABC(abc.ABC):
         ).one_or_none():
             return cached_forecast
 
-        # Horizontal and real-time `*Model`s return a `pd.DataFrame` with one
-        # row corresponding to the time step starting at `predict_at` whereas
-        # vertical models return several rows, covering all time steps of a day.
+        # Horizontal and real-time `*Model`s predict one time step,
+        # vertical ones all time steps of the day
         predictions = self.predict(pixel, predict_at, train_horizon)
 
-        # Convert the `predictions` into a `list` of `Forecast` objects.
         forecasts = db.Forecast.from_dataframe(
             pixel=pixel,
             time_step=self._order_history.time_step,
@@ -107,7 +105,7 @@ class ForecastingModelABC(abc.ABC):
         )
 
         # We persist all `Forecast`s into the database to
-        # not have to run the same model training again.
+        # not have to run the same model training again
         db.session.add_all(forecasts)
         db.session.commit()
 
@@ -117,7 +115,7 @@ class ForecastingModelABC(abc.ABC):
             if forecast.start_at == predict_at:
                 return forecast
 
-        # ..., however, we put in a loud error, just in case.
+        # ..., however, we put in a loud error, just in case
         msg = (  # pragma: no cover
             "`Forecast` for `predict_at` was not returned by `*Model.predict()`"
         )

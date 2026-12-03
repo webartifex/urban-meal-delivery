@@ -27,7 +27,7 @@ class Location:
 
         easting, northing, zone, band = utm.from_latlon(self._latitude, self._longitude)
 
-        # `.easting` and `.northing` as `int`s are precise enough.
+        # `.easting` and `.northing` as `int`s are precise enough
         self._easting = int(easting)
         self._northing = int(northing)
         self._zone = zone

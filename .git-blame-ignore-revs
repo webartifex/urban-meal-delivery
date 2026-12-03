@@ -57,3 +57,36 @@ cf2534f41e9e535b8f68a38bb3e0ebadf3fb19b3
 
 # Capitalize the explanations after "=>"
 0090145b654c098cc464aed757e6c1fdda7487bd
+
+# Remove periods from one-sentence comments
+049a5f6f62e05f08ffdcb6ce90c1f07ec3042871
+
+# Break multi-line comments before conjunctions
+2f1afd459fe73c2ab4136acaa1f87ecf64212e9f
+
+# Put identifiers in comments into backticks
+ff7f705bc831734bbab63a43fd78a11121696bc5
+
+# Reword the comments in `velofy.db`
+1413d08ed9115501fa2757b97de23525581d9acf
+
+# Reword the comments in `velofy.forecasts`
+9b8fe8b8fd41e920954ce4cda5b2fd5e70b44185
+
+# Reword the comments in the rest of `velofy`
+0f6970922623a7bda82b78bb48d5fb05646e7d45
+
+# Reword the comments in the test suite
+bca4250b4d9512dde4f67996f21f4c4bc9c18387
+
+# Reword the comments in the config files
+51f68743e537a9ffa744f47e65313485b0ecd3c5
+
+# Explain the "why" in a few more comments
+f90f263dab12013cc1353381e6ee3258df5e9176
+
+# Refer to sources with "See:" in comments
+c18fc2ba59ed9286336da113604a98f423cbc32f
+
+# Put the `ruff` per-file ignores on separate lines
+47a22f9587f94fa5bc2705302a3e29dca3701dcf
