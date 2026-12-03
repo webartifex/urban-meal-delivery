@@ -138,7 +138,7 @@ class Location:
         Cartesian coordinate system where the `other` origin is `(0, 0)`.
 
         To prevent semantic errors in calculations based on the `.x` and `.y`
-        properties, the `other` origin may only be set once!
+        properties, the `other` origin may only be set once.
         """
         if self._normalized_easting is not None:
             msg = "the `other` origin may only be set once"
