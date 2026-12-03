@@ -1,10 +1,10 @@
 """Provide package-wide configuration.
 
 This module provides utils to create new `Config` objects
-on the fly, mainly for testing and migrating!
+on the fly, mainly for testing and migrating.
 
 Within this package, use the `config` proxy at the package's top level
-to access the current configuration!
+to access the current configuration.
 """
 
 import datetime as dt
@@ -53,7 +53,7 @@ class Config:
     # The demand forecasting methods used in the simulations
     FORECASTING_METHODS = ("hets", "rtarima")
 
-    # Colors for the visualizations ins `folium`
+    # Colors for the visualizations in `folium`
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
     NEUTRAL_COLOR = "black"
@@ -102,7 +102,7 @@ def make_config(env: str = "production") -> Config:
     """Create a new `Config` object.
 
     Args:
-        env: either 'production' or 'testing'
+        env: either "production" or "testing"
 
     Returns:
         config: a namespace with all configurations
@@ -121,8 +121,8 @@ def make_config(env: str = "production") -> Config:
         msg = 'Must be either "production" or "testing"'
         raise ValueError(msg) from None
 
-    # pytest sets `TESTING` and fails all "db" tests without a database anyway
-    # => Warn only outside pytest
+    # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
+    # => Warn only outside `pytest`
     if config.DATABASE_URI is None and not os.getenv("TESTING"):
         warnings.warn(
             'Bad configuration: No "DATABASE_URI" set in the environment',
