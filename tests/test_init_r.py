@@ -11,8 +11,8 @@ def test_r_packages_installed():
     mentioned R packages are not importable.
 
     They must be installed externally. That happens either
-    in the "research/r_dependencies.ipynb" notebook or
-    in the GitHub Actions CI.
+    in the "research/00_r_dependencies.ipynb" notebook or
+    in the Forgejo Actions CI.
     """
     from velofy import init_r  # noqa:PLC0415
 
