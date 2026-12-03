@@ -87,3 +87,6 @@ f90f263dab12013cc1353381e6ee3258df5e9176
 
 # Refer to sources with "See:" in comments
 c18fc2ba59ed9286336da113604a98f423cbc32f
+
+# Put the `ruff` per-file ignores on separate lines
+47a22f9587f94fa5bc2705302a3e29dca3701dcf
