@@ -6,10 +6,10 @@ import numpy as np
 from matplotlib import colors
 
 
-def make_random_cmap(
+def make_random_cmap(  # pragma: no cover
     n_colors: int,
     *,
-    bright: bool = True,  # pragma: no cover
+    bright: bool = True,
 ) -> colors.LinearSegmentedColormap:
     """Create a random `Colormap` with `n_colors` different colors.
 
