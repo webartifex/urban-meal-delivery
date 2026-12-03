@@ -38,17 +38,16 @@ class Config:
     SERVICE_START = 11
     SERVICE_END = 23
 
-    # Side lengths (in meters) for which pixel grids are created.
-    # They are the basis for the aggregated demand forecasts.
+    # Side lengths (in meters) of the pixel grids
+    # => They are the basis for the aggregated demand forecasts
     GRID_SIDE_LENGTHS = (707, 1000, 1414)
 
     # Time steps (in minutes) used to aggregate the
     # individual orders into time series
     TIME_STEPS = (60,)
 
-    # Training horizons (in full weeks) used to train the forecasting models.
-    # For now, we only use 7 and 8 weeks as that was the best performing in
-    # a previous study (note:4f79e8fa).
+    # Training horizons (in full weeks) for the forecasting models
+    # => 7 and 8 weeks performed best in a previous study (note:4f79e8fa)
     TRAIN_HORIZONS = (7, 8)
 
     # The demand forecasting methods used in the simulations
@@ -118,19 +117,16 @@ def make_config(env: str = "production") -> Config:
         msg = "Must be either 'production' or 'testing'"
         raise ValueError(msg)
 
-    # Without a PostgreSQL database the package cannot work.
-    # As pytest sets the "TESTING" environment variable explicitly,
-    # the warning is only emitted if the code is not run by pytest.
-    # We see the bad configuration immediately as all "db" tests fail.
+    # pytest sets `TESTING` and fails all "db" tests without a database anyway
+    # => Warn only outside pytest
     if config.DATABASE_URI is None and not os.getenv("TESTING"):
         warnings.warn(
             "Bad configuration: no DATABASE_URI set in the environment",
             stacklevel=2,
         )
 
-    # Some functionalities require R and some packages installed.
-    # To ensure isolation and reproducibility, the projects keeps the R dependencies
-    # in a project-local folder that must be set in the environment.
+    # The R packages live in a project-local folder for isolation and reproducibility
+    # => Its path must be set in the environment
     if config.R_LIBS_PATH is None and not os.getenv("TESTING"):
         warnings.warn(
             "Bad configuration: no R_LIBS set in the environment",
