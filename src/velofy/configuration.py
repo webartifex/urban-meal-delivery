@@ -47,7 +47,7 @@ class Config:
     TIME_STEPS = (60,)
 
     # Training horizons (in full weeks) for the forecasting models
-    # => 7 and 8 weeks performed best in a previous study (note:4f79e8fa)
+    # => 7 and 8 weeks performed best according to our study
     TRAIN_HORIZONS = (7, 8)
 
     # The demand forecasting methods used in the simulations

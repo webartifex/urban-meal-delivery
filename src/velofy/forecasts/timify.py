@@ -591,8 +591,8 @@ class OrderHistory:
             train_horizon=train_horizon,
         )
 
-        # For now, we only make forecasts with 7 and 8 weeks
-        # as the training horizon (note:4f79e8fa)
+        # Our study derived the rules below for 7 and 8 weeks only
+        # See: `TRAIN_HORIZONS` in `velofy.configuration`
         if train_horizon in {7, 8}:
             if add >= 10:  # = "high" or "medium demand"
                 return models.HorizontalETSModel(order_history=self)
