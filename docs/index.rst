@@ -45,8 +45,8 @@ which we also refer to as the **local** or the **develop** environment here.
 First Steps
 -----------
 
-Verify that the installation is in a good state by
-running the test suite and the code linters
+Verify that the installation is in a good state
+by running the test suite and the code linters
 via the automated task runner `nox`_.
 
 ``uv run`` executes whatever comes after it in the develop environment.
