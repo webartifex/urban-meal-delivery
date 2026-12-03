@@ -1,10 +1,10 @@
 """Initialize the R dependencies.
 
-The purpose of this module is to import all the R packages that are installed
-into a sub-folder (see `config.R_LIBS_PATH`) in the project's root directory.
+Import the R packages that live in a project-local folder
+(see `pkg_config.R_LIBS_PATH`).
 
-The Jupyter notebook "research/00_r_dependencies.ipynb" can be used to install all
-R dependencies on a Ubuntu/Debian based system.
+The Jupyter notebook "research/00_r_dependencies.ipynb" can be used
+to install all R dependencies on a Debian based system.
 """
 
 from rpy2.rinterface_lib import callbacks as r_callbacks
@@ -17,8 +17,8 @@ r_callbacks.consolewrite_print = lambda *_args, **_kwargs: None  # pragma: no co
 r_callbacks.consolewrite_warnerror = lambda *_args, **_kwargs: None  # pragma: no cover
 
 
-# For clarity and convenience, re-raise the error that results from missing R
-# dependencies with clearer instructions as to how to deal with it
+# The original error does not say how to install the packages
+# => Point to the notebook with instructions
 try:
     r_packages.importr("forecast")
     r_packages.importr("zoo")
