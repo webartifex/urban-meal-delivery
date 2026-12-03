@@ -3,14 +3,14 @@
 import sqlalchemy as sa
 from sqlalchemy import orm
 
-import velofy
+from velofy import config as pkg_config
 
 
 class Base(orm.DeclarativeBase):
     """The declarative base of all ORM models."""
 
     metadata = sa.MetaData(
-        schema=velofy.config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
         naming_convention={
             "pk": "pk_%(table_name)s",
             "fk": "fk_%(table_name)s_to_%(referred_table_name)s_via_%(column_0_N_name)s",  # noqa:E501
