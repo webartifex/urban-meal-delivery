@@ -59,7 +59,7 @@ def rgb_to_hex(*args: float) -> str:  # pragma: no cover
     """Convert RGB colors into hexadecimal notation.
 
     Args:
-        *args: percentages (0% - 100%) for the RGB channels
+        *args: fractions (0.0 to 1.0) for the RGB channels; alpha is ignored
 
     Returns:
         hexadecimal_representation
