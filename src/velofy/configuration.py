@@ -125,7 +125,7 @@ def make_config(env: str = "production") -> Config:
     # => Warn only outside pytest
     if config.DATABASE_URI is None and not os.getenv("TESTING"):
         warnings.warn(
-            "Bad configuration: no DATABASE_URI set in the environment",
+            'Bad configuration: No "DATABASE_URI" set in the environment',
             stacklevel=2,
         )
 
@@ -133,7 +133,7 @@ def make_config(env: str = "production") -> Config:
     # => Its path must be set in the environment
     if config.R_LIBS_PATH is None and not os.getenv("TESTING"):
         warnings.warn(
-            "Bad configuration: no R_LIBS set in the environment",
+            'Bad configuration: No "R_LIBS" set in the environment',
             stacklevel=2,
         )
 
