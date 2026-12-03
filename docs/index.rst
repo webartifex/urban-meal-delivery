@@ -1,5 +1,5 @@
-Urban Meal Delivery
-===================
+Velofy
+======
 
 .. toctree::
    :hidden:

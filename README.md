@@ -1,4 +1,4 @@
-# Urban Meal Delivery
+# Velofy
 
 This repository holds code
 analyzing the data of an undisclosed urban meal delivery platform (UDP)
