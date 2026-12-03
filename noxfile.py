@@ -97,6 +97,9 @@ PACKAGE_LOCATION = "src/"
 DOCS_BUILD = ".cache/docs/"
 DOCS_LOCATION = "docs/"
 
+# Only `ruff` lints the notebooks because the formatters would rewrite them
+NOTEBOOKS_LOCATION = "research/"
+
 SCRIPTS_LOCATION = "scripts/"
 
 TESTS_LOCATION = "tests/"
@@ -266,6 +269,8 @@ def lint_code(session: nox.Session) -> None:
     # Interpret extra arguments as `locations` of source files
     locations = session.posargs or SRC_LOCATIONS
 
+    ruff_locations = session.posargs or (*SRC_LOCATIONS, NOTEBOOKS_LOCATION)
+
     # `flake8` reads the "[tool.flake8]" section in pyproject.toml
     # only with the `flake8-pyproject` plugin installed
     session.run("flake8", "--version")
@@ -275,7 +280,7 @@ def lint_code(session: nox.Session) -> None:
     session.run("isort", "--check-only", *locations)
 
     session.run("ruff", "--version")
-    session.run("ruff", "check", *locations)
+    session.run("ruff", "check", *ruff_locations)
 
     session.run("mypy", "--version")
     session.run("mypy", *TYPECHECK_LOCATIONS)

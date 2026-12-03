@@ -735,6 +735,15 @@ external = [
 "migrations/versions/*.py" = ["ANN0", "ANN2", "S608"]
 # Type annotations are not strictly enforced
 "noxfile.py" = ["ANN0", "ANN2"]
+"research/*.ipynb" = [
+    "ANN0", "ANN2",  # Type annotations are not strictly enforced
+    "E501",          # Exploratory cells read better unwrapped
+    "E712",          # `== True` filters `pandas` columns element-wise
+    "PTH",           # Paths stay `str`s as in the stored outputs
+    "S101",          # `assert` statements document expectations
+    "S605", "S608",  # No untrusted input
+    "T20",           # `print()` shows results
+]
 # `print()` is ok in ad-hoc scripts
 "scripts/**" = ["T20"]
 # - ANN0, ANN2 => Type annotations are not strictly enforced
