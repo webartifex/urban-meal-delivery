@@ -31,7 +31,7 @@ class ReplaySimulation(meta.Base):
         nullable=False,
         index=True,
     )
-    # `.run` may be used as random seed.
+    # `.run` may be used as random seed
     run: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -45,7 +45,7 @@ class ReplaySimulation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # A `.strategy` can be replayed several times per `.city`.
+        # A `.strategy` can be replayed several times per `.city`
         sa.UniqueConstraint("city_id", "strategy", "run"),
         sa.CheckConstraint("run >= 0", name="run_is_a_count"),
     )

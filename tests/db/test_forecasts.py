@@ -79,7 +79,7 @@ class TestConstraints:
         db_session.add(forecast)
         db_session.commit()
 
-        # Must delete without ORM as otherwise an UPDATE statement is emitted.
+        # Must delete without ORM as otherwise an UPDATE statement is emitted
         stmt = sa.delete(db.Pixel).where(db.Pixel.id == forecast.pixel.id)
 
         with pytest.raises(
@@ -376,7 +376,7 @@ class TestConstraints:
         assert forecast.low80 is not None
         assert forecast.high80 is not None
 
-        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint.
+        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint
         forecast.low95 = None
         forecast.high95 = None
 
@@ -398,7 +398,7 @@ class TestConstraints:
         assert forecast.low95 is not None
         assert forecast.high95 is not None
 
-        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint.
+        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint
         forecast.low80 = None
         forecast.high80 = None
 

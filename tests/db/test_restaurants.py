@@ -46,7 +46,7 @@ class TestConstraints:
         db_session.add(restaurant)
         db_session.commit()
 
-        # Must delete without ORM as otherwise an UPDATE statement is emitted.
+        # Must delete without ORM as otherwise an UPDATE statement is emitted
         stmt = sa.delete(db.Address).where(db.Address.id == restaurant.address.id)
 
         with pytest.raises(

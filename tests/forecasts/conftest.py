@@ -116,7 +116,7 @@ def order_totals(good_pixel_id):
         if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
     )
 
-    # Re-index `data` filling in `0`s where there is no demand.
+    # Re-index `data` filling in `0`s where there is no demand
     index = pd.MultiIndex.from_tuples(gen)
     index.names = ["pixel_id", "start_at"]
 

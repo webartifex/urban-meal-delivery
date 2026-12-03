@@ -64,7 +64,7 @@ class TestChooseTacticalModel:
         predict_at,
     ):
         """With high demand, the average daily demand is `.>= 25.0`."""
-        # With 12 time steps per day, the ADD becomes `36.0`.
+        # With 12 time steps per day, the ADD becomes `36.0`
         order_history._data.loc[:, "n_orders"] = 3
 
         result = order_history.choose_tactical_model(
@@ -82,7 +82,7 @@ class TestChooseTacticalModel:
         predict_at,
     ):
         """With medium demand, the average daily demand is `>= 10.0` and `< 25.0`."""
-        # With 12 time steps per day, the ADD becomes `24.0`.
+        # With 12 time steps per day, the ADD becomes `24.0`
         order_history._data.loc[:, "n_orders"] = 2
 
         result = order_history.choose_tactical_model(

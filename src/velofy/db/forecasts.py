@@ -63,7 +63,7 @@ class Forecast(meta.Base):
         nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
-    # but they may be nullable as some methods do not calculate them.
+    # but they may be nullable as some methods do not calculate them
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=True,
@@ -165,7 +165,7 @@ class Forecast(meta.Base):
             """,
             name="ci95_must_be_wider_than_ci80",
         ),
-        # There can be only one prediction per forecasting setting.
+        # There can be only one prediction per forecasting setting
         sa.UniqueConstraint(
             "pixel_id",
             "start_at",

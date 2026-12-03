@@ -326,7 +326,7 @@ def upgrade():
         """,
     )
 
-    # 4) Ensure every `Restaurant` has only one `Order.pickup_address`.
+    # 4) Ensure every `Restaurant` has only one `Order.pickup_address`
     op.execute(
         f"""
         UPDATE

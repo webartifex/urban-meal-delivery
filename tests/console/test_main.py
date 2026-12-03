@@ -70,7 +70,7 @@ class TestCLIWithoutCommand:
 
         assert result.exit_code == 2
 
-    # The following test cases validate the --version / -V option.
+    # The following test cases validate the --version / -V option
 
     version_options = ("--version", "-V")
 

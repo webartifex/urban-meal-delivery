@@ -35,14 +35,14 @@ def predict(
     # For example, the nox session "ci-tests-fast" does not use it.
     from velofy import init_r  # noqa:F401,PLC0415
 
-    # Re-seed R every time it is used to ensure reproducibility.
+    # Re-seed R every time it is used to ensure reproducibility
     robjects.r("set.seed(42)")
 
     if training_ts.isna().any():
         msg = "`training_ts` must not contain `NaN` values"
         raise ValueError(msg)
 
-    # Copy the data from Python to R.
+    # Copy the data from Python to R
     robjects.globalenv["data"] = robjects.r["ts"](
         pandas2ri.py2rpy(training_ts),
         frequency=frequency,
@@ -51,7 +51,7 @@ def predict(
     seasonal = "TRUE" if seasonal_fit else "FALSE"
     n_steps_ahead = len(forecast_interval)
 
-    # Make the predictions in R.
+    # Make the predictions in R
     result = robjects.r(
         f"""
         as.data.frame(
@@ -63,7 +63,7 @@ def predict(
         """,
     )
 
-    # Convert the results into a nice `pd.DataFrame` with the right `.index`.
+    # Convert the results into a nice `pd.DataFrame` with the right `.index`
     forecasts: pd.DataFrame = pandas2ri.rpy2py(result)
     forecasts.index = forecast_interval
 

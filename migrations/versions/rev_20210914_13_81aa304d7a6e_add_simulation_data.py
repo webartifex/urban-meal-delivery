@@ -23,15 +23,15 @@ config = configuration.make_config("testing" if os.getenv("TESTING") else "produ
 
 def upgrade():
     """Upgrade to revision 81aa304d7a6e."""
-    # Drop unnecessary check constraint.
-    op.execute(  # `.delivery_at` is not set for `.cancelled` orders anyways.
+    # Drop unnecessary check constraint
+    op.execute(  # `.delivery_at` is not set for `.cancelled` orders anyways
         f"""
         ALTER TABLE {config.CLEAN_SCHEMA}.orders
         DROP CONSTRAINT ck_orders_on_ordered_timestamps_21;
         """,
     )
 
-    # Add forgotten check constraints to the `orders` table.
+    # Add forgotten check constraints to the `orders` table
     op.execute(
         f"""
         ALTER TABLE {config.CLEAN_SCHEMA}.orders
@@ -57,7 +57,7 @@ def upgrade():
         """,
     )
 
-    # This `UniqueConstraint` is needed by the `replayed_orders` table below.
+    # This `UniqueConstraint` is needed by the `replayed_orders` table below
     op.create_unique_constraint(
         "uq_orders_on_id_ad_hoc",
         "orders",
@@ -125,7 +125,7 @@ def upgrade():
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
-            # Needs the `UniqueConstraint` from above.
+            # Needs the `UniqueConstraint` from above
             ["actual_order_id", "ad_hoc"],
             [
                 f"{config.CLEAN_SCHEMA}.orders.id",

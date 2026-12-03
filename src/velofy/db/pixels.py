@@ -57,9 +57,9 @@ class Pixel(meta.Base):
         ),
         sa.CheckConstraint("0 <= n_x", name="n_x_is_positive"),
         sa.CheckConstraint("0 <= n_y", name="n_y_is_positive"),
-        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`.
+        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`
         sa.UniqueConstraint("id", "grid_id"),
-        # Each coordinate within the same `grid` is used at most once.
+        # Each coordinate within the same `grid` is used at most once
         sa.UniqueConstraint("grid_id", "n_x", "n_y"),
     )
 
@@ -186,7 +186,7 @@ class Pixel(meta.Base):
         )
         info_text = f"Pixel({self.n_x}|{self.n_y})"
 
-        # Make the `Pixel`s look like a checkerboard.
+        # Make the `Pixel`s look like a checkerboard
         color = "#808000" if (self.n_x + self.n_y) % 2 else "#ff8c00"
 
         marker = folium.Rectangle(
@@ -203,7 +203,7 @@ class Pixel(meta.Base):
 
         if restaurants:
             # Obtain all primary `Address`es in the city that host `Restaurant`s
-            # and are in the `self` `Pixel`.
+            # and are in the `self` `Pixel`
             addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(

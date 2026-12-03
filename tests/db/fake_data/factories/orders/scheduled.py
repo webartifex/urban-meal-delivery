@@ -20,10 +20,10 @@ class ScheduledOrderFactory(ad_hoc.AdHocOrderFactory):
     and calculated backwards from `.scheduled_delivery_at`.
     """
 
-    # Attributes regarding the specialization of an `Order`: ad-hoc or scheduled.
+    # Attributes regarding the specialization of an `Order`: ad-hoc or scheduled
     placed_at = factory.LazyFunction(utils.early_in_the_morning)
     ad_hoc = False
-    # Discrete `datetime` objects in the "core" lunch time are enough.
+    # Discrete `datetime` objects in the "core" lunch time are enough
     scheduled_delivery_at = factory.LazyFunction(
         lambda: random.choice(
             [
@@ -38,7 +38,7 @@ class ScheduledOrderFactory(ad_hoc.AdHocOrderFactory):
         ),
     )
     scheduled_delivery_at_corrected = False
-    # Assume the `Order` is on time.
+    # Assume the `Order` is on time
     first_estimated_delivery_at = factory.LazyAttribute(
         lambda obj: obj.scheduled_delivery_at,
     )

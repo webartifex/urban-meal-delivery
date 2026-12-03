@@ -18,7 +18,7 @@ r_callbacks.consolewrite_warnerror = lambda *_args, **_kwargs: None  # pragma: n
 
 
 # For clarity and convenience, re-raise the error that results from missing R
-# dependencies with clearer instructions as to how to deal with it.
+# dependencies with clearer instructions as to how to deal with it
 try:
     r_packages.importr("forecast")
     r_packages.importr("zoo")

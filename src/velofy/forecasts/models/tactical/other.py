@@ -44,14 +44,14 @@ class TrivialModel(base.ForecastingModelABC):
             RuntimeError: an internal consistency check fails
         """
         # Generate the historic order time series mainly to check if a valid
-        # `training_ts` exists (i.e., the demand history is long enough).
+        # `training_ts` exists (i.e., the demand history is long enough)
         _, frequency, actuals_ts = self._order_history.make_horizontal_ts(
             pixel_id=pixel.id,
             predict_at=predict_at,
             train_horizon=train_horizon,
         )
 
-        # Sanity checks.
+        # Sanity checks
         if frequency != 7:  # pragma: no cover
             msg = "`frequency` should be `7`"
             raise RuntimeError(msg)
@@ -59,7 +59,7 @@ class TrivialModel(base.ForecastingModelABC):
             msg = "the trivial model can only predict one step into the future"
             raise RuntimeError(msg)
 
-        # The "prediction" is simply `0.0`.
+        # The "prediction" is simply `0.0`
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
@@ -72,7 +72,7 @@ class TrivialModel(base.ForecastingModelABC):
             index=actuals_ts.index,
         )
 
-        # Sanity checks.
+        # Sanity checks
         if predictions["actual"].isna().any():  # pragma: no cover
             msg = "missing actuals in trivial model"
             raise RuntimeError(msg)

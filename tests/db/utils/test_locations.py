@@ -5,7 +5,7 @@ import pytest
 from velofy.db import utils
 
 
-# All tests take place in Paris.
+# All tests take place in Paris
 MIN_EASTING, MAX_EASTING = 443_100, 461_200
 MIN_NORTHING, MAX_NORTHING = 5_407_200, 5_416_800
 ZONE = "31U"

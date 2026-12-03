@@ -78,7 +78,7 @@ class City(meta.Base):
         back_populates="city",
     )
 
-    # We do not implement a `.__init__()` method and use SQLAlchemy's default.
+    # We do not implement a `.__init__()` method and use SQLAlchemy's default
 
     def __repr__(self) -> str:
         """Non-literal text representation."""
@@ -162,7 +162,7 @@ class City(meta.Base):
         Returns:
             `.map` for convenience in interactive usage
         """
-        # Obtain all primary `Address`es in the city that host `Restaurant`s.
+        # Obtain all primary `Address`es in the city that host `Restaurant`s
         addresses = db.session.scalars(
             sa.select(db.Address).where(
                 db.Address.id.in_(
@@ -236,7 +236,7 @@ class City(meta.Base):
         Returns:
             `.map` for convenience in interactive usage
         """
-        # First, create a color map with distinct colors for each zip code.
+        # First, create a color map with distinct colors for each zip code
         all_zip_codes = sorted(
             row[0]
             for row in db.session.execute(
@@ -258,9 +258,9 @@ class City(meta.Base):
             for index, code in enumerate(all_zip_codes)
         }
 
-        # Second, draw every address on the `.map.
+        # Second, draw every address on the `.map`
         for address in self.addresses:
-            # Non-primary addresses are covered by primary ones anyway.
+            # Non-primary addresses are covered by primary ones anyway
             if not address.is_primary:
                 continue
 

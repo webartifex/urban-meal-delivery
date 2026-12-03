@@ -27,14 +27,14 @@ class Config:
     # Application-specific settings
     # -----------------------------
 
-    # Date after which the real-life data is discarded.
+    # Date after which the real-life data is discarded
     CUTOFF_DAY = dt.datetime(2017, 2, 1)
 
     # If a scheduled pre-order is made within this
-    # time horizon, we treat it as an ad-hoc order.
+    # time horizon, we treat it as an ad-hoc order
     QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=45)
 
-    # Operating hours of the platform.
+    # Operating hours of the platform
     SERVICE_START = 11
     SERVICE_END = 23
 
@@ -43,7 +43,7 @@ class Config:
     GRID_SIDE_LENGTHS = (707, 1000, 1414)
 
     # Time steps (in minutes) used to aggregate the
-    # individual orders into time series.
+    # individual orders into time series
     TIME_STEPS = (60,)
 
     # Training horizons (in full weeks) used to train the forecasting models.
@@ -51,10 +51,10 @@ class Config:
     # a previous study (note:4f79e8fa).
     TRAIN_HORIZONS = (7, 8)
 
-    # The demand forecasting methods used in the simulations.
+    # The demand forecasting methods used in the simulations
     FORECASTING_METHODS = ("hets", "rtarima")
 
-    # Colors for the visualizations ins `folium`.
+    # Colors for the visualizations ins `folium`
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
     NEUTRAL_COLOR = "black"
@@ -65,10 +65,10 @@ class Config:
     DATABASE_URI = os.getenv("DATABASE_URI")
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
 
-    # The PostgreSQL schema that holds the tables with the original data.
+    # The PostgreSQL schema that holds the tables with the original data
     ORIGINAL_SCHEMA = os.getenv("ORIGINAL_SCHEMA") or "public"
 
-    # The PostgreSQL schema that holds the tables with the cleaned data.
+    # The PostgreSQL schema that holds the tables with the cleaned data
     CLEAN_SCHEMA = os.getenv("CLEAN_SCHEMA") or "clean"
 
     ALEMBIC_TABLE = "alembic_version"

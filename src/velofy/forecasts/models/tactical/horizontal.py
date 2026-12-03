@@ -43,19 +43,19 @@ class HorizontalETSModel(base.ForecastingModelABC):
         Raises:
             RuntimeError: an internal consistency check fails
         """
-        # Generate the historic (and horizontal) order time series.
+        # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(
             pixel_id=pixel.id,
             predict_at=predict_at,
             train_horizon=train_horizon,
         )
 
-        # Sanity check.
+        # Sanity check
         if frequency != 7:  # pragma: no cover
             msg = "`frequency` should be `7`"
             raise RuntimeError(msg)
 
-        # Make `predictions` with the seasonal ETS method ("ZZZ" model).
+        # Make `predictions` with the seasonal ETS method ("ZZZ" model)
         predictions = methods.ets.predict(
             training_ts=training_ts,
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
@@ -65,7 +65,7 @@ class HorizontalETSModel(base.ForecastingModelABC):
 
         predictions.insert(loc=0, column="actual", value=actuals_ts)
 
-        # Sanity checks.
+        # Sanity checks
         if predictions.isna().sum().any():  # pragma: no cover
             msg = "missing predictions in hets model"
             raise RuntimeError(msg)
@@ -103,14 +103,14 @@ class HorizontalSMAModel(base.ForecastingModelABC):
         Raises:
             RuntimeError: an internal consistency check fails
         """
-        # Generate the historic (and horizontal) order time series.
+        # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(
             pixel_id=pixel.id,
             predict_at=predict_at,
             train_horizon=train_horizon,
         )
 
-        # Sanity checks.
+        # Sanity checks
         if frequency != 7:  # pragma: no cover
             msg = "`frequency` should be `7`"
             raise RuntimeError(msg)
@@ -133,7 +133,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
             index=actuals_ts.index,
         )
 
-        # Sanity checks.
+        # Sanity checks
         if predictions[["actual", "prediction"]].isna().any().any():  # pragma: no cover
             msg = "missing predictions in hsma model"
             raise RuntimeError(msg)

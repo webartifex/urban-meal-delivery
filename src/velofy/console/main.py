@@ -16,14 +16,14 @@ def show_version(
 ) -> None:
     """Show the package's version."""
     # If --version / -V is NOT passed in,
-    # continue with the command.
+    # continue with the command
     if not value or ctx.resilient_parsing:
         return
 
-    # Mimic the colors of `poetry version`.
+    # Mimic the colors of `poetry version`
     pkg_name = click.style(velofy.__pkg_name__, fg="green")
     version = click.style(velofy.__version__, fg="blue")
-    # Include a warning for development versions.
+    # Include a warning for development versions
     warning = click.style(" (development)", fg="red") if ".dev" in version else ""
     click.echo(f"{pkg_name}, version {version}{warning}")
     ctx.exit()

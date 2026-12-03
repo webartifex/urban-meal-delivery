@@ -70,7 +70,7 @@ class Customer(meta.Base):
         # That is not true for `Restaurant`s after the data cleaning.
 
         # Obtain all primary `Address`es where
-        # at least one delivery was made to `self`.
+        # at least one delivery was made to `self`
         delivery_addresses = db.session.scalars(
             sa.select(db.Address).where(
                 db.Address.id.in_(

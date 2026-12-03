@@ -6,7 +6,7 @@ Example:
     True
 """
 
-# The config object must come before all other project-internal imports.
+# The config object must come before all other project-internal imports
 from velofy.configuration import config  # isort:skip
 
 from importlib import metadata as _metadata

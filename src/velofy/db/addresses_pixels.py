@@ -53,9 +53,9 @@ class AddressPixelAssociation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Address` can only be on a `Grid` once.
+        # Each `Address` can only be on a `Grid` once
         sa.UniqueConstraint("address_id", "grid_id"),
-        # An association must reference an existing `Grid`-`Pixel` pair.
+        # An association must reference an existing `Grid`-`Pixel` pair
         sa.ForeignKeyConstraint(
             ["pixel_id", "grid_id"],
             ["pixels.id", "pixels.grid_id"],

@@ -26,12 +26,12 @@ class AddressFactory(alchemy.SQLAlchemyModelFactory):
     # completeness sake, that is ok to do.
     primary_id = factory.LazyAttribute(lambda obj: obj.id)
 
-    # Mimic a Google Maps Place ID with just random characters.
+    # Mimic a Google Maps Place ID with just random characters
     place_id = factory.LazyFunction(
         lambda: "".join(random.choice(string.ascii_lowercase) for _ in range(20)),
     )
 
-    # Place the addresses somewhere in downtown Paris.
+    # Place the addresses somewhere in downtown Paris
     latitude = factory.Faker("pyfloat", min_value=48.845, max_value=48.865)
     longitude = factory.Faker("pyfloat", min_value=2.31, max_value=2.37)
     # city -> set by the `make_address` fixture as there is only one `city`

@@ -45,7 +45,7 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
         Raises:
             RuntimeError: an internal consistency check fails
         """
-        # Generate the historic (and real-time) order time series.
+        # Generate the historic (and real-time) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_realtime_ts(
             pixel_id=pixel.id,
             predict_at=predict_at,
@@ -53,30 +53,30 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
         )
 
         # Decompose the `training_ts` to make predictions for the seasonal
-        # component and the seasonally adjusted observations separately.
+        # component and the seasonally adjusted observations separately
         decomposed_training_ts = methods.decomposition.stl(
             time_series=training_ts,
             frequency=frequency,
             # "Periodic" `ns` parameter => Same seasonal component value
-            # for observations of the same lag.
+            # for observations of the same lag
             ns=999,
         )
 
-        # Make predictions for the seasonal component by linear extrapolation.
+        # Make predictions for the seasonal component by linear extrapolation
         seasonal_predictions = methods.extrapolate_season.predict(
             training_ts=decomposed_training_ts["seasonal"],
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
             frequency=frequency,
         )
 
-        # Make predictions with the ARIMA model on the seasonally adjusted time series.
+        # Make predictions with the ARIMA model on the seasonally adjusted time series
         seasonally_adjusted_predictions = methods.arima.predict(
             training_ts=(
                 decomposed_training_ts["trend"] + decomposed_training_ts["residual"]
             ),
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
             # Because the seasonality was taken out before,
-            # the `training_ts` has, by definition, a `frequency` of `1`.
+            # the `training_ts` has, by definition, a `frequency` of `1`
             frequency=1,
             seasonal_fit=False,
         )
@@ -112,7 +112,7 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
             index=actuals_ts.index,
         )
 
-        # Sanity checks.
+        # Sanity checks
         if len(predictions) != 1:  # pragma: no cover
             msg = "real-time models should predict exactly one time step"
             raise RuntimeError(msg)

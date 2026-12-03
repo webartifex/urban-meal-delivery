@@ -40,7 +40,7 @@ class TestAggregateOrders:
         """
         addresses_mock.return_value = [restaurant.address]
 
-        # `+1` as otherwise there would be a second pixel in one direction.
+        # `+1` as otherwise there would be a second pixel in one direction
         side_length = max(city.total_x, city.total_y) + 1
         grid = db.Grid.gridify(city=city, side_length=side_length)
         db_session.add(grid)
@@ -71,7 +71,7 @@ class TestAggregateOrders:
         make_order,
     ):
         """12 ad-hoc orders, one per operating hour."""
-        # Create one order per hour and 12 orders in total.
+        # Create one order per hour and 12 orders in total
         for hour in range(11, 23):
             order = make_order(
                 scheduled=False,
@@ -91,7 +91,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows holding `1`s.
+        # The resulting `DataFrame` has 12 rows holding `1`s
         assert len(result) == 12
         assert result["n_orders"].min() == 1
         assert result["n_orders"].max() == 1
@@ -105,7 +105,7 @@ class TestAggregateOrders:
         make_order,
     ):
         """10 ad-hoc orders, one per hour, no orders after 21."""
-        # Create one order per hour and 10 orders in total.
+        # Create one order per hour and 10 orders in total
         for hour in range(11, 21):
             order = make_order(
                 scheduled=False,
@@ -141,7 +141,7 @@ class TestAggregateOrders:
         make_order,
     ):
         """6 ad-hoc orders, one every other hour."""
-        # Create one order every other hour.
+        # Create one order every other hour
         for hour in range(11, 23, 2):
             order = make_order(
                 scheduled=False,
@@ -161,7 +161,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows, 6 holding `0`s, and 6 holding `1`s.
+        # The resulting `DataFrame` has 12 rows, 6 holding `0`s, and 6 holding `1`s
         assert len(result) == 12
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -204,7 +204,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows, 11 holding `0`s, and one holding a `1`.
+        # The resulting `DataFrame` has 12 rows, 11 holding `0`s, and one holding a `1`
         assert len(result) == 12
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -221,7 +221,7 @@ class TestAggregateOrders:
 
         In half the time steps, there is no demand.
         """
-        # Create one order per hour and 10 orders in total.
+        # Create one order per hour and 10 orders in total
         for hour in range(11, 23):
             order = make_order(
                 scheduled=False,
@@ -261,7 +261,7 @@ class TestAggregateOrders:
         ... and 6 orders, one every other hour on the second day.
         In total, there are 18 orders.
         """
-        # Create one order per hour and 12 orders in total.
+        # Create one order per hour and 12 orders in total
         for hour in range(11, 23):
             order = make_order(
                 scheduled=False,
@@ -270,7 +270,7 @@ class TestAggregateOrders:
             )
             db_session.add(order)
 
-        # Create one order every other hour and 6 orders in total.
+        # Create one order every other hour and 6 orders in total
         for hour in range(11, 23, 2):
             order = make_order(
                 scheduled=False,
@@ -296,7 +296,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 24 rows, 12 for each day.
+        # The resulting `DataFrame` has 24 rows, 12 for each day
         assert len(result) == 24
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -319,11 +319,11 @@ class TestAggregateOrders:
 
         addresses_mock.return_value = [address1, address2]
 
-        # Create `Restaurant`s at the two addresses.
+        # Create `Restaurant`s at the two addresses
         make_restaurant(address=address1)
         make_restaurant(address=address2)
 
-        # This creates four `Pixel`s, two of which have no `pickup_address`.
+        # This creates four `Pixel`s, two of which have no `pickup_address`
         side_length = max(city.total_x // 2, city.total_y // 2) + 1
 
         grid = db.Grid.gridify(city=city, side_length=side_length)
@@ -346,10 +346,10 @@ class TestAggregateOrders:
         In total, there are 30 orders.
         """
         address1, address2 = two_pixel_grid.city.addresses
-        # Rarely, an `Address` may have several `Restaurant`s in the real dataset.
+        # Rarely, an `Address` may have several `Restaurant`s in the real dataset
         restaurant1, restaurant2 = address1.restaurants[0], address2.restaurants[0]
 
-        # Create one order every other hour for `restaurant1`.
+        # Create one order every other hour for `restaurant1`
         for hour in range(11, 23, 2):
             order = make_order(
                 scheduled=False,
@@ -358,7 +358,7 @@ class TestAggregateOrders:
             )
             db_session.add(order)
 
-        # Create two orders per hour for `restaurant2`.
+        # Create two orders per hour for `restaurant2`
         for hour in range(11, 23):
             order = make_order(
                 scheduled=False,
@@ -399,7 +399,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 24 rows, 12 for each pixel.
+        # The resulting `DataFrame` has 24 rows, 12 for each pixel
         assert len(result) == 24
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 2

@@ -65,7 +65,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
     TRAIN_HORIZON: length of the training horizon; defaults to `8`
     """  # noqa:D412,D417 => Formatted as `click` help text
-    # Input validation.
+    # Input validation
 
     try:
         city_obj = db.session.scalars(
@@ -96,11 +96,11 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
         f"time_step={time_step}, train_horizon={train_horizon}",
     )
 
-    # Load the historic order data.
+    # Load the historic order data
     order_history = timify.OrderHistory(grid=grid, time_step=time_step)
     order_history.aggregate_orders()
 
-    # Run the tactical heuristic.
+    # Run the tactical heuristic
 
     for pixel in grid.pixels:
         # Important: this check may need to be adapted once further
@@ -136,7 +136,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
                 f"for {predict_day} with {model.name}",
             )
 
-            # Only loop over the time steps corresponding to working hours.
+            # Only loop over the time steps corresponding to working hours
             predict_at = dt.datetime(
                 predict_day.year,
                 predict_day.month,

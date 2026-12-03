@@ -31,7 +31,7 @@ class OrderHistory:
         self._grid = grid
         self._time_step = time_step
 
-        # Number of daily time steps must be a whole multiple of `time_step` length.
+        # Number of daily time steps must be a whole multiple of `time_step` length
         n_daily_time_steps = (
             60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
         )
@@ -40,7 +40,7 @@ class OrderHistory:
             raise RuntimeError(msg)
         self._n_daily_time_steps = int(n_daily_time_steps)
 
-        # The `_data` are populated by `.aggregate_orders()`.
+        # The `_data` are populated by `.aggregate_orders()`
         self._data: pd.DataFrame | None = None
 
     @property
@@ -174,7 +174,7 @@ class OrderHistory:
             if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
         )
 
-        # Re-index `data` filling in `0`s where there is no demand.
+        # Re-index `data` filling in `0`s where there is no demand
         index = pd.MultiIndex.from_tuples(gen)
         index.names = ["pixel_id", "start_at"]
 
@@ -201,12 +201,12 @@ class OrderHistory:
 
         first_order = intra_pixel[intra_pixel["n_orders"] > 0].index.min()
 
-        # Sanity check: without an `Order`, the `Pixel` should not exist.
+        # Sanity check: without an `Order`, the `Pixel` should not exist
         if first_order is pd.NaT:  # pragma: no cover
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
 
-        # Return a proper `datetime.datetime` object.
+        # Return a proper `datetime.datetime` object
         return dt.datetime(
             first_order.year,
             first_order.month,
@@ -236,12 +236,12 @@ class OrderHistory:
 
         last_order = intra_pixel[intra_pixel["n_orders"] > 0].index.max()
 
-        # Sanity check: without an `Order`, the `Pixel` should not exist.
+        # Sanity check: without an `Order`, the `Pixel` should not exist
         if last_order is pd.NaT:  # pragma: no cover
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
 
-        # Return a proper `datetime.datetime` object.
+        # Return a proper `datetime.datetime` object
         return dt.datetime(
             last_order.year,
             last_order.month,
@@ -289,7 +289,7 @@ class OrderHistory:
 
         # The first and last training day are just before the `predict_at` day
         # and span exactly `train_horizon` weeks covering only the times of the
-        # day equal to the hour/minute of `predict_at`.
+        # day equal to the hour/minute of `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
         first_start_at = dt.datetime(
             first_train_day.year,
@@ -307,10 +307,10 @@ class OrderHistory:
             predict_at.minute,
         )
 
-        # The frequency is the number of weekdays.
+        # The frequency is the number of weekdays
         frequency = 7
 
-        # Take only the counts at the `predict_at` time.
+        # Take only the counts at the `predict_at` time
         training_ts = intra_pixel.loc[
             first_start_at : last_start_at : self._n_daily_time_steps,
             "n_orders",
@@ -364,7 +364,7 @@ class OrderHistory:
             raise RuntimeError(msg)
 
         # The first and last training day are just before the `predict_day`
-        # and span exactly `train_horizon` weeks covering all times of the day.
+        # and span exactly `train_horizon` weeks covering all times of the day
         first_train_day = predict_day - dt.timedelta(weeks=train_horizon)
         first_start_at = dt.datetime(
             first_train_day.year,
@@ -382,10 +382,10 @@ class OrderHistory:
             0,
         ) - dt.timedelta(minutes=self._time_step)
 
-        # The frequency is the number of weekdays times the number of daily time steps.
+        # The frequency is the number of weekdays times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
 
-        # Take all the counts between `first_train_day` and `last_train_day`.
+        # Take all the counts between `first_train_day` and `last_train_day`
         training_ts = intra_pixel.loc[
             first_start_at:last_start_at,
             "n_orders",
@@ -458,7 +458,7 @@ class OrderHistory:
 
         # The first and last training day are just before the `predict_at` day
         # and span exactly `train_horizon` weeks covering all times of the day,
-        # including times on the `predict_at` day that are earlier than `predict_at`.
+        # including times on the `predict_at` day that are earlier than `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
         first_start_at = dt.datetime(
             first_train_day.year,
@@ -485,11 +485,11 @@ class OrderHistory:
             last_train_time.minute,
         ) - dt.timedelta(minutes=self._time_step)
 
-        # The frequency is the number of weekdays times the number of daily time steps.
+        # The frequency is the number of weekdays times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
 
         # Take all the counts between `first_train_day` and `last_train_day`,
-        # including the ones on the `predict_at` day prior to `predict_at`.
+        # including the ones on the `predict_at` day prior to `predict_at`
         training_ts = intra_pixel.loc[
             first_start_at:last_start_at,
             "n_orders",
@@ -554,7 +554,7 @@ class OrderHistory:
 
         first_day = training_ts.index.min().date()
         last_day = training_ts.index.max().date()
-        # `+1` as both `first_day` and `last_day` are included.
+        # `+1` as both `first_day` and `last_day` are included
         n_days: int = (last_day - first_day).days + 1
 
         return round(float(training_ts.sum()) / n_days, 1)
@@ -597,7 +597,7 @@ class OrderHistory:
         )
 
         # For now, we only make forecasts with 7 and 8 weeks
-        # as the training horizon (note:4f79e8fa).
+        # as the training horizon (note:4f79e8fa)
         if train_horizon in {7, 8}:
             if add >= 10:  # = "high" or "medium demand"
                 return models.HorizontalETSModel(order_history=self)

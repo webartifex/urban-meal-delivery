@@ -27,7 +27,7 @@ class ReplayedOrder(meta.Base):
     # `Order`-type related columns
     # `.ad_hoc` is part of a `ForeignKeyConstraint` to ensure the type
     # of the `ReplayedOrder` (i.e., ad-hoc or scheduled) is in line
-    # with the `.actual` order.
+    # with the `.actual` order
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
         nullable=False,
@@ -36,13 +36,13 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
         nullable=False,
     )
-    # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not.
+    # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
     )
     # If an order is cancelled in a simulation,
-    # some of the columns below do not apply any more.
+    # some of the columns below do not apply any more
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
@@ -137,11 +137,11 @@ class ReplayedOrder(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # The check constraints model some of the assumptions made in the simulations.
+        # The check constraints model some of the assumptions made in the simulations
         sa.CheckConstraint(
             # Align the order's type, ad-hoc or scheduled, with the type of the
             # `.actual` order and ensure the corresponding datetime column is set
-            # or not set.
+            # or not set
             """
                 (
                     ad_hoc IS TRUE

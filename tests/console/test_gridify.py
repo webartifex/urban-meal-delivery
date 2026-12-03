@@ -32,7 +32,7 @@ def test_two_pixels_with_two_addresses(
 
     # Locate a `Restaurant` at the two `Address` objects and
     # place one `Order` for each of them so that the `Address`
-    # objects are used as `Order.pickup_address`s.
+    # objects are used as `Order.pickup_address`s
     restaurant1 = make_restaurant(address=address1)
     restaurant2 = make_restaurant(address=address2)
     order1 = make_order(restaurant=restaurant1)
@@ -44,10 +44,10 @@ def test_two_pixels_with_two_addresses(
 
     side_length = max(city.total_x // 2, city.total_y // 2) + 1
 
-    # Hack the configuration regarding the grids to be created.
+    # Hack the configuration regarding the grids to be created
     monkeypatch.setattr(velofy.config, "GRID_SIDE_LENGTHS", (side_length,))
 
-    # The `gridify` stage is locked to the revision it was carried out at.
+    # The `gridify` stage is locked to the revision it was carried out at
     monkeypatch.setattr(
         gridify.decorators,
         "current_db_revision",

@@ -55,7 +55,7 @@ class TestSemanticVersioning:
 
         assert result is not None
 
-    # The next two test cases are sanity checks to validate the version_pattern.
+    # The next two test cases are sanity checks to validate the version_pattern
 
     @pytest.mark.parametrize(
         "version",
