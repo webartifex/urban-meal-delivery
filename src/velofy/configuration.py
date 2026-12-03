@@ -76,7 +76,7 @@ class Config:
     R_LIBS_PATH = os.getenv("R_LIBS")
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
+        """Hide the settings because they include credentials."""
         return "<configuration>"
 
 
