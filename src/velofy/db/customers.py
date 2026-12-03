@@ -28,7 +28,7 @@ class Customer(meta.Base):
         return f"<{self.__class__.__name__}(#{self.id})>"
 
     # Relationships
-    orders: orm.Mapped[list["db.Order"]] = orm.relationship(
+    orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="customer",
     )

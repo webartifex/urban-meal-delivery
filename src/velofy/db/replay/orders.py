@@ -376,7 +376,7 @@ class ReplayedOrder(meta.Base):
     )
 
     # Relationships
-    simulation: orm.Mapped["db.ReplaySimulation"] = orm.relationship(
+    simulation: orm.Mapped[db.ReplaySimulation] = orm.relationship(
         "ReplaySimulation",
         back_populates="orders",
     )
@@ -400,7 +400,7 @@ class ReplayedOrder(meta.Base):
         return self.actual.customer
 
     @property
-    def restaurant(self) -> "db.Restaurant":
+    def restaurant(self) -> db.Restaurant:
         """`.restaurant` of the actual `Order`."""
         return self.actual.restaurant
 

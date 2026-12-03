@@ -69,11 +69,11 @@ class City(meta.Base):
         "Address",
         back_populates="city",
     )
-    grids: orm.Mapped[list["db.Grid"]] = orm.relationship(
+    grids: orm.Mapped[list[db.Grid]] = orm.relationship(
         "Grid",
         back_populates="city",
     )
-    replays: orm.Mapped[list["db.ReplaySimulation"]] = orm.relationship(
+    replays: orm.Mapped[list[db.ReplaySimulation]] = orm.relationship(
         "ReplaySimulation",
         back_populates="city",
     )

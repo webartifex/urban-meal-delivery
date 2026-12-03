@@ -69,7 +69,7 @@ class Courier(meta.Base):
     )
 
     # Relationships
-    orders: orm.Mapped[list["db.Order"]] = orm.relationship(
+    orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="courier",
     )

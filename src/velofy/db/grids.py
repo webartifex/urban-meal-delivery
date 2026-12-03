@@ -54,7 +54,7 @@ class Grid(meta.Base):
         "City",
         back_populates="grids",
     )
-    pixels: orm.Mapped[list["db.Pixel"]] = orm.relationship(
+    pixels: orm.Mapped[list[db.Pixel]] = orm.relationship(
         "Pixel",
         back_populates="grid",
     )

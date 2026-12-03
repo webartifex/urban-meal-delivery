@@ -497,7 +497,7 @@ class Order(meta.Base):
         "Customer",
         back_populates="orders",
     )
-    restaurant: orm.Mapped["db.Restaurant"] = orm.relationship(
+    restaurant: orm.Mapped[db.Restaurant] = orm.relationship(
         "Restaurant",
         back_populates="orders",
         primaryjoin="Restaurant.id == Order.restaurant_id",
@@ -516,7 +516,7 @@ class Order(meta.Base):
         back_populates="orders_delivered",
         foreign_keys="[Order.delivery_address_id]",
     )
-    replays: orm.Mapped[list["db.ReplayedOrder"]] = orm.relationship(
+    replays: orm.Mapped[list[db.ReplayedOrder]] = orm.relationship(
         "ReplayedOrder",
         back_populates="actual",
     )
