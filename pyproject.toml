@@ -150,7 +150,7 @@ verify-db = [
 
 
 [tool.autoflake]
-# Source: https://github.com/PyCQA/autoflake#configuration
+# See: https://github.com/PyCQA/autoflake#configuration
 
 in-place = true
 recursive = true
@@ -171,7 +171,7 @@ line-length = 88
 
 
 [tool.coverage]
-# Source: https://coverage.readthedocs.io/en/latest/config.html
+# See: https://coverage.readthedocs.io/en/latest/config.html
 
 
 [tool.coverage.paths]
@@ -201,7 +201,7 @@ source = ["velofy"]
 
 
 [tool.flake8]
-# Source: https://flake8.pycqa.org/en/latest/user/configuration.html
+# See: https://flake8.pycqa.org/en/latest/user/configuration.html
 
 # Include error classes only explicitly
 # to avoid forward compatibility issues
@@ -330,7 +330,7 @@ extend-ignore = [
     # PEP 257 documents the arguments of `__init__()` in its own docstring
     "DOC301",
     # Comply with black's style
-    # Source: https://github.com/psf/black/blob/master/docs/compatible_configs.md#flake8
+    # See: https://github.com/psf/black/blob/master/docs/compatible_configs.md#flake8
     "E203", "W503",
     # `ruff`'s FBT003 does this better, as it allows builtins like `setattr()`
     "FBT003",
@@ -364,11 +364,11 @@ per-file-ignores = [
 ]
 
 # 10 as recommended by Thomas McCabe, the metric's inventor, and the NIST
-# Source: https://en.wikipedia.org/wiki/Cyclomatic_complexity#Limiting_complexity_during_development
+# See: https://en.wikipedia.org/wiki/Cyclomatic_complexity#Limiting_complexity_during_development
 max-complexity = 10
 
 # Comply with black's style
-# Source: https://github.com/psf/black/blob/master/docs/the_black_code_style.md#line-length
+# See: https://github.com/psf/black/blob/master/docs/the_black_code_style.md#line-length
 max-line-length = 88
 
 # Preview the code lines that cause errors
@@ -382,7 +382,7 @@ check-yield-types = false
 # flake8-docstrings
 docstring-convention = "google"
 # flake8-quotes
-# Source: https://github.com/zheller/flake8-quotes#configuration
+# See: https://github.com/zheller/flake8-quotes#configuration
 avoid-escape = true
 docstring-quotes = "double"
 inline-quotes = "double"
@@ -404,7 +404,7 @@ pytest-parametrize-values-type = "list"
 
 
 [tool.isort]
-# Source: https://pycqa.github.io/isort/docs/configuration/options.html
+# See: https://pycqa.github.io/isort/docs/configuration/options.html
 
 atomic = true
 case_sensitive = false  # Implied by "force_alphabetical_sort_within_sections"
@@ -414,7 +414,7 @@ lines_after_imports = 2
 remove_redundant_aliases = true
 
 # Comply with black's style
-# Source: https://github.com/psf/black/blob/master/docs/compatible_configs.md#isort
+# See: https://github.com/psf/black/blob/master/docs/compatible_configs.md#isort
 ensure_newline_before_comments = true
 force_grid_wrap = 0
 include_trailing_comma = true
@@ -424,13 +424,13 @@ use_parentheses = true
 
 # Comply with Google's Python Style Guide
 # => All imports go on a single line
-# Source: https://google.github.io/styleguide/pyguide.html#313-imports-formatting
+# See: https://google.github.io/styleguide/pyguide.html#313-imports-formatting
 force_single_line = true
 
 
 
 [tool.mypy]
-# Source: https://mypy.readthedocs.io/en/stable/config_file.html
+# See: https://mypy.readthedocs.io/en/stable/config_file.html
 
 cache_dir = ".cache/mypy"
 
@@ -524,7 +524,7 @@ ignore_missing_imports = true
 
 
 [tool.pyright]
-# Source: https://microsoft.github.io/pyright/#/configuration
+# See: https://microsoft.github.io/pyright/#/configuration
 
 # Check against the oldest supported Python version, not the one running `pyright`
 pythonVersion = "3.13"
@@ -535,7 +535,7 @@ useLibraryCodeForTypes = false
 
 
 [tool.pytest.ini_options]
-# Source: https://docs.pytest.org/en/stable/reference/reference.html#ini-options-ref
+# See: https://docs.pytest.org/en/stable/reference/reference.html#ini-options-ref
 
 cache_dir = ".cache/pytest"
 
@@ -571,7 +571,7 @@ markers = [
 
 
 [tool.ruff]
-# Source: https://docs.astral.sh/ruff/
+# See: https://docs.astral.sh/ruff/
 
 cache-dir = ".cache/ruff"
 
@@ -807,7 +807,7 @@ convention = "google"
 
 
 [tool.uv]
-# Source: https://docs.astral.sh/uv/reference/settings/
+# See: https://docs.astral.sh/uv/reference/settings/
 
 required-version = ">=0.13.10,<0.14.0"  # Same range as "uv_build" above
 

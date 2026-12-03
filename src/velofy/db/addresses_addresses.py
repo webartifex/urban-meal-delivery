@@ -225,7 +225,7 @@ class Path(meta.Base):
         )
         # Without "alternatives" and "waypoints",
         # the `response` has exactly one "route" with exactly one "leg"
-        # Source: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
+        # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
         route = response[0]["legs"][0]
 
         self.bicycle_distance = route["distance"]["value"]
