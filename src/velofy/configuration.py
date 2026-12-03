@@ -61,8 +61,8 @@ class Config:
     # Implementation-specific settings
     # --------------------------------
 
-    DATABASE_URI = os.getenv("DATABASE_URI")
-    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
+    DATABASE_URI = os.getenv("DATABASE_URI", "")
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
 
     # The PostgreSQL schema that holds the tables with the original data
     ORIGINAL_SCHEMA = os.getenv("ORIGINAL_SCHEMA") or "public"
@@ -73,7 +73,7 @@ class Config:
     ALEMBIC_TABLE = "alembic_version"
     ALEMBIC_TABLE_SCHEMA = "public"
 
-    R_LIBS_PATH = os.getenv("R_LIBS")
+    R_LIBS_PATH = os.getenv("R_LIBS", "")
 
     def __repr__(self) -> str:
         """Hide the settings because they include credentials."""
@@ -123,7 +123,7 @@ def make_config(env: str = "production") -> Config:
 
     # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
     # => Warn only outside `pytest`
-    if config.DATABASE_URI is None and not os.getenv("TESTING"):
+    if not config.DATABASE_URI and not os.getenv("TESTING"):
         warnings.warn(
             'Bad configuration: No "DATABASE_URI" set in the environment',
             stacklevel=2,
@@ -131,7 +131,7 @@ def make_config(env: str = "production") -> Config:
 
     # The R packages live in a project-local folder for isolation and reproducibility
     # => Its path must be set in the environment
-    if config.R_LIBS_PATH is None and not os.getenv("TESTING"):
+    if not config.R_LIBS_PATH and not os.getenv("TESTING"):
         warnings.warn(
             'Bad configuration: No "R_LIBS" set in the environment',
             stacklevel=2,
