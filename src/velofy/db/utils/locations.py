@@ -8,7 +8,7 @@ class Location:
 
     WGS84:
         - "conventional" system with latitude-longitude pairs
-        - assumes earth is a sphere and models the location in 3D
+        - models earth as an ellipsoid in 3D
 
     UTM:
         - the Universal Transverse Mercator system
