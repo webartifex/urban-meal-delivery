@@ -2,8 +2,8 @@
 
 The `session` object is used as a global within the `velofy` package,
 like `db.session` in Flask-SQLAlchemy: It is a proxy to one session per thread.
-The engine and the session are only created on first use;
-so, importing the package does not require a database.
+The engine and the session are created only on first use.
+So, importing the package does not require a database.
 """
 
 import functools
