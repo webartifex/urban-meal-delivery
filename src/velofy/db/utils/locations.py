@@ -90,7 +90,7 @@ class Location:
         """The UTM zone of the location as the zone number and the band."""
         return self._zone, self._band
 
-    # Explicitly unhashable, the default for classes defining only `__eq__()`
+    # Implied by `__eq__()` => Stated for readers and linters
     __hash__ = None  # type: ignore[assignment]
 
     def __eq__(self, other: object) -> bool:
