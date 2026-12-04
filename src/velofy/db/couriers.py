@@ -11,7 +11,7 @@ from velofy.db import meta
 
 
 class Courier(meta.Base):
-    """A courier working for the UDP."""
+    """A courier working for the platform."""
 
     __tablename__ = "couriers"
 

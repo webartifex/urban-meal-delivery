@@ -23,7 +23,7 @@ Also, `.make_forecast()` implements a caching strategy where already made
 which could be a heavier computation.
 
 The `tactical` sub-package contains all the `*Model`s used to implement the
-predictive routing strategy employed by the UDP.
+predictive routing strategy employed by the platform.
 
 A future `planning` sub-package will contain the `*Model`s used to plan the
 `Courier`'s shifts a week ahead.

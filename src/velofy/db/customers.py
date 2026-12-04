@@ -12,7 +12,7 @@ from velofy.db import meta
 
 
 class Customer(meta.Base):
-    """A customer of the UDP."""
+    """A customer of the platform."""
 
     __tablename__ = "customers"
 

@@ -13,7 +13,7 @@ from velofy.db import meta
 
 
 class Order(meta.Base):
-    """An order by a `Customer` of the UDP."""
+    """An order by a `Customer` of the platform."""
 
     __tablename__ = "orders"
 
@@ -555,7 +555,8 @@ class Order(meta.Base):
     def time_to_accept(self) -> dt.timedelta:
         """Time until the `.courier` accepted the order.
 
-        This measures the time it took the UDP to notify the `.courier` after dispatch.
+        This measures the time it took the platform
+        to notify the `.courier` after dispatch.
         """
         if not self.dispatch_at:
             msg = "dispatch_at is not set"

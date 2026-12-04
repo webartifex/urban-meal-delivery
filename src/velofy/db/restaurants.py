@@ -13,7 +13,7 @@ from velofy.db import meta
 
 
 class Restaurant(meta.Base):
-    """A restaurant selling meals on the UDP.
+    """A restaurant selling meals on the platform.
 
     In the historic dataset, a `Restaurant` may have changed its `Address`
     throughout its life time. The ORM model only stores the current one,

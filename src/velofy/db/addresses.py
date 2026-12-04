@@ -17,7 +17,7 @@ from velofy.db import utils
 
 
 class Address(meta.Base):
-    """An address of a `Customer` or a `Restaurant` on the UDP."""
+    """An address of a `Customer` or a `Restaurant` on the platform."""
 
     __tablename__ = "addresses"
 

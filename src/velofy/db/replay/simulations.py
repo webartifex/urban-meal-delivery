@@ -8,7 +8,7 @@ from velofy.db import meta
 
 
 class ReplaySimulation(meta.Base):
-    """A simulation of the UDP's routing given a strategy ...
+    """A simulation of the platform's routing given a strategy ...
 
     ... for the orders as they arrived in reality.
     """

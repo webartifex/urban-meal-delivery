@@ -10,7 +10,7 @@ from velofy.db import meta
 
 
 class ReplayedOrder(meta.Base):
-    """A simulated order by a `Customer` of the UDP."""
+    """A simulated order by a `Customer` of the platform."""
 
     __tablename__ = "replayed_orders"
 
@@ -294,7 +294,7 @@ class ReplayedOrder(meta.Base):
             name="utilization_between_0_and_100",
         ),
         sa.CheckConstraint(
-            # The UDP operates from 11 am to 11 pm
+            # The platform operates from 11 am to 11 pm
             # => All orders are dispatched between 11 am and midnight
             """
                 NOT (
