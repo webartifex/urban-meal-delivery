@@ -64,7 +64,6 @@ class Grid(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}: {self.pixel_area} sqr. km>"
 
-    # Convenience properties
     @property
     def pixel_area(self) -> float:
         """The area of a `Pixel` on the grid in square kilometers."""
