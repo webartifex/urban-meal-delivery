@@ -14,7 +14,7 @@ class Grid(meta.Base):
     """A grid of `Pixel`s to partition a `City`.
 
     A grid is characterized by the uniform size of the `Pixel`s it contains.
-    That is configures via the `Grid.side_length` attribute.
+    That size is configured via `.side_length`.
     """
 
     __tablename__ = "grids"
