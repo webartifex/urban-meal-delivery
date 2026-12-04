@@ -56,7 +56,7 @@ class Address(meta.Base):
         index=True,
     )
     city_name: orm.Mapped[str] = orm.mapped_column(
-        "city",
+        "city",  # because `.city` is the relationship to `City`
         sa.Unicode(length=25),
         nullable=False,
     )
