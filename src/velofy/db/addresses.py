@@ -98,6 +98,7 @@ class Address(meta.Base):
         ),
         # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`
         sa.UniqueConstraint("id", "city_id"),
+        # Covers the zip codes of the target cities Bordeaux, Lyon, and Paris
         sa.CheckConstraint(
             "30000 <= zip_code AND zip_code <= 99999",
             name="valid_zip_code",
