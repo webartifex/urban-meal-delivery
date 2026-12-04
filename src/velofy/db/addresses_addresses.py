@@ -71,6 +71,9 @@ class Path(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
+        #
         # The two `Address` objects must be in the same `.city`
         sa.ForeignKeyConstraint(
             ["first_address_id", "city_id"],

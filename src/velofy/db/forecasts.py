@@ -82,6 +82,8 @@ class Forecast(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["pixel_id"],
             ["pixels.id"],

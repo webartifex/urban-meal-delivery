@@ -39,6 +39,9 @@ class AddressPixelAssociation(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
+        #
         # An `Address` can only be on a `Grid` ...
         sa.ForeignKeyConstraint(
             ["address_id", "city_id"],

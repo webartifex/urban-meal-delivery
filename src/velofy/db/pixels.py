@@ -49,6 +49,8 @@ class Pixel(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["grid_id"],
             ["grids.id"],
