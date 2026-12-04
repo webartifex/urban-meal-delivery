@@ -209,7 +209,7 @@ class Path(meta.Base):
 
         Fills in `.bicycle_distance`, `.bicycle_duration`, and `._directions`.
 
-        `._directions` will NOT contain the coordinates
+        `._directions` will not contain the coordinates
         of `.first_address` and `.second_address`.
 
         This uses the Google Maps Directions API.
