@@ -13,7 +13,7 @@ class AddressPixelAssociation(meta.Base):
     This approach is needed here mainly because it implicitly
     updates the `city_id` and `grid_id` columns.
 
-    Further info:
+    See:
         https://docs.sqlalchemy.org/en/stable/orm/basic_relationships.html#association-object
     """
 

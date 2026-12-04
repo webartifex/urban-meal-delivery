@@ -29,7 +29,7 @@ class Path(meta.Base):
 
     Implements an association pattern between `Address` and `Address`.
 
-    Further info:
+    See:
         https://docs.sqlalchemy.org/en/stable/orm/basic_relationships.html#association-object
     """
 
@@ -211,7 +211,7 @@ class Path(meta.Base):
 
         This uses the Google Maps Directions API.
 
-        Further info:
+        See:
             https://developers.google.com/maps/documentation/directions
         """
         # To save costs, we do not make an API call

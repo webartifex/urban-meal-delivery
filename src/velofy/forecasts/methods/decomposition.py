@@ -31,11 +31,9 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
 
     This is a Python wrapper around the corresponding R function.
 
-    Further info on the STL method:
-        https://www.nniiem.ru/file/news/2016/stl-statistical-model.pdf
+    See:
         https://otexts.com/fpp2/stl.html
-
-    Further info on the R's "stl" function:
+        https://www.nniiem.ru/file/news/2016/stl-statistical-model.pdf
         https://www.rdocumentation.org/packages/stats/versions/3.6.2/topics/stl
 
     Args:

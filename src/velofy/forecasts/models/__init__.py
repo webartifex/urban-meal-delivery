@@ -9,7 +9,7 @@ An overview of the `*Model`s used for tactical forecasting can be found in secti
 "3.6 Forecasting Models" in the paper "Real-time Demand Forecasting for an Urban
 Delivery Platform" that is part of the `velofy` research project.
 
-For the paper check:
+See:
     https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
     https://www.sciencedirect.com/science/article/pii/S1366554520307936
 

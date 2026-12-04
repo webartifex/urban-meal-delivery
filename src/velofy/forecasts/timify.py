@@ -571,7 +571,7 @@ class OrderHistory:
         forecasting for an urban delivery platform", the best model is a function
         of the average daily demand (ADD) and the length of the training horizon.
 
-        For the paper check:
+        See:
             https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
             https://www.sciencedirect.com/science/article/pii/S1366554520307936
 
