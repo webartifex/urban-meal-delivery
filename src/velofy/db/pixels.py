@@ -87,12 +87,12 @@ class Pixel(meta.Base):
 
     @property
     def side_length(self) -> int:
-        """The length of one side of a pixel in meters."""
+        """Alias of `.grid.side_length`."""
         return self.grid.side_length
 
     @property
     def area(self) -> float:
-        """The area of a pixel in square kilometers."""
+        """Alias of `.grid.pixel_area`."""
         return self.grid.pixel_area
 
     @functools.cached_property
