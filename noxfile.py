@@ -49,7 +49,8 @@ def nested_defaultdict() -> collections.defaultdict[str, t.Any]:
     but always returns an empty `dict`ionary instead.
     This behavior occurs recursively.
 
-    Adjusted from: https://stackoverflow.com/a/8702435
+    Adjusted from:
+        https://stackoverflow.com/a/8702435
     """
     return collections.defaultdict(nested_defaultdict)
 
