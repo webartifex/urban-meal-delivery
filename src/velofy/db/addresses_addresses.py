@@ -139,8 +139,8 @@ class Path(meta.Base):
         Args:
             *addresses: to calculate the pair-wise paths for;
                 must contain at least two `Address`es
-            google_maps: whether `.bicycle_distance` and `._directions` should be
-                populated with a query to the Google Maps Directions API;
+            google_maps: whether to also query the Google Maps Directions API
+                via `.sync_with_google_maps()`;
                 by default, only the `.air_distance` is calculated with `geopy`
 
         Returns:
@@ -191,8 +191,8 @@ class Path(meta.Base):
 
         Args:
             order: to calculate the path for
-            google_maps: whether `.bicycle_distance` and `._directions` should be
-                populated with a query to the Google Maps Directions API;
+            google_maps: whether to also query the Google Maps Directions API
+                via `.sync_with_google_maps()`;
                 by default, only the `.air_distance` is calculated with `geopy`
 
         Returns:
@@ -205,7 +205,9 @@ class Path(meta.Base):
         )[0]
 
     def sync_with_google_maps(self) -> None:
-        """Fill in `.bicycle_distance` and `._directions` with Google Maps.
+        """Query Google Maps for the bicycle path.
+
+        Fills in `.bicycle_distance`, `.bicycle_duration`, and `._directions`.
 
         `._directions` will NOT contain the coordinates
         of `.first_address` and `.second_address`.
