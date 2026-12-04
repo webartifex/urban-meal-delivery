@@ -74,12 +74,12 @@ class Grid(meta.Base):
         """Create a fully populated `Grid` for a `city`.
 
         The `Grid` contains only `Pixel`s that have at least one
-        `Order.pickup_address`. `Address`es outside the `.city`'s
+        `Order.pickup_address`. `Address`es outside the `city`'s
         viewport are discarded.
 
         Args:
-            city: city for which the grid is created
-            side_length: the length of a square `Pixel`'s side
+            city: to create the grid for
+            side_length: of a square `Pixel` in meters
 
         Returns:
             grid: including `grid.pixels` with the associated `city.addresses`
