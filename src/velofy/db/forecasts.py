@@ -202,7 +202,7 @@ class Forecast(meta.Base):
         This is an alternative constructor method.
 
         Background: The functions in `velofy.forecasts.methods`
-        return `pd.Dataframe`s with "start_at" (i.e., `pd.Timestamp`s)
+        return `pd.DataFrame`s with "start_at" (i.e., `pd.Timestamp`s)
         values in the index and five columns "prediction", "low80", "high80",
         "low95", and "high95" with `np.float` values. The `*Model.predict()`
         methods in `velofy.forecasts.models` then add an "actual"
@@ -215,7 +215,7 @@ class Forecast(meta.Base):
             time_step: length of one time step in minutes
             train_horizon: length of the training horizon in weeks
             model: name of the forecasting model
-            data: a `pd.Dataframe` as described above (i.e.,
+            data: a `pd.DataFrame` as described above (i.e.,
                 with the six columns holding `float`s)
 
         Returns:
