@@ -31,7 +31,7 @@ class OrderHistory:
         self._grid = grid
         self._time_step = time_step
 
-        # Number of daily time steps must be a whole multiple of `time_step` length
+        # The service hours must split into whole `time_step`s
         n_daily_time_steps = (
             60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
         )
