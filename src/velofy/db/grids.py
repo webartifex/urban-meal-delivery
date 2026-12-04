@@ -60,7 +60,6 @@ class Grid(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}: {self.pixel_area} sqr. km>"
 
     # Convenience properties

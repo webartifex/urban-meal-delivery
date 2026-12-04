@@ -74,7 +74,6 @@ class Restaurant(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
 
     def clear_map(self) -> t.Self:  # pragma: no cover

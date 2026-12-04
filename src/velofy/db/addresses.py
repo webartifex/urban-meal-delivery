@@ -129,7 +129,6 @@ class Address(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.street} in {self.city_name})>"
 
     @sa_hybrid.hybrid_property

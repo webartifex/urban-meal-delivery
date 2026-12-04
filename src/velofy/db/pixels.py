@@ -78,7 +78,6 @@ class Pixel(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}: ({self.n_x}|{self.n_y})>"
 
     # Convenience properties
