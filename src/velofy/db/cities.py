@@ -127,6 +127,8 @@ class City(meta.Base):
         Returns:
             self: enabling method chaining
         """
+        # `cached_property` keeps its value in the instance's `__dict__`
+        # => Removing it resets the cache
         vars(self).pop("map", None)
 
         return self
