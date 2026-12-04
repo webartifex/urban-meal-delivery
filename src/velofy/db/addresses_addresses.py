@@ -139,7 +139,7 @@ class Path(meta.Base):
         Args:
             *addresses: to calculate the pair-wise paths for;
                 must contain at least two `Address`es
-            google_maps: if `.bicycle_distance` and `._directions` should be
+            google_maps: whether `.bicycle_distance` and `._directions` should be
                 populated with a query to the Google Maps Directions API;
                 by default, only the `.air_distance` is calculated with `geopy`
 
@@ -191,7 +191,7 @@ class Path(meta.Base):
 
         Args:
             order: to calculate the path for
-            google_maps: if `.bicycle_distance` and `._directions` should be
+            google_maps: whether `.bicycle_distance` and `._directions` should be
                 populated with a query to the Google Maps Directions API;
                 by default, only the `.air_distance` is calculated with `geopy`
 
