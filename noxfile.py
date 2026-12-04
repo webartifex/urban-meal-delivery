@@ -434,8 +434,10 @@ def audit_pinned_dependencies(session: nox.Session) -> None:
 
     The dependencies are all those pinned in the uv.lock file.
 
-    `pip-audit` uses the Python Packaging Advisory Database,
-    see https://github.com/pypa/advisory-database for details.
+    `pip-audit` uses the Python Packaging Advisory Database.
+
+    See:
+        https://github.com/pypa/advisory-database
     """
     do_not_accept_arguments(session)
     do_not_reuse(session)  # Explicit guard in case `reuse_venv=False` above is removed
