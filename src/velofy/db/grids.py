@@ -145,13 +145,13 @@ class Grid(meta.Base):
         return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
-        """Draw all pixels in the grid.
+        """Draw all `Pixel`s in the grid.
 
         Args:
             **kwargs: passed on to `Pixel.draw()`
 
         Returns:
-            `.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         for pixel in self.pixels:
             pixel.draw(**kwargs)
