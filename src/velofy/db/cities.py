@@ -78,8 +78,6 @@ class City(meta.Base):
         back_populates="city",
     )
 
-    # We do not implement a `.__init__()` method and use SQLAlchemy's default
-
     def __repr__(self) -> str:
         """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
