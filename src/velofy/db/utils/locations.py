@@ -94,7 +94,10 @@ class Location:
     __hash__ = None  # type: ignore[assignment]
 
     def __eq__(self, other: object) -> bool:
-        """Check if two `Location` objects are the same location."""
+        """Compare the UTM coordinates.
+
+        Locations in different zones raise a `ValueError`.
+        """
         if not isinstance(other, Location):
             return NotImplemented
 
