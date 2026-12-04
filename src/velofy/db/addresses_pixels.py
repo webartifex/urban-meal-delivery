@@ -1,4 +1,4 @@
-"""Model for the many-to-many relationship between `Address` and `Pixel`s."""
+"""Model for the many-to-many relationship between `Address`es and `Pixel`s."""
 
 import sqlalchemy as sa
 from sqlalchemy import orm
