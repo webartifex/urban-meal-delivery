@@ -11,7 +11,7 @@ class TestSpecialMethods:
     """Test special methods in `Courier`."""
 
     def test_create_courier(self, courier):
-        """Test instantiation of a new `Courier` object."""
+        """Test instantiation of a new `Courier`."""
         assert courier is not None
 
     def test_text_representation(self, courier):

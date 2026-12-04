@@ -1,4 +1,4 @@
-"""Model for the `Path` relationship between two `Address` objects."""
+"""Model for the `Path` relationship between two `Address`es."""
 
 import functools
 import itertools
@@ -19,9 +19,9 @@ from velofy.db import utils
 
 
 class Path(meta.Base):
-    """Path between two `Address` objects.
+    """Path between two `Address`es.
 
-    Models the path between two `Address` objects, including directions
+    Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
 
     As the couriers are on bicycles, we model the paths as
@@ -74,7 +74,7 @@ class Path(meta.Base):
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         #
-        # The two `Address` objects must be in the same `.city`
+        # The two `Address`es must be in the same `.city`
         sa.ForeignKeyConstraint(
             ["first_address_id", "city_id"],
             ["addresses.id", "addresses.city_id"],
@@ -128,16 +128,16 @@ class Path(meta.Base):
         *addresses: db.Address,
         google_maps: bool = False,
     ) -> list[t.Self]:
-        """Calculate pair-wise paths for `Address` objects.
+        """Calculate pair-wise paths for `Address`es.
 
         This is the main constructor method for the class.
 
-        It handles the "sorting" of the `Address` objects by `.id`, which is
+        It handles the "sorting" of the `Address`es by `.id`, which is
         the logic that enforces the symmetric graph behind the paths.
 
         Args:
             *addresses: to calculate the pair-wise paths for;
-                must contain at least two `Address` objects
+                must contain at least two `Address`es
             google_maps: if `.bicycle_distance` and `._directions` should be
                 populated with a query to the Google Maps Directions API;
                 by default, only the `.air_distance` is calculated with `geopy`
@@ -152,7 +152,7 @@ class Path(meta.Base):
             # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
-            # If there is no `Path` object in the database ...
+            # If there is no `Path` in the database ...
             path = db.session.scalars(
                 sa.select(cls)
                 .where(cls.first_address == first)
@@ -184,7 +184,7 @@ class Path(meta.Base):
 
     @classmethod
     def from_order(cls, order: db.Order, *, google_maps: bool = False) -> t.Self:
-        """Calculate the path for an `Order` object.
+        """Calculate the path for an `Order`.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.
 

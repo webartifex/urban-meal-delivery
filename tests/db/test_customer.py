@@ -10,7 +10,7 @@ class TestSpecialMethods:
     """Test special methods in `Customer`."""
 
     def test_create_customer(self, customer):
-        """Test instantiation of a new `Customer` object."""
+        """Test instantiation of a new `Customer`."""
         assert customer is not None
 
     def test_text_representation(self, customer):

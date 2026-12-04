@@ -1,6 +1,6 @@
 """Provide package-wide configuration.
 
-This module provides utils to create new `Config` objects
+This module provides utils to create new `Config`s
 on the fly, mainly for testing and migrating.
 
 Within this package, use the `config` proxy at the package's top level
@@ -98,7 +98,7 @@ class TestingConfig(Config):
 
 
 def make_config(env: str = "production") -> Config:
-    """Create a new `Config` object.
+    """Create a new `Config`.
 
     Args:
         env: either "production" or "testing"

@@ -14,7 +14,7 @@ class TestSpecialMethods:
     """Test special methods in `ReplayedOrder`."""
 
     def test_create_order(self, replayed_order):
-        """Test instantiation of a new `ReplayedOrder` object."""
+        """Test instantiation of a new `ReplayedOrder`."""
         assert replayed_order is not None
 
     def test_text_representation(self, replayed_order):

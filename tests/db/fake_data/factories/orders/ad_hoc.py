@@ -31,7 +31,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     class Params:
         """Define flags that overwrite some attributes.
 
-        The `factory.Trait` objects in this class are executed after all
+        The `factory.Trait`s in this class are executed after all
         the normal attributes in the `OrderFactory` classes were evaluated.
 
         Flags:

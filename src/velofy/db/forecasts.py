@@ -197,12 +197,12 @@ class Forecast(meta.Base):
         model: str,
         data: pd.DataFrame,
     ) -> list[t.Self]:
-        """Convert results from the forecasting `*Model`s into `Forecast` objects.
+        """Convert results from the forecasting `*Model`s into `Forecast`s.
 
         This is an alternative constructor method.
 
         Background: The functions in `velofy.forecasts.methods`
-        return `pd.Dataframe`s with "start_at" (i.e., `pd.Timestamp` objects)
+        return `pd.Dataframe`s with "start_at" (i.e., `pd.Timestamp`s)
         values in the index and five columns "prediction", "low80", "high80",
         "low95", and "high95" with `np.float` values. The `*Model.predict()`
         methods in `velofy.forecasts.models` then add an "actual"
@@ -219,7 +219,7 @@ class Forecast(meta.Base):
                 with the six columns holding `float`s)
 
         Returns:
-            forecasts: the `data` as `Forecast` objects
+            forecasts: the `data` as `Forecast`s
         """
         forecasts = []
 

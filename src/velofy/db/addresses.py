@@ -151,7 +151,7 @@ class Address(meta.Base):
     def location(self) -> utils.Location:
         """The location of the address.
 
-        The returned `Location` object relates to `.city.southwest`.
+        The returned `Location` relates to `.city.southwest`.
 
         `.x` and `.y` are aliases of `.location.x` and `.location.y`.
 

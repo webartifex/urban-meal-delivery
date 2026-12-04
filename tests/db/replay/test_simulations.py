@@ -5,7 +5,7 @@ class TestSpecialMethods:
     """Test special methods in `ReplaySimulation`."""
 
     def test_create_simulation(self, simulation):
-        """Test instantiation of a new `ReplaySimulation` object."""
+        """Test instantiation of a new `ReplaySimulation`."""
         assert simulation is not None
 
     def test_text_representation(self, simulation):

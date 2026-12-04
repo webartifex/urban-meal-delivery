@@ -17,7 +17,7 @@ This sub-package is organized as follows. The `base` module defines an abstract
 `ForecastingModelABC` class that unifies how the concrete `*Model`s work.
 While the abstract `.predict()` method returns a `pd.DataFrame` (= basically,
 the result of one of the forecasting `methods`, the concrete `.make_forecast()`
-method converts the results into `Forecast` (=ORM) objects.
+method converts the results into `Forecast`s, the ORM model.
 Also, `.make_forecast()` implements a caching strategy where already made
 `Forecast`s are loaded from the database instead of calculating them again,
 which could be a heavier computation.

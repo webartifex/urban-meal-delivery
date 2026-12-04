@@ -12,7 +12,7 @@ envs = ["production", "testing"]
 
 @pytest.mark.parametrize("env", envs)
 def test_config_repr(env):
-    """Config objects have the text representation '<configuration>'."""
+    """`Config`s have the text representation "<configuration>"."""
     config = configuration.make_config(env)
 
     assert str(config) == "<configuration>"

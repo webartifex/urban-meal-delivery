@@ -309,7 +309,7 @@ class TestAggregateOrders:
         make_restaurant,
         addresses_mock,
     ):
-        """A persisted `Grid` with two `Pixel` objects."""
+        """A persisted `Grid` with two `Pixel`s."""
         # One `Address` in the lower-left `Pixel`, ...
         address1 = make_address(latitude=48.8357377, longitude=2.2517412)
         # ... and another one in the upper-right one

@@ -11,7 +11,7 @@ class TestSpecialMethods:
     """Test special methods in `Pixel`."""
 
     def test_create_pixel(self, pixel):
-        """Test instantiation of a new `Pixel` object."""
+        """Test instantiation of a new `Pixel`."""
         assert pixel is not None
 
     def test_text_representation(self, pixel):

@@ -19,7 +19,7 @@ START = dt.datetime(YEAR, MONTH, DAY, pkg_config.SERVICE_START, 0)
 _end = START + dt.timedelta(days=56)  # `56` as `START` is not included
 END = dt.datetime(_end.year, _end.month, _end.day, pkg_config.SERVICE_END, 0)
 
-# Default time steps (in minutes), for example, for `OrderHistory` objects
+# Default time steps (in minutes), for example, for `OrderHistory`s
 LONG_TIME_STEP = 60
 SHORT_TIME_STEP = 30
 TIME_STEPS = (SHORT_TIME_STEP, LONG_TIME_STEP)

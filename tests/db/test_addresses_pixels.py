@@ -27,7 +27,7 @@ class TestSpecialMethods:
     """Test special methods in `AddressPixelAssociation`."""
 
     def test_create_an_address_pixel_association(self, assoc):
-        """Test instantiation of a new `AddressPixelAssociation` object."""
+        """Test instantiation of a new `AddressPixelAssociation`."""
         assert assoc is not None
 
 

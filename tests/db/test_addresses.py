@@ -12,7 +12,7 @@ class TestSpecialMethods:
     """Test special methods in `Address`."""
 
     def test_create_address(self, address):
-        """Test instantiation of a new `Address` object."""
+        """Test instantiation of a new `Address`."""
         assert address is not None
 
     def test_text_representation(self, address):

@@ -11,7 +11,7 @@ class TestSpecialMethods:
     """Test special methods in `Restaurant`."""
 
     def test_create_restaurant(self, restaurant):
-        """Test instantiation of a new `Restaurant` object."""
+        """Test instantiation of a new `Restaurant`."""
         assert restaurant is not None
 
     def test_text_representation(self, restaurant):

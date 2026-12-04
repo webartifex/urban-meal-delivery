@@ -35,7 +35,7 @@ class TestGenericForecastingModelProperties:
     """
 
     def test_create_model(self, model_cls, order_history):
-        """Test instantiation of a new and concrete `*Model` object."""
+        """Test instantiation of a new and concrete `*Model`."""
         model = model_cls(order_history=order_history)
 
         assert model is not None
@@ -147,7 +147,7 @@ class TestGenericForecastingModelProperties:
         pixel,
         predict_at,
     ):
-        """`*Model.make_forecast()` returns a `Forecast` object."""
+        """`*Model.make_forecast()` returns a `Forecast`."""
         model = model_cls(order_history=order_history)
 
         result = model.make_forecast(
@@ -171,7 +171,7 @@ class TestGenericForecastingModelProperties:
         pixel,
         predict_at,
     ):
-        """`*Model.make_forecast()` caches the `Forecast` object."""
+        """`*Model.make_forecast()` caches the `Forecast`."""
         model = model_cls(order_history=order_history)
 
         assert (

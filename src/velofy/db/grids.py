@@ -75,7 +75,7 @@ class Grid(meta.Base):
         """Create a fully populated `Grid` for a `city`.
 
         The `Grid` contains only `Pixel`s that have at least one
-        `Order.pickup_address`. `Address` objects outside the `.city`'s
+        `Order.pickup_address`. `Address`es outside the `.city`'s
         viewport are discarded.
 
         Args:
@@ -117,7 +117,7 @@ class Grid(meta.Base):
 
             # Determine which `pixel` the `address` belongs to ...
             n_x, n_y = address.x // side_length, address.y // side_length
-            # ... and create a new `Pixel` object if necessary
+            # ... and create a new `Pixel` if necessary
             if (n_x, n_y) not in pixels:
                 pixels[(n_x, n_y)] = db.Pixel(n_x=n_x, n_y=n_y)
                 grid.pixels.append(pixels[(n_x, n_y)])

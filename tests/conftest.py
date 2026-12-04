@@ -102,7 +102,7 @@ def db_session(db_connection, monkeypatch):
     # => Commits inside a test case only release a savepoint
     session = orm.Session(bind=db_connection, join_transaction_mode="create_savepoint")
 
-    # Monkey patch the package's global `session` object,
+    # Monkey patch the package's global `session`,
     # which is used heavily in the code base
     monkeypatch.setattr(db, "session", session)
 

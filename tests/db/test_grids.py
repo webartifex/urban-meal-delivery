@@ -11,7 +11,7 @@ class TestSpecialMethods:
     """Test special methods in `Grid`."""
 
     def test_create_grid(self, grid):
-        """Test instantiation of a new `Grid` object."""
+        """Test instantiation of a new `Grid`."""
         assert grid is not None
 
     def test_text_representation(self, grid):
@@ -109,7 +109,7 @@ class TestGridification:
 
     @pytest.mark.no_cover
     def test_no_pixel_without_addresses(self, city, addresses_mock):
-        """Without orders, there are no `Pixel` objects on the `grid`.
+        """Without orders, there are no `Pixel`s on the `grid`.
 
         This test case skips the `for`-loop inside `Grid.gridify()`.
         """
@@ -147,7 +147,7 @@ class TestGridification:
         horizontal and vertical distances of the viewport.
 
         This test case is necessary as `test_one_pixel_with_one_address`
-        does not have to re-use an already created `Pixel` object internally.
+        does not have to re-use an already created `Pixel` internally.
         """
         orders = [make_order(), make_order()]
         addresses_mock.return_value = [order.pickup_address for order in orders]
@@ -195,11 +195,11 @@ class TestGridification:
 
     @pytest.mark.no_cover
     def test_two_pixels_with_two_addresses(self, city, make_address, addresses_mock):
-        """Two `Address` objects in distinct `Pixel` objects.
+        """Two `Address`es in distinct `Pixel`s.
 
         This test is more of a sanity check.
         """
-        # Create two `Address` objects in distinct `Pixel`s
+        # Create two `Address`es in distinct `Pixel`s
         addresses_mock.return_value = [
             # One `Address` in the lower-left `Pixel`, ...
             make_address(latitude=48.8357377, longitude=2.2517412),
@@ -232,12 +232,12 @@ class TestGridification:
         make_order,
         side_length,
     ):
-        """With 100 random `Address` objects, a grid must have ...
+        """With 100 random `Address`es, a grid must have ...
 
-        ... between 1 and a deterministic upper bound of `Pixel` objects.
+        ... between 1 and a deterministic upper bound of `Pixel`s.
 
         This test creates confidence that the created `Grid`
-        objects adhere to the database constraints.
+        adheres to the database constraints.
         """
         addresses = [make_address() for _ in range(100)]
         restaurants = [make_restaurant(address=address) for address in addresses]

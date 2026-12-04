@@ -135,7 +135,7 @@ class City(meta.Base):
 
     @functools.cached_property  # pragma: no cover
     def map(self) -> folium.Map:
-        """A `folium.Map` object aligned with the city's viewport.
+        """A `folium.Map` aligned with the city's viewport.
 
         The map is mutable and changed from various locations in the code base.
         Use `.clear_map()` to start over with an empty map.

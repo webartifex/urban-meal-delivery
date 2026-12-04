@@ -19,7 +19,7 @@ class OrderHistory:
     """
 
     def __init__(self, grid: db.Grid, time_step: int) -> None:
-        """Initialize a new `OrderHistory` object.
+        """Initialize a new `OrderHistory`.
 
         Args:
             grid: pixel grid used to aggregate orders spatially
@@ -52,7 +52,8 @@ class OrderHistory:
     def totals(self) -> pd.DataFrame:
         """The order totals by `Pixel` and `.time_step`.
 
-        The returned object should not be mutated!
+        The returned `DataFrame` is the cached data itself.
+        So, it must not be mutated!
 
         Returns:
             order_totals: a one-column `DataFrame` with a `MultiIndex` of the

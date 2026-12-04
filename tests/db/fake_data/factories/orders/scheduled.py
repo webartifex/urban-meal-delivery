@@ -23,7 +23,7 @@ class ScheduledOrderFactory(ad_hoc.AdHocOrderFactory):
     # Attributes regarding the specialization of an `Order`: ad-hoc or scheduled
     placed_at = factory.LazyFunction(utils.early_in_the_morning)
     ad_hoc = False
-    # Discrete `datetime` objects in the "core" lunch time are enough
+    # Discrete `datetime`s in the "core" lunch time are enough
     scheduled_delivery_at = factory.LazyFunction(
         lambda: random.choice(
             [

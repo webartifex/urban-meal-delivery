@@ -3,7 +3,7 @@
 This sub-package is divided into further sub-packages and modules as follows:
 
 `methods` contains various time series related statistical methods, implemented
-as plain `function` objects that are used to predict into the future given a
+as plain `function`s that are used to predict into the future given a
 time series of historic order counts. The methods are context-agnostic, meaning
 that they only take and return `pd.Series/DataFrame`s holding numbers and
 are not concerned with how these numbers were generated or what they mean.
@@ -12,7 +12,7 @@ in R using the `rpy2` library. Others, like `extrapolate_season.predict()`, are
 written in plain Python.
 
 `timify` defines an `OrderHistory` class that abstracts away the communication
-with the database and provides `pd.Series` objects with the order counts that
+with the database and provides `pd.Series` with the order counts that
 are fed into the `methods`. In particular, it uses SQL statements behind the
 scenes to calculate the historic order counts on a per-`Pixel` level. Once the
 data is loaded from the database, an `OrderHistory` instance provides various
