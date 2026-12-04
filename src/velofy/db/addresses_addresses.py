@@ -97,9 +97,10 @@ class Path(meta.Base):
             "0 <= air_distance AND air_distance < 20000",
             name="realistic_air_distance",
         ),
+        # No lower bound needed => `air_distance_is_shortest` implies it
         sa.CheckConstraint(
-            "bicycle_distance < 25000",  # `.bicycle_distance` may not be negative
-            name="realistic_bicycle_distance",  # due to the constraint below
+            "bicycle_distance < 25000",
+            name="realistic_bicycle_distance",
         ),
         sa.CheckConstraint(
             "air_distance <= bicycle_distance",
