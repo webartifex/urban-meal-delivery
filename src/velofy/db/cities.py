@@ -148,7 +148,7 @@ class City(meta.Base):
         *,
         order_counts: bool = False,  # pragma: no cover
     ) -> folium.Map:
-        """Draw all restaurants on the`.map`.
+        """Draw all restaurants on the `.map`.
 
         Args:
             order_counts: show the number of orders
