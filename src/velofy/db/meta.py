@@ -13,7 +13,7 @@ class Base(orm.DeclarativeBase):
         # The models map the cleaned data, not the original data
         schema=pkg_config.CLEAN_SCHEMA,
         # Deterministic constraint names => Migrations can refer to them
-        # See: https://docs.sqlalchemy.org/en/20/core/constraints.html#constraint-naming-conventions  # noqa: E501
+        # See: https://docs.sqlalchemy.org/en/stable/core/constraints.html#constraint-naming-conventions  # noqa: E501
         naming_convention={
             "pk": "pk_%(table_name)s",
             "fk": "fk_%(table_name)s_to_%(referred_table_name)s_via_%(column_0_N_name)s",  # noqa:E501
