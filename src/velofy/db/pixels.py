@@ -18,9 +18,9 @@ class Pixel(meta.Base):
     """A pixel in a `Grid`.
 
     Square pixels aggregate `Address`es within a `City`.
-    Every `Address` belongs to exactly one `Pixel` in a `Grid`.
+    Every `Address` belongs to at most one `Pixel` in a `Grid`.
 
-    Every `Pixel` has a unique `n_x`-`n_y` coordinate within the `Grid`.
+    Every `Pixel` has a unique `.n_x`-`.n_y` coordinate within the `Grid`.
     """
 
     __tablename__ = "pixels"
