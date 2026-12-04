@@ -36,12 +36,10 @@ class Location:
         self._normalized_northing: int | None = None
 
     def __repr__(self) -> str:
-        """A non-literal text representation in the UTM system.
-
-        Convention is {ZONE} {EASTING} {NORTHING}.
+        """Show the UTM coordinates.
 
         Returns:
-            text representation in the UTM system
+            the zone, the easting, and the northing as text
 
         Example:
             >>> Location(43.6532, -79.3832)
