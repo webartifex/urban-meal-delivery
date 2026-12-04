@@ -86,8 +86,7 @@ class City(meta.Base):
     def center(self) -> utils.Location:
         """Location of the city's center.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         return utils.Location(self.center_latitude, self.center_longitude)
 
@@ -95,8 +94,7 @@ class City(meta.Base):
     def northeast(self) -> utils.Location:
         """The city's northeast corner of the Google Maps viewport.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         return utils.Location(self.northeast_latitude, self.northeast_longitude)
 
@@ -104,8 +102,7 @@ class City(meta.Base):
     def southwest(self) -> utils.Location:
         """The city's southwest corner of the Google Maps viewport.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         return utils.Location(self.southwest_latitude, self.southwest_longitude)
 

@@ -152,8 +152,7 @@ class Address(meta.Base):
         See also the `.x` and `.y` properties that are shortcuts for
         `.location.x` and `.location.y`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         location = utils.Location(self.latitude, self.longitude)
         location.relate_to(self.city.southwest)

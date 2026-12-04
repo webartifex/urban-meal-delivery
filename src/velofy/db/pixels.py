@@ -97,8 +97,7 @@ class Pixel(meta.Base):
     def northeast(self) -> utils.Location:
         """The pixel's northeast corner, relative to `.grid.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         easting, northing = (
             self.grid.city.southwest.easting + ((self.n_x + 1) * self.side_length),
@@ -119,8 +118,7 @@ class Pixel(meta.Base):
     def southwest(self) -> utils.Location:
         """The pixel's southwest corner, relative to `.grid.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         easting, northing = (
             self.grid.city.southwest.easting + (self.n_x * self.side_length),
@@ -139,7 +137,10 @@ class Pixel(meta.Base):
 
     @functools.cached_property
     def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
-        """Obtain all `Restaurant`s in `self`."""
+        """Obtain all `Restaurant`s in `self`.
+
+        Cached because the underlying rows never change.
+        """
         return list(
             db.session.scalars(
                 sa.select(db.Restaurant)

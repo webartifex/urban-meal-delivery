@@ -261,8 +261,7 @@ class Path(meta.Base):
 
         The returned `Location`s all relate to `.first_address.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes (i.e., `._directions`) are to be changed.
+        Cached because the underlying `._directions` never change.
         """
         if not self._directions:
             msg = "_directions is not set"
