@@ -176,14 +176,14 @@ class Pixel(meta.Base):
         restaurants: bool = True,
         order_counts: bool = False,
     ) -> folium.Map:
-        """Draw the pixel on the `.grid.city.map`.
+        """Draw the pixel on the `.map`.
 
         Args:
-            restaurants: include the restaurants
-            order_counts: show the number of orders at a restaurant
+            restaurants: whether to include the `Restaurant`s
+            order_counts: whether to show the number of `Order`s per `Address`
 
         Returns:
-            `.grid.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         bounds = (
             (self.southwest.latitude, self.southwest.longitude),
