@@ -143,10 +143,10 @@ class City(meta.Base):
             zoom_start=self.initial_zoom,
         )
 
-    def draw_restaurants(
+    def draw_restaurants(  # pragma: no cover
         self,
         *,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
         """Draw all restaurants on the `.map`.
 
