@@ -258,7 +258,7 @@ class Path(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Convenience property to obtain the underlying `City.map`."""
+        """Alias of `.first_address.city.map`."""
         return self.first_address.city.map
 
     @functools.cached_property
