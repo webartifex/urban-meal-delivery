@@ -293,7 +293,7 @@ class Path(meta.Base):
 
         Args:
             reverse: by default, `.first_address` is used as the start;
-                set to `False` to make `.second_address` the start
+                set to `True` to make `.second_address` the start
             start_tooltip: text shown on marker at the path's start
             end_tooltip: text shown on marker at the path's end
             start_color: `folium` color for the path's start
