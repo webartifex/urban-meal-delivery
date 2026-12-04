@@ -279,7 +279,7 @@ class Path(meta.Base):
 
         return points
 
-    def draw(  # noqa:PLR0913
+    def draw(  # noqa:PLR0913  # pragma: no cover
         self,
         *,
         reverse: bool = False,
@@ -288,7 +288,7 @@ class Path(meta.Base):
         start_color: str = "green",
         end_color: str = "red",
         path_color: str = "black",
-    ) -> folium.Map:  # pragma: no cover
+    ) -> folium.Map:
         """Draw the `.waypoints` from `.first_address` to `.second_address`.
 
         Args:
