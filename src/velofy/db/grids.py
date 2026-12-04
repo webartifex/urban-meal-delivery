@@ -128,7 +128,9 @@ class Grid(meta.Base):
         return grid
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.city.clear_map()` method.
+        """Discard the map of the `.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining

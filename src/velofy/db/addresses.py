@@ -180,11 +180,13 @@ class Address(meta.Base):
         return self.location.y
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.city.clear_map()` method.
+        """Discard the map of the `.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.city.clear_map()
         return self
 

@@ -77,7 +77,9 @@ class Restaurant(meta.Base):
         return f"<{self.__class__.__name__}({self.name})>"
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.address.city.clear_map()` method.
+        """Discard the map of the `.address.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
