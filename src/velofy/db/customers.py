@@ -45,7 +45,7 @@ class Customer(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `...city.map` object."""
+        """Alias of `City.map` for the city where the customer is."""
         return self.orders[0].pickup_address.city.map
 
     def draw(  # noqa:C901,PLR0912

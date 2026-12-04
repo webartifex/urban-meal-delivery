@@ -140,7 +140,7 @@ class Grid(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.city.map`."""
         return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover

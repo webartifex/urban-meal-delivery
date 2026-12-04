@@ -150,8 +150,7 @@ class Address(meta.Base):
 
         The returned `Location` object relates to `.city.southwest`.
 
-        See also the `.x` and `.y` properties that are shortcuts for
-        `.location.x` and `.location.y`.
+        `.x` and `.y` are aliases of `.location.x` and `.location.y`.
 
         Cached because the underlying columns never change.
         """
@@ -165,7 +164,7 @@ class Address(meta.Base):
 
         On the implied x-y plane, the `.city`'s southwest corner is the origin.
 
-        Shortcut for `.location.x`.
+        Alias of `.location.x`.
         """
         return self.location.x
 
@@ -175,7 +174,7 @@ class Address(meta.Base):
 
         On the implied x-y plane, the `.city`'s southwest corner is the origin.
 
-        Shortcut for `.location.y`.
+        Alias of `.location.y`.
         """
         return self.location.y
 
@@ -192,7 +191,7 @@ class Address(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.city.map`."""
         return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover

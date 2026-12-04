@@ -89,7 +89,7 @@ class Restaurant(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.address.city.map` object."""
+        """Alias of `.address.city.map`."""
         return self.address.city.map
 
     def draw(

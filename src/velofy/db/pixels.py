@@ -164,7 +164,7 @@ class Pixel(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.grid.city.map`."""
         return self.grid.city.map
 
     def draw(
