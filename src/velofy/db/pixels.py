@@ -170,11 +170,11 @@ class Pixel(meta.Base):
         """Alias of `.grid.city.map`."""
         return self.grid.city.map
 
-    def draw(
+    def draw(  # pragma: no cover
         self,
         *,
         restaurants: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
         """Draw the pixel on the `.grid.city.map`.
 
