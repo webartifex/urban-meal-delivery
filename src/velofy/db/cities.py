@@ -15,7 +15,7 @@ from velofy.db import utils
 
 
 class City(meta.Base):
-    """A city where the platform operates in."""
+    """A city in which the platform operates."""
 
     __tablename__ = "cities"
 
