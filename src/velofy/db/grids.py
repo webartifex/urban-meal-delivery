@@ -44,8 +44,7 @@ class Grid(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Grid`, characterized by its `.side_length`,
-        # may only exists once for a given `.city`
+        # A `.city` has at most one `Grid` per `.side_length`
         sa.UniqueConstraint("city_id", "side_length"),
         # Needed by a `ForeignKeyConstraint` in `address_pixel_association`
         sa.UniqueConstraint("id", "city_id"),
