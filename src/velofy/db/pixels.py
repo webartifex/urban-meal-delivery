@@ -139,7 +139,7 @@ class Pixel(meta.Base):
 
     @functools.cached_property
     def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
-        """Obtain all `Restaurant`s in `self`.
+        """The `Restaurant`s in the pixel.
 
         Cached because the underlying rows never change.
         """
