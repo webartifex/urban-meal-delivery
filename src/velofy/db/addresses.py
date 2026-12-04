@@ -207,7 +207,7 @@ class Address(meta.Base):
             `.city.map` for convenience in interactive usage
         """
         defaults: dict[str, t.Any] = {
-            "color": f"{pkg_config.NEUTRAL_COLOR}",
+            "color": pkg_config.NEUTRAL_COLOR,
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }
         defaults.update(kwargs)
