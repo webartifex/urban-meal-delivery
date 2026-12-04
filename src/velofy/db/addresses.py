@@ -135,12 +135,12 @@ class Address(meta.Base):
 
     @sa_hybrid.hybrid_property
     def is_primary(self) -> bool:
-        """If an `Address` object is the earliest one entered at its location.
+        """Whether the `Address` is the earliest one entered at its place.
 
-        Street addresses may have been entered several times with different
-        versions/spellings of the street name and/or different floors.
+        Street `Address`es may have been entered several times with different
+        versions or spellings of the street name or different floors.
 
-        `.is_primary` indicates the first in a group of `Address` objects.
+        `.is_primary` indicates the first in a group of `Address`es.
         """
         return self.id == self.primary_id
 
