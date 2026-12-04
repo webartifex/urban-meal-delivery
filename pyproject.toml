@@ -326,6 +326,8 @@ extend-ignore = [
     "A003",
     # Too long line => Duplicate with E501
     "B950",
+    # Dunder methods have fixed meanings => They need no docstrings
+    "D105",
     # PEP 257 documents the arguments of `__init__()` in its own docstring
     "DOC301",
     # Comply with black's style
@@ -703,6 +705,8 @@ select = [
 extend-ignore = [
     # Let the formatter handle trailing commas
     "COM812",
+    # Dunder methods have fixed meanings => They need no docstrings
+    "D105",
     # Thresholds like the ones in the maps read better as literals
     "PLR2004",
     # Let's not do `@pytest.mark.no_cover()` instead of `@pytest.mark.no_cover`
