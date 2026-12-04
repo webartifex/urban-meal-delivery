@@ -23,7 +23,7 @@ class City(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=10),

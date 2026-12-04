@@ -29,7 +29,7 @@ class Pixel(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,

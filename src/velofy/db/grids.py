@@ -23,7 +23,7 @@ class Grid(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,

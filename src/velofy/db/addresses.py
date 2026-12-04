@@ -25,7 +25,7 @@ class Address(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
