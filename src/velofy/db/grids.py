@@ -46,7 +46,8 @@ class Grid(meta.Base):
         ),
         # A `.city` has at most one `Grid` per `.side_length`
         sa.UniqueConstraint("city_id", "side_length"),
-        # Needed by a `ForeignKeyConstraint` in `address_pixel_association`
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => A `Grid` only holds `Address`es of its own `.city`
         sa.UniqueConstraint("id", "city_id"),
     )
 
