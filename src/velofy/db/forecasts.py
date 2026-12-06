@@ -14,7 +14,10 @@ from velofy.db import meta
 
 
 class Forecast(meta.Base):
-    """A demand forecast for a `.pixel` and `.time_step` pair.
+    """A demand forecast for a `.pixel` at a `.start_at`.
+
+    The `.time_step`, `.train_horizon`, and `.model`
+    complete the forecasting setting.
 
     This table is denormalized on purpose to keep things simple. In particular,
     the `.model` and `.actual` hold redundant values.
@@ -64,7 +67,7 @@ class Forecast(meta.Base):
         nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
-    # but they may be nullable as some methods do not calculate them
+    # but are `NULL` if a method does not calculate them
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=True,
