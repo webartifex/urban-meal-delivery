@@ -104,21 +104,21 @@ class Restaurant(meta.Base):
         customers: bool = True,
         order_counts: bool = False,
     ) -> folium.Map:
-        """Draw the restaurant on the `.address.city.map`.
+        """Draw the restaurant on the `.map`.
 
         By default, the restaurant's delivery locations are also shown.
 
         Args:
-            customers: show the restaurant's delivery locations
-            order_counts: show the number of orders at the delivery locations;
-                only useful if `customers=True`
+            customers: whether to show the restaurant's delivery locations
+            order_counts: whether to show the number of orders
+                at the delivery locations; only useful if `customers=True`
 
         Returns:
-            `.address.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         if customers:
             # Obtain all primary `Address`es in the city
-            # that received at least one delivery from `self`
+            # that received at least one delivery from the restaurant
             delivery_addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(
