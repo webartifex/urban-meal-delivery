@@ -803,7 +803,7 @@ class Order(meta.Base):
         triggers an API call to the Google Maps API and may result in costs.
 
         Returns:
-            `...city.map` for convenience in interactive usage
+            `Path.map` for convenience in interactive usage
         """
         path = db.Path.from_order(self)
 
