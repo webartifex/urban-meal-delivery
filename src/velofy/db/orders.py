@@ -73,7 +73,7 @@ class Order(meta.Base):
         index=True,
     )
 
-    # Price-related columns
+    # Price-related columns, measured in cents
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         nullable=False,
@@ -111,11 +111,13 @@ class Order(meta.Base):
         nullable=True,
         index=True,
     )
+    # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
         nullable=True,
         index=True,
     )
+    # Durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -160,6 +162,7 @@ class Order(meta.Base):
         nullable=True,
         index=True,
     )
+    # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -227,7 +230,7 @@ class Order(meta.Base):
         nullable=True,
     )
 
-    # Statistical columns
+    # Statistical columns, with distances in meters and speeds in km/h
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
