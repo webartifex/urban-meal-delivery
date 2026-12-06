@@ -31,15 +31,15 @@ def predict(
     Raises:
         ValueError: if `training_ts` contains `NaN` values
     """
+    if training_ts.isna().any():
+        msg = "`training_ts` must not contain `NaN` values"
+        raise ValueError(msg)
+
     # Import R lazily => Code and tests not using it do not need R
     from velofy import init_r  # noqa:F401,PLC0415
 
     # Re-seed R every time it is used to ensure reproducibility
     robjects.r("set.seed(42)")
-
-    if training_ts.isna().any():
-        msg = "`training_ts` must not contain `NaN` values"
-        raise ValueError(msg)
 
     # Copy the data from Python to R
     robjects.globalenv["data"] = robjects.r["ts"](
