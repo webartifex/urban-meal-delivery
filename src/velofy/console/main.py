@@ -21,7 +21,9 @@ def show_version(
     pkg_name = click.style(velofy.__pkg_name__, fg="green")
     version = click.style(velofy.__version__, fg="blue")
     # Include a warning for development versions
-    warning = click.style(" (development)", fg="red") if ".dev" in version else ""
+    warning = (
+        click.style(" (development)", fg="red") if ".dev" in velofy.__version__ else ""
+    )
     click.echo(f"{pkg_name}, version {version}{warning}")
     ctx.exit()
 
