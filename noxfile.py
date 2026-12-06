@@ -697,7 +697,7 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
     netloc = f"{parsed.hostname}:{parsed.port}" if parsed.port else f"{parsed.hostname}"
     # `createdb` and `dropdb` must connect to an existing (maintenance) database
     # => The original one, as the user may not be allowed to access `postgres`
-    admin_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
+    maintenance_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
 
     env = {
         key: value
@@ -717,7 +717,7 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
 
     session.run(
         "createdb",
-        f"--maintenance-db={admin_uri}",
+        f"--maintenance-db={maintenance_uri}",
         db_name,
         env=env,
         external=True,
@@ -729,7 +729,7 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
     finally:
         session.run(
             "dropdb",
-            f"--maintenance-db={admin_uri}",
+            f"--maintenance-db={maintenance_uri}",
             db_name,
             env=env,
             external=True,
