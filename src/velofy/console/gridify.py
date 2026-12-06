@@ -44,7 +44,8 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
             .where(db.AddressPixelAssociation.grid_id == last_grid_id),
         ).scalar_one()
         click.echo(
-            f"=> Assigned {n_assigned} out of {len(city.addresses)} addresses in {city.name}",  # noqa:E501
+            f"=> Assigned {n_assigned} out of {len(city.addresses)}"
+            f" addresses in {city.name}",
         )
 
     db.session.commit()
