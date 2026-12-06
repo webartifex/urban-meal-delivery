@@ -128,6 +128,24 @@ class TestMakePredictions:
             "high95",
         ]
 
+    def test_predict_vertical_time_series_with_demand(
+        self,
+        func,
+        vertical_demand,
+        forecast_interval,
+    ):
+        """Predict a vertical time series with demand.
+
+        No prediction is missing.
+        """
+        predictions = func(
+            training_ts=vertical_demand,
+            forecast_interval=forecast_interval,
+            frequency=test_config.VERTICAL_FREQUENCY_LONG,
+        )
+
+        assert predictions["prediction"].notna().all()
+
     def test_predict_horizontal_time_series_with_no_demand(
         self,
         func,
@@ -144,9 +162,10 @@ class TestMakePredictions:
             frequency=7,
         )
 
-        result = predictions.sum().sum()
+        intervals = predictions[["low80", "high80", "low95", "high95"]]
 
-        assert result == 0
+        assert (predictions["prediction"] == 0).all()
+        assert (intervals.isna() | (intervals == 0)).all().all()
 
     def test_predict_vertical_time_series_with_no_demand(
         self,
@@ -164,9 +183,38 @@ class TestMakePredictions:
             frequency=test_config.VERTICAL_FREQUENCY_LONG,
         )
 
-        result = predictions.sum().sum()
+        intervals = predictions[["low80", "high80", "low95", "high95"]]
 
-        assert result == 0
+        assert (predictions["prediction"] == 0).all()
+        assert (intervals.isna() | (intervals == 0)).all().all()
+
+
+@pytest.mark.r
+@pytest.mark.parametrize("func", [arima.predict, ets.predict])
+class TestConfidenceIntervals:
+    """Test the confidence intervals of the `predict()` functions making them."""
+
+    def test_intervals_are_complete_and_ordered(
+        self,
+        func,
+        vertical_demand,
+        forecast_interval,
+    ):
+        """Predict a vertical time series with demand.
+
+        The intervals contain no `NaN`s and nest around the "prediction".
+        """
+        predictions = func(
+            training_ts=vertical_demand,
+            forecast_interval=forecast_interval,
+            frequency=test_config.VERTICAL_FREQUENCY_LONG,
+        )
+
+        assert predictions.notna().all().all()
+        assert (predictions["low95"] <= predictions["low80"]).all()
+        assert (predictions["low80"] <= predictions["prediction"]).all()
+        assert (predictions["prediction"] <= predictions["high80"]).all()
+        assert (predictions["high80"] <= predictions["high95"]).all()
 
 
 class TestExtrapolateSeason:
