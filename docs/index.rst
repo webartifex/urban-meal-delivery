@@ -73,14 +73,14 @@ You can use them to choose among the different tasks you want to achieve.
 
 .. option:: -s [SESSION [SESSION ...]], --session[s] [SESSION [SESSION ...]]
 
-   Run only the specified session[s]
+   Run only the specified session[s].
 
 .. option:: -r, --reuse-existing-virtualenvs
 
    By default,
    `nox`_ creates a new `virtual environment`_ for every session.
    To speed things up,
-   one can re-use existing environments with the -r flag.
+   one can re-use existing environments with the "-r" flag.
    This should only be done when developing
    and not before committing or on the CI server.
 

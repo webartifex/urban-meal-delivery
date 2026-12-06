@@ -1,4 +1,4 @@
-"""Configure sphinx."""
+"""Configure `sphinx`."""
 
 import velofy
 
