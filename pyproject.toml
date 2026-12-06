@@ -753,7 +753,7 @@ external = [
 
 "tests/**/*.py" = [
     "ANN0", "ANN2",        # Type annotations are not strictly enforced
-    "D106",                # The `Meta` class inside the factory_boy models do not need a docstring
+    "D106",                # The `Meta` class inside the `factory_boy` models does not need a docstring
     "PLR0913", "PLR0917",  # `pytest` passes fixtures as arguments
     "S101",                # `assert` statements are ok in the test suite
     "S311",                # The `random` module is not used for cryptography
