@@ -140,8 +140,7 @@ class ReplayedOrder(meta.Base):
         ),
         # The check constraints model some of the assumptions made in the simulations
         sa.CheckConstraint(
-            # The type (i.e., ad-hoc or scheduled) must match the `.actual` order's
-            # => The corresponding datetime column is set accordingly
+            # `.scheduled_delivery_at` is set exactly for scheduled orders
             """
                 (
                     ad_hoc IS TRUE
