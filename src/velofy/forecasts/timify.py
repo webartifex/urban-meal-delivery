@@ -26,7 +26,7 @@ class OrderHistory:
             time_step: interval length (in minutes) into which orders are aggregated
 
         Raises:
-            RuntimeError: the configuration has invalid `TIME_STEPS`
+            RuntimeError: if the service hours do not split into whole `time_step`s
         """
         self._grid = grid
         self._time_step = time_step
@@ -261,9 +261,11 @@ class OrderHistory:
         Create a time series covering `train_horizon` weeks that can be used
         for training a forecasting model to predict the demand at `predict_at`.
 
-        For explanation of the terms "horizontal", "vertical", and "real-time"
-        in the context of time series, see section 3.2 in the following paper:
-        https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
+        Section 3.2 of the paper explains the terms "horizontal", "vertical",
+        and "real-time" in the context of time series.
+
+        See:
+            https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
 
         Args:
             pixel_id: pixel in which the time series is aggregated
@@ -338,9 +340,11 @@ class OrderHistory:
         Create a time series covering `train_horizon` weeks that can be used
         for training a forecasting model to predict the demand on the `predict_day`.
 
-        For explanation of the terms "horizontal", "vertical", and "real-time"
-        in the context of time series, see section 3.2 in the following paper:
-        https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
+        Section 3.2 of the paper explains the terms "horizontal", "vertical",
+        and "real-time" in the context of time series.
+
+        See:
+            https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
 
         Args:
             pixel_id: pixel in which the time series is aggregated
@@ -432,9 +436,11 @@ class OrderHistory:
         Create a time series covering `train_horizon` weeks that can be used
         for training a forecasting model to predict the demand at `predict_at`.
 
-        For explanation of the terms "horizontal", "vertical", and "real-time"
-        in the context of time series, see section 3.2 in the following paper:
-        https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
+        Section 3.2 of the paper explains the terms "horizontal", "vertical",
+        and "real-time" in the context of time series.
+
+        See:
+            https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
 
         Args:
             pixel_id: pixel in which the time series is aggregated
@@ -534,10 +540,9 @@ class OrderHistory:
         The ADD is primarily used for the rule-based heuristic to determine
         the best forecasting model for a `Pixel` on the `predict_day`.
 
-        Implementation note: To calculate the ADD, the order counts are
-        generated as a vertical time series. That must be so as we need to
-        include all time steps of the days before the `predict_day` and
-        no time step of the latter.
+        Implementation note: The ADD needs all time steps of the days
+        before the `predict_day` and none of the `predict_day` itself.
+        => The order counts are generated as a vertical time series.
 
         Args:
             pixel_id: pixel for which the ADD is calculated
@@ -568,13 +573,11 @@ class OrderHistory:
     ) -> models.ForecastingModelABC:
         """Choose the most promising forecasting `*Model` for tactical purposes.
 
+        The best model depends on the average daily demand (ADD)
+        and the length of the training horizon.
         The rules are deduced from "Table 1: Top-3 models by ..." in the article
-        "Real-time demand forecasting for an urban delivery platform", the first
-        research paper published for this `velofy` project.
-
-        According to the research findings in the article "Real-time demand
-        forecasting for an urban delivery platform", the best model is a function
-        of the average daily demand (ADD) and the length of the training horizon.
+        "Real-time demand forecasting for an urban delivery platform".
+        It is the first research paper published for this `velofy` project.
 
         See:
             https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
