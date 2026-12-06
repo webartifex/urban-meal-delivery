@@ -282,9 +282,9 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # This foreign key ensures that there is only
+        # one `.pickup_address` per `.restaurant`
         sa.ForeignKeyConstraint(
-            # This foreign key ensures that there is only
-            # one `.pickup_address` per `.restaurant`
             ["restaurant_id", "pickup_address_id"],
             ["restaurants.id", "restaurants.address_id"],
             onupdate="RESTRICT",
