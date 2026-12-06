@@ -566,7 +566,7 @@ filterwarnings = [
 markers = [
     "db: (integration) tests touching the database",
     "e2e: non-db and non-r integration tests",
-    "r: (integration) tests using rpy2",
+    "r: (integration) tests needing the R packages",
 ]
 
 

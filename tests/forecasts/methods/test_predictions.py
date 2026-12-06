@@ -71,13 +71,12 @@ def forecast_time_step():
     return index
 
 
-@pytest.mark.r
 @pytest.mark.parametrize(
     "func",
     [arima.predict, ets.predict, extrapolate_season.predict],
 )
-class TestMakePredictions:
-    """Make predictions with all three `predict()` functions."""
+class TestInvalidArguments:
+    """Validate the arguments before any R package is loaded."""
 
     def test_training_data_contains_nan_values(
         self,
@@ -94,6 +93,18 @@ class TestMakePredictions:
                 forecast_interval=forecast_interval,
                 frequency=test_config.VERTICAL_FREQUENCY_LONG,
             )
+
+
+@pytest.mark.parametrize(
+    "func",
+    [
+        pytest.param(arima.predict, marks=pytest.mark.r),
+        pytest.param(ets.predict, marks=pytest.mark.r),
+        extrapolate_season.predict,
+    ],
+)
+class TestMakePredictions:
+    """Make predictions with all three `predict()` functions."""
 
     def test_structure_of_returned_dataframe(
         self,
