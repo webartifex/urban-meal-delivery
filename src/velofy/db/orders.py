@@ -23,6 +23,7 @@ class Order(meta.Base):
         primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
+    # Private because no code uses it
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
@@ -49,6 +50,7 @@ class Order(meta.Base):
         nullable=True,
         index=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -67,6 +69,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -97,6 +100,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -106,6 +110,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -117,7 +122,8 @@ class Order(meta.Base):
         nullable=True,
         index=True,
     )
-    # Durations are measured in seconds
+    # Whether the data cleaning changed or removed the value in the column before it;
+    # durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -139,6 +145,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -148,6 +155,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -157,6 +165,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -182,11 +191,14 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # The original data logged an issue with the courier's confirmation
+    # => `.pickup_at` tends to be late
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -195,6 +207,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -215,11 +228,14 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # The original data logged an issue with the courier's confirmation
+    # => `.delivery_at` tends to be late
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
