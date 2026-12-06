@@ -387,6 +387,7 @@ class ReplayedOrder(meta.Base):
         "Order",
         back_populates="replays",
     )
+    # No `back_populates` => `Courier.orders` holds only actual `Order`s
     courier: orm.Mapped[db.Courier | None] = orm.relationship(
         "Courier",
     )
