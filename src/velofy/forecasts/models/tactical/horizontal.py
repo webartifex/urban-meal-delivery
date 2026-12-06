@@ -66,7 +66,7 @@ class HorizontalETSModel(base.ForecastingModelABC):
         predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks
-        if predictions.isna().sum().any():  # pragma: no cover
+        if predictions.isna().any().any():  # pragma: no cover
             msg = 'Missing predictions in "hets" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
