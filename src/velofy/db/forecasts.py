@@ -209,10 +209,10 @@ class Forecast(meta.Base):
         Background: The functions in `velofy.forecasts.methods`
         return `pd.DataFrame`s with "start_at" (i.e., `pd.Timestamp`s)
         values in the index and five columns "prediction", "low80", "high80",
-        "low95", and "high95" with `np.float` values. The `*Model.predict()`
+        "low95", and "high95" with `np.float64` values. The `*Model.predict()`
         methods in `velofy.forecasts.models` then add an "actual"
-        column. This constructor converts these results into ORM models.
-        Also, the `np.float` values are cast as plain `float` ones as
+        column. This constructor converts these results into `Forecast`s.
+        Also, the `np.float64` values are cast as plain `float` ones as
         otherwise SQLAlchemy and the database would complain.
 
         Args:
