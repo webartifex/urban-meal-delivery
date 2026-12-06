@@ -44,13 +44,13 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
     All `Forecast`s are persisted to the database so that they can be readily
     used by the predictive routing algorithms.
 
-    This command first checks, which `Forecast`s still need to be made
+    This command first checks which `Forecast`s still need to be made
     and then does its work. So, it can be interrupted at any point in
     time and then simply continues where it left off the next time it
     is executed.
 
     Important: In a future revision, this command may need to be adapted such
-    that is does not simply obtain the last time step for which a `Forecast`
+    that it does not simply obtain the last time step for which a `Forecast`
     was made and continues from there. The reason is that another future command
     may make predictions using all available forecasting `*Model`s per `Pixel`
     and time step.
@@ -59,11 +59,11 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
 
     CITY: one of "Bordeaux", "Lyon", or "Paris" (=default)
 
-    SIDE_LENGTH: of a pixel in the grid; defaults to `1000`
+    SIDE_LENGTH: of a pixel in the grid in meters; defaults to `1000`
 
     TIME_STEP: length of one time step in minutes; defaults to `60`
 
-    TRAIN_HORIZON: length of the training horizon; defaults to `8`
+    TRAIN_HORIZON: length of the training horizon in weeks; defaults to `8`
     """  # noqa:D412,D417 => Formatted as `click` help text
     # Input validation
 
@@ -72,7 +72,7 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
             sa.select(db.City).filter_by(name=city.title()),
         ).one()
     except sa_exc.NoResultFound:
-        click.echo('NAME must be one of "Paris", "Lyon", or "Bordeaux"')
+        click.echo('CITY must be one of "Bordeaux", "Lyon", or "Paris"')
         sys.exit(1)
 
     for grid in city_obj.grids:
