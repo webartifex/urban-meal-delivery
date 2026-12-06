@@ -557,7 +557,7 @@ class Order(meta.Base):
 
     @property
     def corrected(self) -> bool:
-        """If any timestamp was corrected as compared to the original data."""
+        """Whether any timestamp was corrected compared to the original data."""
         return bool(
             self.scheduled_delivery_at_corrected  # => Too much logic
             or self.cancelled_at_corrected
