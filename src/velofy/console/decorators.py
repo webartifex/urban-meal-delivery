@@ -2,7 +2,6 @@
 
 import collections.abc as cabc
 import functools
-import sys
 import typing as t
 
 import click
@@ -41,14 +40,10 @@ def db_revision(rev: str) -> cabc.Callable[..., cabc.Callable[..., t.Any]]:
             current = current_db_revision()
 
             if current != rev:
-                click.echo(
-                    click.style(
-                        f"Database is at revision {current},"
-                        f" but this stage requires {rev}",
-                        fg="red",
-                    ),
+                msg = (
+                    f"Database is at revision {current}, but this stage requires {rev}"
                 )
-                sys.exit(1)
+                raise click.ClickException(msg)
 
             return func(*args, **kwargs)
 
