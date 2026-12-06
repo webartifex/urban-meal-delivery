@@ -28,7 +28,7 @@ def predict(
 
     Returns:
         predictions: point forecasts (i.e., the "prediction" column) and
-            confidence intervals (i.e., the four "low/high80/95" columns)
+            confidence intervals (i.e., "low80", "high80", "low95", and "high95")
 
     Raises:
         ValueError: if `training_ts` contains `NaN` values

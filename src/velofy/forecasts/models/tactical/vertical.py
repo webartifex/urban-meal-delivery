@@ -39,7 +39,7 @@ class VerticalARIMAModel(base.ForecastingModelABC):
         Returns:
             actual order counts (i.e., the "actual" column),
                 point forecasts (i.e., the "prediction" column), and
-                confidence intervals (i.e., the four "low/high/80/95" columns);
+                confidence intervals (i.e., "low80", "high80", "low95", and "high95");
                 contains several rows, including one for the `predict_at` time step
 
         Raises:

@@ -27,7 +27,7 @@ def predict(
 
     Returns:
         predictions: point forecasts (i.e., the "prediction" column) and
-            confidence intervals (i.e., the four "low/high80/95" columns)
+            confidence intervals (i.e., "low80", "high80", "low95", and "high95")
     """
     # Decompose the `training_ts` to make predictions for the seasonal
     # component and the seasonally adjusted observations separately
