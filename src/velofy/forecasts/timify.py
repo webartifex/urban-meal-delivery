@@ -203,7 +203,7 @@ class OrderHistory:
 
         # Sanity check: without an `Order`, the `Pixel` should not exist
         if first_order is pd.NaT:  # pragma: no cover
-            msg = "no orders in the pixel"
+            msg = "No orders in the pixel"
             raise RuntimeError(msg)
 
         # A plain `dt.datetime` instead of a `pd.Timestamp`
@@ -238,7 +238,7 @@ class OrderHistory:
 
         # Sanity check: without an `Order`, the `Pixel` should not exist
         if last_order is pd.NaT:  # pragma: no cover
-            msg = "no orders in the pixel"
+            msg = "No orders in the pixel"
             raise RuntimeError(msg)
 
         # A plain `dt.datetime` instead of a `pd.Timestamp`
@@ -516,7 +516,7 @@ class OrderHistory:
             // self._time_step
         )
         if len(training_ts) != frequency * train_horizon + n_time_steps_on_predict_day:
-            msg = "Not enough historic data for `predict_day`"
+            msg = "Not enough historic data for `predict_at`"
             raise RuntimeError(msg)
 
         actuals_ts = intra_pixel.loc[intra_pixel.index == predict_at, "n_orders"]
@@ -611,5 +611,5 @@ class OrderHistory:
             # = "no demand"
             return models.TrivialModel(order_history=self)
 
-        msg = "no rule for the given average daily demand and training horizon"
+        msg = "No rule for the given average daily demand and training horizon"
         raise RuntimeError(msg)
