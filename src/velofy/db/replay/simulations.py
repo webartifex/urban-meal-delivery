@@ -1,4 +1,4 @@
-"""Provide the ORM's `ReplaySimulation` model for the replay simulations."""
+"""Provide the ORM's `ReplaySimulation` model."""
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -47,7 +47,7 @@ class ReplaySimulation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # A `.strategy` can be replayed several times per `.city`
+        # Each replay of a `.strategy` in a `.city` has its own `.run`
         sa.UniqueConstraint("city_id", "strategy", "run"),
         sa.CheckConstraint("run >= 0", name="run_is_a_count"),
     )
