@@ -112,13 +112,13 @@ class VerticalARIMAModel(base.ForecastingModelABC):
 
         # Sanity checks
         if len(predictions) <= 1:  # pragma: no cover
-            msg = "vertical models should predict several time steps"
+            msg = "Vertical models should predict several time steps"
             raise RuntimeError(msg)
         if predictions.isna().sum().any():  # pragma: no cover
-            msg = "missing predictions in varima model"
+            msg = 'Missing predictions in "varima" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "missing prediction for `predict_at`"
+            msg = "Missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions
