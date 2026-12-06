@@ -6,7 +6,6 @@ predictive routing algorithms.
 """
 
 import datetime as dt
-import sys
 
 import click
 import sqlalchemy as sa
@@ -19,12 +18,32 @@ from velofy.forecasts import timify
 
 
 @click.command()
-@click.argument("city", default="Paris", type=str)
-@click.argument("side_length", default=1000, type=int)
-@click.argument("time_step", default=60, type=int)
-@click.argument("train_horizon", default=8, type=int)
+@click.argument(
+    "city",
+    default="Paris",
+    metavar="[CITY]",
+    type=click.Choice(["Bordeaux", "Lyon", "Paris"], case_sensitive=False),
+)
+@click.argument(
+    "side_length",
+    default=1000,
+    metavar="[SIDE_LENGTH]",
+    type=click.Choice(pkg_config.GRID_SIDE_LENGTHS),
+)
+@click.argument(
+    "time_step",
+    default=60,
+    metavar="[TIME_STEP]",
+    type=click.Choice(pkg_config.TIME_STEPS),
+)
+@click.argument(
+    "train_horizon",
+    default=8,
+    metavar="[TRAIN_HORIZON]",
+    type=click.Choice(pkg_config.TRAIN_HORIZONS),
+)
 @decorators.db_revision("8bfb928a31f8")
-def tactical_heuristic(  # noqa:C901,D417,DOC001
+def tactical_heuristic(  # noqa:D417,DOC001
     city: str,
     side_length: int,
     time_step: int,
@@ -67,28 +86,19 @@ def tactical_heuristic(  # noqa:C901,D417,DOC001
     """  # noqa:D412,D417 => Formatted as `click` help text
     # Input validation
 
+    # `click` already checks the choices, but the database may lack the data
     try:
-        city_obj = db.session.scalars(
-            sa.select(db.City).filter_by(name=city.title()),
-        ).one()
+        city_obj = db.session.scalars(sa.select(db.City).filter_by(name=city)).one()
     except sa_exc.NoResultFound:
-        click.echo('CITY must be one of "Bordeaux", "Lyon", or "Paris"')
-        sys.exit(1)
+        msg = f"{city} is not in the database"
+        raise click.ClickException(msg) from None
 
     for grid in city_obj.grids:
         if grid.side_length == side_length:
             break
     else:
-        click.echo(f"SIDE_LENGTH must be in {pkg_config.GRID_SIDE_LENGTHS}")
-        sys.exit(1)
-
-    if time_step not in pkg_config.TIME_STEPS:
-        click.echo(f"TIME_STEP must be in {pkg_config.TIME_STEPS}")
-        sys.exit(1)
-
-    if train_horizon not in pkg_config.TRAIN_HORIZONS:
-        click.echo(f"TRAIN_HORIZON must be in {pkg_config.TRAIN_HORIZONS}")
-        sys.exit(1)
+        msg = f"{city} has no grid with a SIDE_LENGTH of {side_length}"
+        raise click.ClickException(msg)
 
     click.echo(
         "Parameters: "
