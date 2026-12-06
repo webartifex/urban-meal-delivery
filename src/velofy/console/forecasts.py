@@ -117,10 +117,7 @@ def tactical_heuristic(  # noqa:D417,DOC001
         # (assuming that no other command makes `Forecast`s)
         last_predict_at = db.session.scalar(
             sa.select(sa.func.max(db.Forecast.start_at))
-            .join(db.Pixel, db.Forecast.pixel_id == db.Pixel.id)
-            .join(db.Grid, db.Pixel.grid_id == db.Grid.id)
             .where(db.Forecast.pixel == pixel)
-            .where(db.Grid.side_length == side_length)
             .where(db.Forecast.time_step == time_step)
             .where(db.Forecast.train_horizon == train_horizon),
         )
