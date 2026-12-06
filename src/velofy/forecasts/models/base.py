@@ -14,14 +14,6 @@ from velofy.forecasts import timify
 class ForecastingModelABC(abc.ABC):
     """An abstract interface of a forecasting `*Model`."""
 
-    def __init__(self, order_history: timify.OrderHistory) -> None:
-        """Initialize a new forecasting model.
-
-        Args:
-            order_history: an abstraction providing the time series data
-        """
-        self._order_history = order_history
-
     name: t.ClassVar[str]
     """The name of the model.
 
@@ -30,6 +22,14 @@ class ForecastingModelABC(abc.ABC):
 
     Example: "hets" or "varima" for tactical demand forecasting
     """
+
+    def __init__(self, order_history: timify.OrderHistory) -> None:
+        """Initialize a new forecasting model.
+
+        Args:
+            order_history: an abstraction providing the time series data
+        """
+        self._order_history = order_history
 
     @abc.abstractmethod
     def predict(
