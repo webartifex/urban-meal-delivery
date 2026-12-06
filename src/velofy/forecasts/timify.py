@@ -15,7 +15,7 @@ class OrderHistory:
     """Generate time series from the `Order` model in the database.
 
     The purpose of this class is to abstract away the managing of the order data
-    in memory and the slicing the data into various kinds of time series.
+    in memory and the slicing of the data into various kinds of time series.
     """
 
     def __init__(self, grid: db.Grid, time_step: int) -> None:
@@ -45,18 +45,18 @@ class OrderHistory:
 
     @property
     def time_step(self) -> int:
-        """The length of one time step."""
+        """The length of one time step in minutes."""
         return self._time_step
 
     @property
     def totals(self) -> pd.DataFrame:
         """The order totals by `Pixel` and `.time_step`.
 
-        The returned `DataFrame` is the cached data itself.
-        So, it must not be mutated!
+        The returned `pd.DataFrame` is the cached data itself.
+        So, it must not be mutated.
 
         Returns:
-            order_totals: a one-column `DataFrame` with a `MultiIndex` of the
+            order_totals: a one-column `pd.DataFrame` with a `MultiIndex` of the
                 "pixel_id"s and "start_at"s (i.e., beginnings of the intervals);
                 the column with data is "n_orders"
         """
@@ -190,8 +190,8 @@ class OrderHistory:
             minimum "start_at" from when orders take place
 
         Raises:
-            LookupError: `pixel_id` not in `grid`
-            RuntimeError: no orders in the pixel
+            LookupError: if `pixel_id` is not in the grid
+            RuntimeError: if the pixel has no orders
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
@@ -225,8 +225,8 @@ class OrderHistory:
             maximum "start_at" from when orders take place
 
         Raises:
-            LookupError: `pixel_id` not in `grid`
-            RuntimeError: no orders in the pixel
+            LookupError: if `pixel_id` is not in the grid
+            RuntimeError: if the pixel has no orders
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
@@ -272,10 +272,12 @@ class OrderHistory:
 
         Returns:
             training time series, frequency, actual order count at `predict_at`
+                (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: `pixel_id` not in `grid` or `predict_at` not in `.totals`
-            RuntimeError: desired time series slice is not entirely in `.totals`
+            LookupError: if `pixel_id` is not in the grid,
+                or `predict_at` is not in `.totals`
+            RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
@@ -306,7 +308,7 @@ class OrderHistory:
             predict_at.minute,
         )
 
-        # The frequency is the number of weekdays
+        # The frequency is the number of days in a week
         frequency = 7
 
         # Take only the counts at the `predict_at` time
@@ -343,14 +345,15 @@ class OrderHistory:
         Args:
             pixel_id: pixel in which the time series is aggregated
             predict_day: day for which predictions are made
-            train_horizon: weeks of historic data used to predict `predict_at`
+            train_horizon: weeks of historic data used to predict `predict_day`
 
         Returns:
             training time series, frequency, actual order counts on `predict_day`
 
         Raises:
-            LookupError: `pixel_id` not in `grid` or `predict_day` not in `.totals`
-            RuntimeError: desired time series slice is not entirely in `.totals`
+            LookupError: if `pixel_id` is not in the grid,
+                or `predict_day` is not in `.totals`
+            RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
@@ -381,7 +384,7 @@ class OrderHistory:
             0,
         ) - dt.timedelta(minutes=self._time_step)
 
-        # The frequency is the number of weekdays times the number of daily time steps
+        # The frequency is 7 days times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
 
         # Take all the counts between `first_train_day` and `last_train_day`
@@ -440,10 +443,12 @@ class OrderHistory:
 
         Returns:
             training time series, frequency, actual order count at `predict_at`
+                (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: `pixel_id` not in `grid` or `predict_at` not in `.totals`
-            RuntimeError: desired time series slice is not entirely in `.totals`
+            LookupError: if `pixel_id` is not in the grid,
+                or `predict_at` is not in `.totals`
+            RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
@@ -481,7 +486,7 @@ class OrderHistory:
             last_train_time.minute,
         ) - dt.timedelta(minutes=self._time_step)
 
-        # The frequency is the number of weekdays times the number of daily time steps
+        # The frequency is 7 days times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
 
         # Take all the counts between `first_train_day` and `last_train_day`,
@@ -536,8 +541,8 @@ class OrderHistory:
 
         Args:
             pixel_id: pixel for which the ADD is calculated
-            predict_day: following the `train_horizon` on which the ADD is calculated
-            train_horizon: time horizon over which the ADD is calculated
+            predict_day: day right after the `train_horizon`
+            train_horizon: weeks over which the ADD is calculated
 
         Returns:
             average number of orders per day
@@ -578,13 +583,13 @@ class OrderHistory:
         Args:
             pixel_id: pixel for which a forecasting `*Model` is chosen
             predict_day: day for which demand is to be predicted with the `*Model`
-            train_horizon: time horizon available for training the `*Model`
+            train_horizon: weeks available for training the `*Model`
 
         Returns:
             most promising forecasting `*Model`
 
         Raises:
-            RuntimeError: no rule for the average daily demand and training horizon
+            RuntimeError: if no rule matches the ADD and the `train_horizon`
         """
         add = self.avg_daily_demand(
             pixel_id=pixel_id,
