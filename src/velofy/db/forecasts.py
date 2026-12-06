@@ -49,8 +49,8 @@ class Forecast(meta.Base):
         sa.Unicode(length=20),
         nullable=False,
     )
-    # The actual order counts are stored for convenient retrieval
-    # => A `UniqueConstraint` below keeps the redundant values consistent
+    # The actual order counts are stored redundantly for convenient retrieval
+    # => Nothing keeps them consistent across the `.model`s
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
