@@ -123,7 +123,10 @@ class Grid(meta.Base):
 
             pixel = pixels[(n_x, n_y)]
 
-            assoc = db.AddressPixelAssociation(address=address, pixel=pixel)
+            # Only appending to `.addresses`
+            # cascades the `assoc`iation into the `session`
+            # => Passing `pixel=pixel` as well would add it to `.addresses` twice
+            assoc = db.AddressPixelAssociation(address=address)
             pixel.addresses.append(assoc)
 
         return grid

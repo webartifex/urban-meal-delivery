@@ -139,6 +139,7 @@ class TestGridification:
 
         assert isinstance(result, db.Grid)
         assert len(result.pixels) == 1
+        assert len(result.pixels[0].addresses) == 1
 
     def test_one_pixel_with_two_addresses(self, city, make_order, addresses_mock):
         """At the very least, there must be one `Pixel` ...
@@ -159,6 +160,7 @@ class TestGridification:
 
         assert isinstance(result, db.Grid)
         assert len(result.pixels) == 1
+        assert len(result.pixels[0].addresses) == 2
 
     def test_no_pixel_with_one_address_too_far_south(self, city, order, addresses_mock):
         """An `address` outside the `city`'s viewport is discarded."""
