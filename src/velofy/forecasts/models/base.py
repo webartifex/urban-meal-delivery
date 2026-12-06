@@ -26,7 +26,7 @@ class ForecastingModelABC(abc.ABC):
     """The name of the model.
 
     Used to identify `Forecast`s of the same `*Model` in the database.
-    So, these must be chosen carefully and must not be changed later on!
+    So, it must be chosen carefully and must not be changed later on.
 
     Example: "hets" or "varima" for tactical demand forecasting
     """
@@ -79,7 +79,7 @@ class ForecastingModelABC(abc.ABC):
                 for the time step starting at `predict_at`
 
         Raises:
-            RuntimeError: `*Model.predict()` misses the prediction for `predict_at`
+            RuntimeError: if `*Model.predict()` misses the prediction for `predict_at`
         """
         if cached_forecast := db.session.scalars(
             sa.select(db.Forecast).filter_by(

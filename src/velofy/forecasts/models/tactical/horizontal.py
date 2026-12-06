@@ -37,11 +37,11 @@ class HorizontalETSModel(base.ForecastingModelABC):
         Returns:
             actual order counts (i.e., the "actual" column),
                 point forecasts (i.e., the "prediction" column), and
-                confidence intervals (i.e, the four "low/high/80/95" columns);
+                confidence intervals (i.e., the four "low/high/80/95" columns);
                 contains one row for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(
@@ -59,7 +59,7 @@ class HorizontalETSModel(base.ForecastingModelABC):
         predictions = methods.ets.predict(
             training_ts=training_ts,
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
-            frequency=frequency,  # `== 7`, the number of weekdays
+            frequency=frequency,  # `== 7`, the number of days in a week
             seasonal_fit=True,  # because there was no decomposition before
         )
 
@@ -101,7 +101,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
                 contains one row for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(

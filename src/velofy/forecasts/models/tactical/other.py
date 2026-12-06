@@ -41,7 +41,7 @@ class TrivialModel(base.ForecastingModelABC):
                 contains one row for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic order time series mainly to check if a valid
         # `training_ts` exists (i.e., the demand history is long enough)

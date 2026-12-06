@@ -2,7 +2,7 @@
 
 Vertical `*Model`s take order counts of all time steps in the training data
 and make a prediction for all time steps on the day to be predicted at once.
-Thus, the training time series have a `frequency` of the number of weekdays,
+Thus, the training time series have a `frequency` of the number of days in a week,
 `7`, times the number of time steps on a day. For example, with 60-minute time
 steps, the `frequency` becomes `7 * 12` (= operating hours from 11 am to 11 pm),
 which is `84`. Vertical `*Model`s train the forecasting `methods` on a seasonally
@@ -39,11 +39,11 @@ class VerticalARIMAModel(base.ForecastingModelABC):
         Returns:
             actual order counts (i.e., the "actual" column),
                 point forecasts (i.e., the "prediction" column), and
-                confidence intervals (i.e, the four "low/high/80/95" columns);
+                confidence intervals (i.e., the four "low/high/80/95" columns);
                 contains several rows, including one for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and vertical) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_vertical_ts(
