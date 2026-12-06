@@ -19,13 +19,7 @@ def horizontal_datetime_index():
     """
     first_start_at = dt.datetime(*test_config.DATE, test_config.NOON, 0)
 
-    gen = (
-        start_at
-        for start_at in pd.date_range(first_start_at, test_config.END, freq="D")
-    )
-
-    index = pd.Index(gen)
-    index.name = "start_at"
+    index = pd.date_range(first_start_at, test_config.END, freq="D", name="start_at")
 
     # `n_days` includes both the `START` and `END` day => `+1`
     n_days = (test_config.END - test_config.START).days + 1
@@ -100,12 +94,7 @@ def good_pixel_id(pixel):
 @pytest.fixture
 def predict_at() -> dt.datetime:
     """`NOON` on the day to be predicted."""
-    return dt.datetime(
-        test_config.END.year,
-        test_config.END.month,
-        test_config.END.day,
-        test_config.NOON,
-    )
+    return dt.datetime.combine(test_config.END.date(), dt.time(test_config.NOON))
 
 
 @pytest.fixture
