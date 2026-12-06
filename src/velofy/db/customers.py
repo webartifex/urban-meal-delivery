@@ -48,11 +48,11 @@ class Customer(meta.Base):
         """Alias of `City.map` for the city where the customer is."""
         return self.orders[0].pickup_address.city.map
 
-    def draw(  # noqa:C901,PLR0912
+    def draw(  # noqa:C901,PLR0912  # pragma: no cover
         self,
         *,
         restaurants: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
         """Draw all the customer's delivery addresses on the `...city.map`.
 

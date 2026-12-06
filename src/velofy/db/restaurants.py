@@ -94,11 +94,11 @@ class Restaurant(meta.Base):
         """Alias of `.address.city.map`."""
         return self.address.city.map
 
-    def draw(
+    def draw(  # pragma: no cover
         self,
         *,
         customers: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
         """Draw the restaurant on the `.address.city.map`.
 
