@@ -1,4 +1,4 @@
-"""Configure Alembic's migration environment."""
+"""Configure `alembic`'s migration environment."""
 
 import os
 from logging import config as log_config
@@ -10,7 +10,7 @@ from velofy import config as pkg_config
 from velofy import db
 
 
-# Disable the --sql option, a.k.a, the "offline mode"
+# Disable the --sql option, a.k.a., the "offline mode"
 if context.is_offline_mode():
     msg = "The --sql option is not implemented in this project"
     raise NotImplementedError(msg)
@@ -21,7 +21,7 @@ log_config.fileConfig(context.config.config_file_name)
 
 
 def include_object(obj, _name, type_, _reflected, _compare_to):
-    """Only include the clean schema into --autogenerate migrations."""
+    """Only include the clean schema in "--autogenerate" migrations."""
     return not (
         type_ in {"table", "column"}
         and hasattr(obj, "schema")  # => Fix for rare edge case
