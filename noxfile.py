@@ -251,7 +251,6 @@ def lint_code(session: nox.Session) -> None:
         "flake8-commas",
         "flake8-comprehensions",
         "flake8-debugger",
-        "flake8-docstrings",
         "flake8-errmsg",
         "flake8-executable",
         "flake8-implicit-str-concat",

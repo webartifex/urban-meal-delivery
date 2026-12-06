@@ -83,7 +83,7 @@ def tactical_heuristic(  # noqa:D417,DOC001
     TIME_STEP: length of one time step in minutes; defaults to `60`
 
     TRAIN_HORIZON: length of the training horizon in weeks; defaults to `8`
-    """  # noqa:D412,D417 => Formatted as `click` help text
+    """  # noqa:D412 => Formatted as `click` help text
     # Input validation
 
     # `click` already checks the choices, but the database may lack the data
