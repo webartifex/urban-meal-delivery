@@ -23,7 +23,7 @@ def predict(
         training_ts: past observations to be fitted;
             assumed to be a seasonal component after time series decomposition
         forecast_interval: interval into which the `training_ts` is forecast;
-            its length becomes the numbers of time steps to be forecast
+            its length becomes the number of time steps to be forecast
         frequency: frequency of the observations in the `training_ts`
 
     Returns:

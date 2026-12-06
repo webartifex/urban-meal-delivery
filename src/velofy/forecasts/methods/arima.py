@@ -20,13 +20,13 @@ def predict(
     Args:
         training_ts: past observations to be fitted
         forecast_interval: interval into which the `training_ts` is forecast;
-            its length becomes the step size `h` in the forecasting model in R
+            its length becomes the forecast horizon `h` in R
         frequency: frequency of the observations in the `training_ts`
         seasonal_fit: if a seasonal ARIMA model should be fitted
 
     Returns:
         predictions: point forecasts (i.e., the "prediction" column) and
-            confidence intervals (i.e, the four "low/high80/95" columns)
+            confidence intervals (i.e., the four "low/high80/95" columns)
 
     Raises:
         ValueError: if `training_ts` contains `NaN` values
