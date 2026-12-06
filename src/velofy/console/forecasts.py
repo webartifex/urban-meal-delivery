@@ -143,11 +143,9 @@ def tactical_heuristic(  # noqa:D417,DOC001
             )
 
             # Only loop over the time steps corresponding to working hours
-            predict_at = dt.datetime(
-                predict_day.year,
-                predict_day.month,
-                predict_day.day,
-                pkg_config.SERVICE_START,
+            predict_at = dt.datetime.combine(
+                predict_day,
+                dt.time(pkg_config.SERVICE_START),
             )
             while predict_at.hour < pkg_config.SERVICE_END:
                 model.make_forecast(
