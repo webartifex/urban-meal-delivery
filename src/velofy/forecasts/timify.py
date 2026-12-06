@@ -206,14 +206,7 @@ class OrderHistory:
             msg = "No orders in the pixel"
             raise RuntimeError(msg)
 
-        # A plain `dt.datetime` instead of a `pd.Timestamp`
-        return dt.datetime(
-            first_order.year,
-            first_order.month,
-            first_order.day,
-            first_order.hour,
-            first_order.minute,
-        )
+        return pd.Timestamp(first_order).to_pydatetime()
 
     def last_order_at(self, pixel_id: int) -> dt.datetime:
         """Get the time step with the last order in a pixel.
@@ -241,14 +234,7 @@ class OrderHistory:
             msg = "No orders in the pixel"
             raise RuntimeError(msg)
 
-        # A plain `dt.datetime` instead of a `pd.Timestamp`
-        return dt.datetime(
-            last_order.year,
-            last_order.month,
-            last_order.day,
-            last_order.hour,
-            last_order.minute,
-        )
+        return pd.Timestamp(last_order).to_pydatetime()
 
     def make_horizontal_ts(
         self,
