@@ -37,10 +37,12 @@ class Forecast(meta.Base):
         sa.DateTime,
         nullable=False,
     )
+    # The length of a time step is measured in minutes
     time_step: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
+    # The length of the training horizon is measured in weeks
     train_horizon: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
