@@ -77,7 +77,7 @@ def forecast_time_step():
     [arima.predict, ets.predict, extrapolate_season.predict],
 )
 class TestMakePredictions:
-    """Make predictions with `arima.predict()` and `ets.predict()`."""
+    """Make predictions with all three `predict()` functions."""
 
     def test_training_data_contains_nan_values(
         self,
@@ -101,7 +101,7 @@ class TestMakePredictions:
         vertical_no_demand,
         forecast_interval,
     ):
-        """Both `.predict()` return a `pd.DataFrame` with five columns."""
+        """All `predict()` functions return a `pd.DataFrame` with five columns."""
         result = func(
             training_ts=vertical_no_demand,
             forecast_interval=forecast_interval,
@@ -125,7 +125,7 @@ class TestMakePredictions:
     ):
         """Predicting a horizontal time series with no demand ...
 
-        ... returns a `pd.DataFrame` with five columns holding only `0.0` values.
+        ... returns `0.0` predictions and `0.0` or `NaN` confidence intervals.
         """
         predictions = func(
             training_ts=horizontal_no_demand,
@@ -145,7 +145,7 @@ class TestMakePredictions:
     ):
         """Predicting a vertical time series with no demand ...
 
-        ... returns a `pd.DataFrame` with five columns holding only `0.0` values.
+        ... returns `0.0` predictions and `0.0` or `NaN` confidence intervals.
         """
         predictions = func(
             training_ts=vertical_no_demand,
