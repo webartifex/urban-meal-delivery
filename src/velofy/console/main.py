@@ -1,16 +1,13 @@
 """The entry point for all CLI scripts in the project."""
 
-import typing as t
-
 import click
-from click import core as cli_core
 
 import velofy
 
 
 def show_version(
-    ctx: cli_core.Context,
-    _param: t.Any,
+    ctx: click.Context,
+    _param: click.Parameter,
     # `click` passes all arguments to callbacks positionally
     value: bool,  # noqa:FBT001
 ) -> None:

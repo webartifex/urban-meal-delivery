@@ -25,7 +25,7 @@ class TestShowVersion:
 
     def test_no_version(self, capsys, ctx):
         """Test the early exit branch without any output."""
-        main.show_version(ctx, _param="discarded", value=False)
+        main.show_version(ctx, _param=click.Option(["--version"]), value=False)
 
         captured = capsys.readouterr()
 
@@ -37,7 +37,7 @@ class TestShowVersion:
         monkeypatch.setattr(main.velofy, "__version__", version)
 
         with pytest.raises(click.exceptions.Exit):
-            main.show_version(ctx, _param="discarded", value=True)
+            main.show_version(ctx, _param=click.Option(["--version"]), value=True)
 
         captured = capsys.readouterr()
 
@@ -49,7 +49,7 @@ class TestShowVersion:
         monkeypatch.setattr(main.velofy, "__version__", version)
 
         with pytest.raises(click.exceptions.Exit):
-            main.show_version(ctx, _param="discarded", value=True)
+            main.show_version(ctx, _param=click.Option(["--version"]), value=True)
 
         captured = capsys.readouterr()
 
