@@ -23,14 +23,14 @@ class Customer(meta.Base):
         autoincrement=False,  # because the IDs come from the original data
     )
 
-    def __repr__(self) -> str:
-        return f"<{self.__class__.__name__}(#{self.id})>"
-
     # Relationships
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="customer",
     )
+
+    def __repr__(self) -> str:
+        return f"<{self.__class__.__name__}(#{self.id})>"
 
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the city where the customer is.
