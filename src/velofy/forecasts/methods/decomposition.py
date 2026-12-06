@@ -37,7 +37,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
         https://www.rdocumentation.org/packages/stats/topics/stl
 
     Args:
-        time_series: time series with a `DateTime` based index;
+        time_series: time series with a `pd.DatetimeIndex`;
             must not contain `NaN` values
         frequency: frequency of the observations in the `time_series`
         ns: smoothing parameter for the seasonal component
@@ -83,8 +83,8 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
             otherwise, `no=5` or `no=10` combined with `ni=1` is a good choice
 
     Returns:
-        result: a DataFrame with three columns ("seasonal", "trend", and "residual")
-            providing time series of the individual components
+        result: a `pd.DataFrame` with the three columns "seasonal",
+            "trend", and "residual" holding the individual components
 
     Raises:
         ValueError: some argument does not adhere to the specifications above
