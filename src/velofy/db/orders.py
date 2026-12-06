@@ -543,6 +543,9 @@ class Order(meta.Base):
         back_populates="actual",
     )
 
+    def __repr__(self) -> str:
+        return f"<{self.__class__.__name__}(#{self.id})>"
+
     # Convenience properties
 
     @property
@@ -791,10 +794,7 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
-    # Other Methods
-
-    def __repr__(self) -> str:
-        return f"<{self.__class__.__name__}(#{self.id})>"
+    # Other methods
 
     def draw(self) -> folium.Map:  # pragma: no cover
         """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.
