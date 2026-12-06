@@ -48,6 +48,7 @@ class ReplayedOrder(meta.Base):
     )
 
     # Restaurant-related columns
+    # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
@@ -87,6 +88,7 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # The utilization is measured in percent
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
