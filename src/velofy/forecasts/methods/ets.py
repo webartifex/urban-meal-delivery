@@ -4,6 +4,8 @@ import pandas as pd
 from rpy2 import robjects
 from rpy2.robjects import pandas2ri
 
+from velofy import init_r
+
 
 def predict(
     training_ts: pd.Series,
@@ -36,8 +38,9 @@ def predict(
         msg = "`training_ts` must not contain `NaN` values"
         raise ValueError(msg)
 
-    # Import R lazily => Code and tests not using it do not need R
-    from velofy import init_r  # noqa:F401,PLC0415
+    # Load the R packages on first use
+    # => Code and tests not using them do not need them
+    init_r.load_r_packages()
 
     # Re-seed R every time it is used to ensure reproducibility
     robjects.r("set.seed(42)")
