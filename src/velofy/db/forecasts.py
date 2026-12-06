@@ -60,8 +60,8 @@ class Forecast(meta.Base):
         sa.SmallInteger,
         nullable=False,
     )
-    # Raw `.prediction`s are stored as `float`s (possibly negative)
-    # => They are rounded on the fly if required
+    # `.prediction`s are stored as `float`s with 5 decimals, possibly negative
+    # => They are rounded to whole orders on the fly if required
     prediction: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=False,
