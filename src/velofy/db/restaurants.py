@@ -16,7 +16,7 @@ class Restaurant(meta.Base):
     """A restaurant selling meals on the platform.
 
     In the historic dataset, a `Restaurant` may have changed its `Address`
-    throughout its life time. The ORM model only stores the current one,
+    throughout its lifetime. The ORM model only stores the current one,
     which in most cases is also the only one.
     """
 
