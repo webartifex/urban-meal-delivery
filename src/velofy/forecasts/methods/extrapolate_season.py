@@ -17,7 +17,7 @@ def predict(
     day of the week (i.e., same seasonal lag).
 
     Note: The function does not check if the `forecast_interval`
-    extends the `training_ts`'s interval without a gap!
+    extends the `training_ts`'s interval without a gap.
 
     Args:
         training_ts: past observations to be fitted;

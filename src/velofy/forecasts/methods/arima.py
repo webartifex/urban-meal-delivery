@@ -15,14 +15,14 @@ def predict(
     """Predict with an automatically chosen ARIMA model.
 
     Note: The function does not check if the `forecast_interval`
-    extends the `training_ts`'s interval without a gap!
+    extends the `training_ts`'s interval without a gap.
 
     Args:
         training_ts: past observations to be fitted
         forecast_interval: interval into which the `training_ts` is forecast;
             its length becomes the forecast horizon `h` in R
         frequency: frequency of the observations in the `training_ts`
-        seasonal_fit: if a seasonal ARIMA model should be fitted
+        seasonal_fit: whether to fit a seasonal ARIMA model
 
     Returns:
         predictions: point forecasts (i.e., the "prediction" column) and
