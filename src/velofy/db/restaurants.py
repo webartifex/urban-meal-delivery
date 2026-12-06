@@ -61,7 +61,8 @@ class Restaurant(meta.Base):
             "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
             name="realistic_estimated_prep_duration",
         ),
-        # Needed by a `ForeignKeyConstraint` in `Order`
+        # The foreign key in `Order` refers to this pair
+        # => An `Order` is picked up at its `.restaurant`'s `.address`
         sa.UniqueConstraint("id", "address_id"),
     )
 
