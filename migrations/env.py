@@ -22,11 +22,8 @@ log_config.fileConfig(context.config.config_file_name)
 
 def include_object(obj, _name, type_, _reflected, _compare_to):
     """Only include the clean schema in "--autogenerate" migrations."""
-    return not (
-        type_ in {"table", "column"}
-        and hasattr(obj, "schema")  # => Fix for rare edge case
-        and obj.schema != pkg_config.CLEAN_SCHEMA
-    )
+    # `Column`s have no `.schema` => Filter their `Table`s instead
+    return not (type_ == "table" and obj.schema != pkg_config.CLEAN_SCHEMA)
 
 
 # Without a `pool`, the `connection` really closes after the migrations
