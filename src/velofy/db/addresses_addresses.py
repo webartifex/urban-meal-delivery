@@ -1,4 +1,4 @@
-"""Model for the `Path` relationship between two `Address` objects."""
+"""Model for the `Path` relationship between two `Address`es."""
 
 import functools
 import itertools
@@ -19,9 +19,9 @@ from velofy.db import utils
 
 
 class Path(meta.Base):
-    """Path between two `Address` objects.
+    """Path between two `Address`es.
 
-    Models the path between two `Address` objects, including directions
+    Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
 
     As the couriers are on bicycles, we model the paths as
@@ -29,7 +29,7 @@ class Path(meta.Base):
 
     Implements an association pattern between `Address` and `Address`.
 
-    Further info:
+    See:
         https://docs.sqlalchemy.org/en/stable/orm/basic_relationships.html#association-object
     """
 
@@ -71,7 +71,10 @@ class Path(meta.Base):
 
     # Constraints
     __table_args__ = (
-        # The two `Address` objects must be in the same `.city`
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
+        #
+        # The two `Address`es must be in the same `.city`
         sa.ForeignKeyConstraint(
             ["first_address_id", "city_id"],
             ["addresses.id", "addresses.city_id"],
@@ -94,9 +97,10 @@ class Path(meta.Base):
             "0 <= air_distance AND air_distance < 20000",
             name="realistic_air_distance",
         ),
+        # No lower bound needed => `air_distance_is_shortest` implies it
         sa.CheckConstraint(
-            "bicycle_distance < 25000",  # `.bicycle_distance` may not be negative
-            name="realistic_bicycle_distance",  # due to the constraint below
+            "bicycle_distance < 25000",
+            name="realistic_bicycle_distance",
         ),
         sa.CheckConstraint(
             "air_distance <= bicycle_distance",
@@ -125,18 +129,18 @@ class Path(meta.Base):
         *addresses: db.Address,
         google_maps: bool = False,
     ) -> list[t.Self]:
-        """Calculate pair-wise paths for `Address` objects.
+        """Calculate pair-wise paths for `Address`es.
 
         This is the main constructor method for the class.
 
-        It handles the "sorting" of the `Address` objects by `.id`, which is
+        It handles the "sorting" of the `Address`es by `.id`, which is
         the logic that enforces the symmetric graph behind the paths.
 
         Args:
             *addresses: to calculate the pair-wise paths for;
-                must contain at least two `Address` objects
-            google_maps: if `.bicycle_distance` and `._directions` should be
-                populated with a query to the Google Maps Directions API;
+                must contain at least two `Address`es
+            google_maps: whether to also query the Google Maps Directions API
+                via `.sync_with_google_maps()`;
                 by default, only the `.air_distance` is calculated with `geopy`
 
         Returns:
@@ -149,7 +153,7 @@ class Path(meta.Base):
             # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
-            # If there is no `Path` object in the database ...
+            # If there is no `Path` in the database ...
             path = db.session.scalars(
                 sa.select(cls)
                 .where(cls.first_address == first)
@@ -181,14 +185,14 @@ class Path(meta.Base):
 
     @classmethod
     def from_order(cls, order: db.Order, *, google_maps: bool = False) -> t.Self:
-        """Calculate the path for an `Order` object.
+        """Calculate the path for an `Order`.
 
         The path goes from the `Order.pickup_address` to the `Order.delivery_address`.
 
         Args:
             order: to calculate the path for
-            google_maps: if `.bicycle_distance` and `._directions` should be
-                populated with a query to the Google Maps Directions API;
+            google_maps: whether to also query the Google Maps Directions API
+                via `.sync_with_google_maps()`;
                 by default, only the `.air_distance` is calculated with `geopy`
 
         Returns:
@@ -201,14 +205,16 @@ class Path(meta.Base):
         )[0]
 
     def sync_with_google_maps(self) -> None:
-        """Fill in `.bicycle_distance` and `._directions` with Google Maps.
+        """Query Google Maps for the bicycle path.
 
-        `._directions` will NOT contain the coordinates
+        Fills in `.bicycle_distance`, `.bicycle_duration`, and `._directions`.
+
+        `._directions` will not contain the coordinates
         of `.first_address` and `.second_address`.
 
         This uses the Google Maps Directions API.
 
-        Further info:
+        See:
             https://developers.google.com/maps/documentation/directions
         """
         # To save costs, we do not make an API call
@@ -252,7 +258,7 @@ class Path(meta.Base):
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Convenience property to obtain the underlying `City.map`."""
+        """Alias of `.first_address.city.map`."""
         return self.first_address.city.map
 
     @functools.cached_property
@@ -261,8 +267,7 @@ class Path(meta.Base):
 
         The returned `Location`s all relate to `.first_address.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes (i.e., `._directions`) are to be changed.
+        Cached because the underlying `._directions` never change.
         """
         if not self._directions:
             msg = "_directions is not set"
@@ -274,7 +279,7 @@ class Path(meta.Base):
 
         return points
 
-    def draw(  # noqa:PLR0913
+    def draw(  # noqa:PLR0913  # pragma: no cover
         self,
         *,
         reverse: bool = False,
@@ -283,12 +288,12 @@ class Path(meta.Base):
         start_color: str = "green",
         end_color: str = "red",
         path_color: str = "black",
-    ) -> folium.Map:  # pragma: no cover
+    ) -> folium.Map:
         """Draw the `.waypoints` from `.first_address` to `.second_address`.
 
         Args:
             reverse: by default, `.first_address` is used as the start;
-                set to `False` to make `.second_address` the start
+                set to `True` to make `.second_address` the start
             start_tooltip: text shown on marker at the path's start
             end_tooltip: text shown on marker at the path's end
             start_color: `folium` color for the path's start

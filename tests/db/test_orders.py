@@ -15,7 +15,7 @@ class TestSpecialMethods:
     """Test special methods in `Order`."""
 
     def test_create_order(self, order):
-        """Test instantiation of a new `Order` object."""
+        """Test instantiation of a new `Order`."""
         assert order is not None
 
     def test_text_representation(self, order):
@@ -1152,10 +1152,10 @@ def test_make_random_orders(
     make_restaurant,
     make_order,
 ):
-    """Sanity check the all the `make_*` fixtures.
+    """Sanity check all the `make_*` fixtures.
 
-    Ensure that all generated `Address`, `Courier`, `Customer`, `Restaurant`,
-    and `Order` objects adhere to the database constraints.
+    Ensure that all generated `Address`es, `Courier`s, `Customer`s, `Restaurant`s,
+    and `Order`s adhere to the database constraints.
     """
     # Generate a large number of `Order`s to obtain a large variance of data
     for _ in range(1_000):
@@ -1182,7 +1182,7 @@ def test_make_random_orders(
         else:
             cancel_before_pickup, cancel_after_pickup = False, False
 
-        # Writing all generated objects to the database checks their integrity
+        # Writing all generated data to the database checks their integrity
         # => An `IntegrityError` here means the fake data are flawed
         order = make_order(
             scheduled=scheduled,

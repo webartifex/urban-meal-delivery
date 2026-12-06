@@ -17,10 +17,10 @@ from velofy.db import utils
 class Pixel(meta.Base):
     """A pixel in a `Grid`.
 
-    Square pixels aggregate `Address` objects within a `City`.
-    Every `Address` belongs to exactly one `Pixel` in a `Grid`.
+    Square pixels aggregate `Address`es within a `City`.
+    Every `Address` belongs to at most one `Pixel` in a `Grid`.
 
-    Every `Pixel` has a unique `n_x`-`n_y` coordinate within the `Grid`.
+    Every `Pixel` has a unique `.n_x`-`.n_y` coordinate within the `Grid`.
     """
 
     __tablename__ = "pixels"
@@ -29,7 +29,7 @@ class Pixel(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
@@ -49,6 +49,8 @@ class Pixel(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["grid_id"],
             ["grids.id"],
@@ -57,9 +59,10 @@ class Pixel(meta.Base):
         ),
         sa.CheckConstraint("0 <= n_x", name="n_x_is_positive"),
         sa.CheckConstraint("0 <= n_y", name="n_y_is_positive"),
-        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => Its `.grid_id` always matches the `Pixel`'s `.grid`
         sa.UniqueConstraint("id", "grid_id"),
-        # Each coordinate within the same `grid` is used at most once
+        # A `.grid` has at most one `Pixel` per `.n_x`-`.n_y` coordinate
         sa.UniqueConstraint("grid_id", "n_x", "n_y"),
     )
 
@@ -78,27 +81,25 @@ class Pixel(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}: ({self.n_x}|{self.n_y})>"
 
     # Convenience properties
 
     @property
     def side_length(self) -> int:
-        """The length of one side of a pixel in meters."""
+        """Alias of `.grid.side_length`."""
         return self.grid.side_length
 
     @property
     def area(self) -> float:
-        """The area of a pixel in square kilometers."""
+        """Alias of `.grid.pixel_area`."""
         return self.grid.pixel_area
 
     @functools.cached_property
     def northeast(self) -> utils.Location:
         """The pixel's northeast corner, relative to `.grid.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         easting, northing = (
             self.grid.city.southwest.easting + ((self.n_x + 1) * self.side_length),
@@ -119,8 +120,7 @@ class Pixel(meta.Base):
     def southwest(self) -> utils.Location:
         """The pixel's southwest corner, relative to `.grid.city.southwest`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         easting, northing = (
             self.grid.city.southwest.easting + (self.n_x * self.side_length),
@@ -139,7 +139,10 @@ class Pixel(meta.Base):
 
     @functools.cached_property
     def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
-        """Obtain all `Restaurant`s in `self`."""
+        """The `Restaurant`s in the pixel.
+
+        Cached because the underlying rows never change.
+        """
         return list(
             db.session.scalars(
                 sa.select(db.Restaurant)
@@ -152,33 +155,35 @@ class Pixel(meta.Base):
         )
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.city.clear_map()` method.
+        """Discard the map of the `.grid.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.grid.city.clear_map()
         return self
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.grid.city.map`."""
         return self.grid.city.map
 
-    def draw(
+    def draw(  # pragma: no cover
         self,
         *,
         restaurants: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
-        """Draw the pixel on the `.grid.city.map`.
+        """Draw the pixel on the `.map`.
 
         Args:
-            restaurants: include the restaurants
-            order_counts: show the number of orders at a restaurant
+            restaurants: whether to include the `Restaurant`s
+            order_counts: whether to show the number of `Order`s per `Address`
 
         Returns:
-            `.grid.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         bounds = (
             (self.southwest.latitude, self.southwest.longitude),
@@ -202,8 +207,7 @@ class Pixel(meta.Base):
         marker.add_to(self.grid.city.map)
 
         if restaurants:
-            # Obtain all primary `Address`es in the city that host `Restaurant`s
-            # and are in the `self` `Pixel`
+            # All primary `Address`es in the pixel that host `Restaurant`s
             addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(
@@ -237,13 +241,13 @@ class Pixel(meta.Base):
                     tooltip = f"Restaurants {ids}"
 
                 if order_counts:
-                    # Calculate the number of orders for ALL restaurants ...
+                    # Count the `Order`s of all `Restaurant`s at the `address` ...
                     n_orders = db.session.execute(
                         sa.select(sa.func.count(db.Order.id))
                         .join(db.Address, db.Order.pickup_address_id == db.Address.id)
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
-                    # ... and adjust the size of the red dot on the `.map`
+                    # ... and size the dot on the `.map` accordingly
                     if n_orders >= 1000:
                         radius = 20
                     elif n_orders >= 500:

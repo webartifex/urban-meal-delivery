@@ -11,7 +11,7 @@ from velofy.db import meta
 
 
 class Courier(meta.Base):
-    """A courier working for the UDP."""
+    """A courier working for the platform."""
 
     __tablename__ = "couriers"
 
@@ -19,7 +19,7 @@ class Courier(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
@@ -29,19 +29,24 @@ class Courier(meta.Base):
         sa.Unicode(length=10),
         nullable=False,
     )
+    # The "speed" is measured in km/h,
+    # and the column keeps its name from the original data
     historic_speed: orm.Mapped[float] = orm.mapped_column(
         "speed",
         psql.DOUBLE_PRECISION,
         nullable=False,
     )
+    # The `capacity` of the courier's bag is measured in liters
     capacity: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
+    # The `pay` is measured in cents
     pay_per_hour: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
+    # The `pay` is measured in cents
     pay_per_order: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -75,5 +80,4 @@ class Courier(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}(#{self.id})>"

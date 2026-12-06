@@ -13,10 +13,10 @@ from velofy.db import meta
 
 
 class Restaurant(meta.Base):
-    """A restaurant selling meals on the UDP.
+    """A restaurant selling meals on the platform.
 
     In the historic dataset, a `Restaurant` may have changed its `Address`
-    throughout its life time. The ORM model only stores the current one,
+    throughout its lifetime. The ORM model only stores the current one,
     which in most cases is also the only one.
     """
 
@@ -26,7 +26,7 @@ class Restaurant(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
@@ -41,6 +41,7 @@ class Restaurant(meta.Base):
         nullable=False,
         index=True,
     )
+    # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -48,6 +49,8 @@ class Restaurant(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["address_id"],
             ["addresses.id"],
@@ -58,7 +61,8 @@ class Restaurant(meta.Base):
             "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
             name="realistic_estimated_prep_duration",
         ),
-        # Needed by a `ForeignKeyConstraint` in `Order`
+        # The foreign key in `Order` refers to this pair
+        # => An `Order` is picked up at its `.restaurant`'s `.address`
         sa.UniqueConstraint("id", "address_id"),
     )
 
@@ -70,48 +74,51 @@ class Restaurant(meta.Base):
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",
+        # Like `Address.orders_picked_up`, this sets `Order.pickup_address_id`
+        # => Silence the warning about the overlapping relationships
         overlaps="orders_picked_up,pickup_address",
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.name})>"
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.address.city.clear_map()` method.
+        """Discard the map of the `.address.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.address.city.clear_map()
         return self
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.address.city.map` object."""
+        """Alias of `.address.city.map`."""
         return self.address.city.map
 
-    def draw(
+    def draw(  # pragma: no cover
         self,
         *,
         customers: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
-        """Draw the restaurant on the `.address.city.map`.
+        """Draw the restaurant on the `.map`.
 
         By default, the restaurant's delivery locations are also shown.
 
         Args:
-            customers: show the restaurant's delivery locations
-            order_counts: show the number of orders at the delivery locations;
-                only useful if `customers=True`
+            customers: whether to show the restaurant's delivery locations
+            order_counts: whether to show the number of orders
+                at the delivery locations; only useful if `customers=True`
 
         Returns:
-            `.address.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         if customers:
             # Obtain all primary `Address`es in the city
-            # that received at least one delivery from `self`
+            # that received at least one delivery from the restaurant
             delivery_addresses = db.session.scalars(
                 sa.select(db.Address).where(
                     db.Address.id.in_(

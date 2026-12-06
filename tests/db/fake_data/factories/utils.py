@@ -15,7 +15,7 @@ def random_timespan(
     max_minutes=0,
     max_seconds=0,
 ):
-    """A randomized `timedelta` object between the specified arguments."""
+    """A randomized `timedelta` between the specified arguments."""
     total_min_seconds = min_hours * 3600 + min_minutes * 60 + min_seconds
     total_max_seconds = max_hours * 3600 + max_minutes * 60 + max_seconds
     return dt.timedelta(
@@ -27,6 +27,6 @@ def random_timespan(
 
 
 def early_in_the_morning():
-    """A randomized `datetime` object early in the morning."""
+    """A randomized `datetime` early in the morning."""
     early = dt.datetime(*test_config.DATE, 3, 0)
     return early + random_timespan(max_hours=2)

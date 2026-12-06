@@ -13,7 +13,7 @@ from velofy.db import meta
 
 
 class Order(meta.Base):
-    """An order by a `Customer` of the UDP."""
+    """An order by a `Customer` of the platform."""
 
     __tablename__ = "orders"
 
@@ -21,8 +21,9 @@ class Order(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
+    # Private because no code uses it
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
@@ -49,6 +50,7 @@ class Order(meta.Base):
         nullable=True,
         index=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -67,13 +69,14 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
 
-    # Price-related columns
+    # Price-related columns, measured in cents
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         nullable=False,
@@ -97,6 +100,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -106,16 +110,20 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
         nullable=True,
         index=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it;
+    # durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -137,6 +145,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -146,6 +155,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -155,11 +165,13 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -179,11 +191,14 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # The original data logged an issue with the courier's confirmation
+    # => `.pickup_at` tends to be late
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -192,6 +207,7 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -212,11 +228,14 @@ class Order(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
         index=True,
     )
+    # The original data logged an issue with the courier's confirmation
+    # => `.delivery_at` tends to be late
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
         nullable=True,
@@ -227,7 +246,7 @@ class Order(meta.Base):
         nullable=True,
     )
 
-    # Statistical columns
+    # Statistical columns, with distances in meters and speeds in km/h
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
@@ -243,6 +262,8 @@ class Order(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["customer_id"],
             ["customers.id"],
@@ -261,9 +282,9 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # This foreign key ensures that there is only
+        # one `.pickup_address` per `.restaurant`
         sa.ForeignKeyConstraint(
-            # This foreign key ensures that there is only
-            # one `.pickup_address` per `.restaurant`
             ["restaurant_id", "pickup_address_id"],
             ["restaurants.id", "restaurants.address_id"],
             onupdate="RESTRICT",
@@ -275,7 +296,8 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Needed by a `ForeignKeyConstraint` in `ReplayedOrder`
+        # The foreign key in `ReplayedOrder` refers to this pair
+        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
         sa.UniqueConstraint("id", "ad_hoc"),
         sa.CheckConstraint(
             """
@@ -521,6 +543,9 @@ class Order(meta.Base):
         back_populates="actual",
     )
 
+    def __repr__(self) -> str:
+        return f"<{self.__class__.__name__}(#{self.id})>"
+
     # Convenience properties
 
     @property
@@ -535,9 +560,9 @@ class Order(meta.Base):
 
     @property
     def corrected(self) -> bool:
-        """If any timestamp was corrected as compared to the original data."""
+        """Whether any timestamp was corrected compared to the original data."""
         return bool(
-            self.scheduled_delivery_at_corrected  # => Too much logic
+            self.scheduled_delivery_at_corrected
             or self.cancelled_at_corrected
             or self.restaurant_notified_at_corrected
             or self.restaurant_confirmed_at_corrected
@@ -553,9 +578,10 @@ class Order(meta.Base):
 
     @property
     def time_to_accept(self) -> dt.timedelta:
-        """Time until the `.courier` accepted the order.
+        """Time from dispatch until the `.courier` accepted the order.
 
-        This measures the time it took the UDP to notify the `.courier` after dispatch.
+        This includes the time the platform took
+        to notify the `.courier` and `.time_to_react`.
         """
         if not self.dispatch_at:
             msg = "dispatch_at is not set"
@@ -569,7 +595,7 @@ class Order(meta.Base):
     def time_to_react(self) -> dt.timedelta:
         """Time the `.courier` took to accept an order.
 
-        A subset of `.time_to_accept`.
+        Part of `.time_to_accept`.
         """
         if not self.courier_notified_at:
             msg = "courier_notified_at is not set"
@@ -768,11 +794,7 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
-    # Other Methods
-
-    def __repr__(self) -> str:
-        """Non-literal text representation."""
-        return f"<{self.__class__.__name__}(#{self.id})>"
+    # Other methods
 
     def draw(self) -> folium.Map:  # pragma: no cover
         """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.
@@ -781,7 +803,7 @@ class Order(meta.Base):
         triggers an API call to the Google Maps API and may result in costs.
 
         Returns:
-            `...city.map` for convenience in interactive usage
+            `Path.map` for convenience in interactive usage
         """
         path = db.Path.from_order(self)
 

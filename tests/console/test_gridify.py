@@ -18,7 +18,7 @@ def test_two_pixels_with_two_addresses(
     make_restaurant,
     make_order,
 ):
-    """Two `Address` objects in distinct `Pixel` objects.
+    """Two `Address`es in distinct `Pixel`s.
 
     This is roughly the same test case as
     `tests.db.test_grids.test_two_pixels_with_two_addresses`.

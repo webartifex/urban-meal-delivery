@@ -1,10 +1,10 @@
 """Provide package-wide configuration.
 
-This module provides utils to create new `Config` objects
-on the fly, mainly for testing and migrating!
+This module provides utils to create new `Config`s
+on the fly, mainly for testing and migrating.
 
 Within this package, use the `config` proxy at the package's top level
-to access the current configuration!
+to access the current configuration.
 """
 
 import datetime as dt
@@ -47,13 +47,13 @@ class Config:
     TIME_STEPS = (60,)
 
     # Training horizons (in full weeks) for the forecasting models
-    # => 7 and 8 weeks performed best in a previous study (note:4f79e8fa)
+    # => 7 and 8 weeks performed best according to our study
     TRAIN_HORIZONS = (7, 8)
 
     # The demand forecasting methods used in the simulations
     FORECASTING_METHODS = ("hets", "rtarima")
 
-    # Colors for the visualizations ins `folium`
+    # Colors for the visualizations in `folium`
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
     NEUTRAL_COLOR = "black"
@@ -61,8 +61,8 @@ class Config:
     # Implementation-specific settings
     # --------------------------------
 
-    DATABASE_URI = os.getenv("DATABASE_URI")
-    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY")
+    DATABASE_URI = os.getenv("DATABASE_URI", "")
+    GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
 
     # The PostgreSQL schema that holds the tables with the original data
     ORIGINAL_SCHEMA = os.getenv("ORIGINAL_SCHEMA") or "public"
@@ -73,10 +73,9 @@ class Config:
     ALEMBIC_TABLE = "alembic_version"
     ALEMBIC_TABLE_SCHEMA = "public"
 
-    R_LIBS_PATH = os.getenv("R_LIBS")
+    R_LIBS_PATH = os.getenv("R_LIBS", "")
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return "<configuration>"
 
 
@@ -92,14 +91,17 @@ class TestingConfig(Config):
     TESTING = True
 
     DATABASE_URI = os.getenv("DATABASE_URI_TESTING") or Config.DATABASE_URI
+
+    # Fall back to a random schema per test run
+    # => Test runs cannot collide in a shared database
     CLEAN_SCHEMA = os.getenv("CLEAN_SCHEMA_TESTING") or random_schema_name()
 
 
 def make_config(env: str = "production") -> Config:
-    """Create a new `Config` object.
+    """Create a new `Config`.
 
     Args:
-        env: either 'production' or 'testing'
+        env: either "production" or "testing"
 
     Returns:
         config: a namespace with all configurations
@@ -107,29 +109,30 @@ def make_config(env: str = "production") -> Config:
     Raises:
         ValueError: if `env` is not as specified
     """
-    config: Config  # otherwise mypy is confused
+    configs = {
+        "production": ProductionConfig,
+        "testing": TestingConfig,
+    }
 
-    if env.strip().lower() == "production":
-        config = ProductionConfig()
-    elif env.strip().lower() == "testing":
-        config = TestingConfig()
-    else:
-        msg = "Must be either 'production' or 'testing'"
-        raise ValueError(msg)
+    try:
+        config = configs[env.strip().lower()]()
+    except KeyError:
+        msg = 'Must be either "production" or "testing"'
+        raise ValueError(msg) from None
 
-    # pytest sets `TESTING` and fails all "db" tests without a database anyway
-    # => Warn only outside pytest
-    if config.DATABASE_URI is None and not os.getenv("TESTING"):
+    # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
+    # => Warn only outside `pytest`
+    if not config.DATABASE_URI and not os.getenv("TESTING"):
         warnings.warn(
-            "Bad configuration: no DATABASE_URI set in the environment",
+            'Bad configuration: No "DATABASE_URI" set in the environment',
             stacklevel=2,
         )
 
     # The R packages live in a project-local folder for isolation and reproducibility
     # => Its path must be set in the environment
-    if config.R_LIBS_PATH is None and not os.getenv("TESTING"):
+    if not config.R_LIBS_PATH and not os.getenv("TESTING"):
         warnings.warn(
-            "Bad configuration: no R_LIBS set in the environment",
+            'Bad configuration: No "R_LIBS" set in the environment',
             stacklevel=2,
         )
 

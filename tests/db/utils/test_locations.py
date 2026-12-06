@@ -13,7 +13,7 @@ ZONE = "31U"
 
 @pytest.fixture
 def location(address):
-    """A `Location` object based off the `address` fixture."""
+    """A `Location` based off the `address` fixture."""
     obj = utils.Location(address.latitude, address.longitude)
 
     assert obj.zone == ZONE  # sanity check
@@ -23,7 +23,7 @@ def location(address):
 
 @pytest.fixture
 def faraway_location():
-    """A `Location` object far away from the `location`."""
+    """A `Location` far away from the `location`."""
     obj = utils.Location(latitude=0, longitude=0)
 
     assert obj.zone != ZONE  # sanity check
@@ -33,7 +33,7 @@ def faraway_location():
 
 @pytest.fixture
 def origin(city):
-    """A `Location` object based off the one and only `city`."""
+    """A `Location` based off the one and only `city`."""
     obj = city.southwest
 
     assert obj.zone == ZONE  # sanity check
@@ -45,7 +45,7 @@ class TestSpecialMethods:
     """Test special methods in `Location`."""
 
     def test_create_utm_coordinates(self, location):
-        """Test instantiation of a new `Location` object."""
+        """Test instantiation of a new `Location`."""
         assert location is not None
 
     def test_text_representation(self, location):

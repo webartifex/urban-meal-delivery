@@ -77,7 +77,7 @@ def forecast_time_step():
     [arima.predict, ets.predict, extrapolate_season.predict],
 )
 class TestMakePredictions:
-    """Make predictions with `arima.predict()` and `ets.predict()`."""
+    """Make predictions with all three `predict()` functions."""
 
     def test_training_data_contains_nan_values(
         self,
@@ -101,7 +101,7 @@ class TestMakePredictions:
         vertical_no_demand,
         forecast_interval,
     ):
-        """Both `.predict()` return a `pd.DataFrame` with five columns."""
+        """All `predict()` functions return a `pd.DataFrame` with five columns."""
         result = func(
             training_ts=vertical_no_demand,
             forecast_interval=forecast_interval,
@@ -125,7 +125,7 @@ class TestMakePredictions:
     ):
         """Predicting a horizontal time series with no demand ...
 
-        ... returns a `pd.DataFrame` with five columns holding only `0.0` values.
+        ... returns `0.0` predictions and `0.0` or `NaN` confidence intervals.
         """
         predictions = func(
             training_ts=horizontal_no_demand,
@@ -145,7 +145,7 @@ class TestMakePredictions:
     ):
         """Predicting a vertical time series with no demand ...
 
-        ... returns a `pd.DataFrame` with five columns holding only `0.0` values.
+        ... returns `0.0` predictions and `0.0` or `NaN` confidence intervals.
         """
         predictions = func(
             training_ts=vertical_no_demand,
@@ -156,3 +156,45 @@ class TestMakePredictions:
         result = predictions.sum().sum()
 
         assert result == 0
+
+
+class TestExtrapolateSeason:
+    """Test the computation in `extrapolate_season.predict()`."""
+
+    def test_linear_trend_per_seasonal_lag(self):
+        """Extrapolate each seasonal lag along its own straight line.
+
+        Lag `lag` has the value `(lag + 1) * season` in each `season`
+        => The forecast for the next season is exactly `(lag + 1) * n_seasons`.
+        """
+        frequency, n_seasons = 3, 4
+
+        index = pd.date_range(
+            "2026-01-05 12:00",
+            periods=frequency * n_seasons,
+            freq="h",
+        )
+
+        values = [
+            (lag + 1) * season
+            for season in range(n_seasons)
+            for lag in range(frequency)
+        ]
+
+        training_ts = pd.Series(values, index=index, dtype=float)
+
+        forecast_interval = pd.date_range(
+            index[-1] + pd.Timedelta(hours=1),
+            periods=frequency,
+            freq="h",
+        )
+
+        result = extrapolate_season.predict(
+            training_ts=training_ts,
+            forecast_interval=forecast_interval,
+            frequency=frequency,
+        )
+
+        expected = [(lag + 1) * n_seasons for lag in range(frequency)]
+
+        assert list(result["prediction"]) == pytest.approx(expected)

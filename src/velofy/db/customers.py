@@ -12,7 +12,7 @@ from velofy.db import meta
 
 
 class Customer(meta.Base):
-    """A customer of the UDP."""
+    """A customer of the platform."""
 
     __tablename__ = "customers"
 
@@ -20,12 +20,8 @@ class Customer(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
-
-    def __repr__(self) -> str:
-        """Non-literal text representation."""
-        return f"<{self.__class__.__name__}(#{self.id})>"
 
     # Relationships
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
@@ -33,44 +29,50 @@ class Customer(meta.Base):
         back_populates="customer",
     )
 
+    def __repr__(self) -> str:
+        return f"<{self.__class__.__name__}(#{self.id})>"
+
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `...city.clear_map()` method.
+        """Discard the map of the city where the customer is.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.orders[0].pickup_address.city.clear_map()
         return self
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `...city.map` object."""
+        """Alias of `City.map` for the city where the customer is."""
         return self.orders[0].pickup_address.city.map
 
-    def draw(  # noqa:C901,PLR0912
+    def draw(  # noqa:C901,PLR0912  # pragma: no cover
         self,
         *,
         restaurants: bool = True,
-        order_counts: bool = False,  # pragma: no cover
+        order_counts: bool = False,
     ) -> folium.Map:
-        """Draw all the customer's delivery addresses on the `...city.map`.
+        """Draw all the customer's delivery addresses on the `.map`.
 
         By default, the pickup locations (= restaurants) are also shown.
 
         Args:
-            restaurants: show the pickup locations
-            order_counts: show both the number of pickups at the restaurants
-                and the number of deliveries at the customer's delivery addresses;
+            restaurants: whether to show the pickup locations
+            order_counts: whether to show both the number of pickups
+                at the restaurants and the number of deliveries
+                at the customer's delivery addresses;
                 the former is only shown if `restaurants=True`
 
         Returns:
-            `...city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         # Unlike a `Restaurant` after the data cleaning,
         # a `Customer` may have several delivery `Address`es
 
         # Obtain all primary `Address`es
-        # where at least one delivery was made to `self`
+        # where at least one delivery was made to the customer
         delivery_addresses = db.session.scalars(
             sa.select(db.Address).where(
                 db.Address.id.in_(

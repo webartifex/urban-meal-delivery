@@ -1,4 +1,8 @@
-"""Provide the ORM models and a connection to the database."""
+"""Provide the ORM models and a connection to the database.
+
+Importing this sub-package registers all models with `Base`,
+which `sqlalchemy` needs to resolve the relationships between them.
+"""
 
 from velofy.db.addresses import Address
 from velofy.db.addresses_addresses import Path

@@ -43,7 +43,7 @@ class TestSpecialMethods:
     """Test special methods in `Forecast`."""
 
     def test_create_forecast(self, forecast):
-        """Test instantiation of a new `Forecast` object."""
+        """Test instantiation of a new `Forecast`."""
         assert forecast is not None
 
     def test_text_representation(self, forecast):

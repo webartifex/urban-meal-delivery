@@ -1,9 +1,9 @@
 """Provide connection utils for the ORM layer.
 
-The `session` object is used as a global within the `velofy` package,
+The `session` is used as a global within the `velofy` package,
 like `db.session` in Flask-SQLAlchemy: It is a proxy to one session per thread.
-The engine and the session are only created on first use;
-so, importing the package does not require a database.
+The engine and the session are created only on first use.
+So, importing the package does not require a database.
 """
 
 import functools
@@ -12,13 +12,13 @@ import typing as t
 import sqlalchemy as sa
 from sqlalchemy import orm
 
-import velofy
+from velofy import config as pkg_config
 
 
 @functools.cache
 def get_engine() -> sa.Engine:
     """The engine for the configured `DATABASE_URI`, created on first use."""
-    return sa.create_engine(t.cast(str, velofy.config.DATABASE_URI))
+    return sa.create_engine(pkg_config.DATABASE_URI)
 
 
 # `scoped_session()` accepts any session factory but its stubs expect a `sessionmaker`

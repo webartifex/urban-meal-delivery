@@ -19,7 +19,7 @@ class OrderHistory:
     """
 
     def __init__(self, grid: db.Grid, time_step: int) -> None:
-        """Initialize a new `OrderHistory` object.
+        """Initialize a new `OrderHistory`.
 
         Args:
             grid: pixel grid used to aggregate orders spatially
@@ -31,7 +31,7 @@ class OrderHistory:
         self._grid = grid
         self._time_step = time_step
 
-        # Number of daily time steps must be a whole multiple of `time_step` length
+        # The service hours must split into whole `time_step`s
         n_daily_time_steps = (
             60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
         )
@@ -52,7 +52,8 @@ class OrderHistory:
     def totals(self) -> pd.DataFrame:
         """The order totals by `Pixel` and `.time_step`.
 
-        The returned object should not be mutated!
+        The returned `DataFrame` is the cached data itself.
+        So, it must not be mutated!
 
         Returns:
             order_totals: a one-column `DataFrame` with a `MultiIndex` of the
@@ -570,7 +571,7 @@ class OrderHistory:
         forecasting for an urban delivery platform", the best model is a function
         of the average daily demand (ADD) and the length of the training horizon.
 
-        For the paper check:
+        See:
             https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
             https://www.sciencedirect.com/science/article/pii/S1366554520307936
 
@@ -591,8 +592,8 @@ class OrderHistory:
             train_horizon=train_horizon,
         )
 
-        # For now, we only make forecasts with 7 and 8 weeks
-        # as the training horizon (note:4f79e8fa)
+        # Our study derived the rules below for 7 and 8 weeks only
+        # See: `TRAIN_HORIZONS` in `velofy.configuration`
         if train_horizon in {7, 8}:
             if add >= 10:  # = "high" or "medium demand"
                 return models.HorizontalETSModel(order_history=self)

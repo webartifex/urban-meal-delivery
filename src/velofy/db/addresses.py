@@ -17,7 +17,7 @@ from velofy.db import utils
 
 
 class Address(meta.Base):
-    """An address of a `Customer` or a `Restaurant` on the UDP."""
+    """An address of a `Customer` or a `Restaurant` on the platform."""
 
     __tablename__ = "addresses"
 
@@ -25,8 +25,9 @@ class Address(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=False,
+        autoincrement=False,  # because the IDs come from the original data
     )
+    # Duplicate entries of a place point to the earliest one (see `.is_primary`)
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         nullable=False,
@@ -55,7 +56,7 @@ class Address(meta.Base):
         index=True,
     )
     city_name: orm.Mapped[str] = orm.mapped_column(
-        "city",
+        "city",  # because `.city` is the relationship to `City`
         sa.Unicode(length=25),
         nullable=False,
     )
@@ -75,6 +76,8 @@ class Address(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["primary_id"],
             ["addresses.id"],
@@ -95,8 +98,10 @@ class Address(meta.Base):
             "-180 <= longitude AND longitude <= 180",
             name="longitude_between_180_degrees",
         ),
-        # Needed by a `ForeignKeyConstraint` in `AddressPixelAssociation`
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => An `Address` can only be in `Pixel`s of its own `.city`
         sa.UniqueConstraint("id", "city_id"),
+        # Covers the zip codes of the target cities Bordeaux, Lyon, and Paris
         sa.CheckConstraint(
             "30000 <= zip_code AND zip_code <= 99999",
             name="valid_zip_code",
@@ -129,17 +134,16 @@ class Address(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}({self.street} in {self.city_name})>"
 
     @sa_hybrid.hybrid_property
     def is_primary(self) -> bool:
-        """If an `Address` object is the earliest one entered at its location.
+        """Whether the `Address` is the earliest one entered at its place.
 
-        Street addresses may have been entered several times with different
-        versions/spellings of the street name and/or different floors.
+        Street `Address`es may have been entered several times with different
+        versions or spellings of the street name or different floors.
 
-        `.is_primary` indicates the first in a group of `Address` objects.
+        `.is_primary` indicates the first in a group of `Address`es.
         """
         return self.id == self.primary_id
 
@@ -147,13 +151,11 @@ class Address(meta.Base):
     def location(self) -> utils.Location:
         """The location of the address.
 
-        The returned `Location` object relates to `.city.southwest`.
+        The returned `Location` relates to `.city.southwest`.
 
-        See also the `.x` and `.y` properties that are shortcuts for
-        `.location.x` and `.location.y`.
+        `.x` and `.y` are aliases of `.location.x` and `.location.y`.
 
-        Implementation detail: This property is cached as none of the
-        underlying attributes to calculate the value are to be changed.
+        Cached because the underlying columns never change.
         """
         location = utils.Location(self.latitude, self.longitude)
         location.relate_to(self.city.southwest)
@@ -165,7 +167,7 @@ class Address(meta.Base):
 
         On the implied x-y plane, the `.city`'s southwest corner is the origin.
 
-        Shortcut for `.location.x`.
+        Alias of `.location.x`.
         """
         return self.location.x
 
@@ -175,22 +177,24 @@ class Address(meta.Base):
 
         On the implied x-y plane, the `.city`'s southwest corner is the origin.
 
-        Shortcut for `.location.y`.
+        Alias of `.location.y`.
         """
         return self.location.y
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.city.clear_map()` method.
+        """Discard the map of the `.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.city.clear_map()
         return self
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.city.map`."""
         return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
@@ -206,7 +210,7 @@ class Address(meta.Base):
             `.city.map` for convenience in interactive usage
         """
         defaults: dict[str, t.Any] = {
-            "color": f"{pkg_config.NEUTRAL_COLOR}",
+            "color": pkg_config.NEUTRAL_COLOR,
             "popup": f"{self.street}, {self.zip_code} {self.city_name}",
         }
         defaults.update(kwargs)

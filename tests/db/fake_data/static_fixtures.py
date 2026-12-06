@@ -7,7 +7,7 @@ from velofy import db
 
 @pytest.fixture
 def city_data():
-    """The data for the one and only `City` object as a `dict`."""
+    """The data for the one and only `City` as a `dict`."""
     return {
         "id": 1,
         "name": "Paris",
@@ -24,49 +24,49 @@ def city_data():
 
 @pytest.fixture
 def city(city_data):
-    """The one and only `City` object."""
+    """The one and only `City`."""
     return db.City(**city_data)
 
 
 @pytest.fixture
 def address(make_address):
-    """An `Address` object in the `city`."""
+    """An `Address` in the `city`."""
     return make_address()
 
 
 @pytest.fixture
 def courier(make_courier):
-    """A `Courier` object."""
+    """A `Courier`."""
     return make_courier()
 
 
 @pytest.fixture
 def customer(make_customer):
-    """A `Customer` object."""
+    """A `Customer`."""
     return make_customer()
 
 
 @pytest.fixture
 def restaurant(address, make_restaurant):
-    """A `Restaurant` object located at the `address`."""
+    """A `Restaurant` located at the `address`."""
     return make_restaurant(address=address)
 
 
 @pytest.fixture
 def order(make_order, restaurant):
-    """An ad-hoc `Order` object for the `restaurant`."""
+    """An ad-hoc `Order` for the `restaurant`."""
     return make_order(restaurant=restaurant)
 
 
 @pytest.fixture
 def pre_order(make_order, restaurant):
-    """A scheduled `Order` object for the `restaurant`."""
+    """A scheduled `Order` for the `restaurant`."""
     return make_order(restaurant=restaurant, scheduled=True)
 
 
 @pytest.fixture
 def replayed_order(make_replay_order, order):
-    """A `ReplayedOrder` object for the `restaurant`."""
+    """A `ReplayedOrder` for the `restaurant`."""
     return make_replay_order(order=order)
 
 
@@ -84,7 +84,7 @@ def pixel(grid):
 
 @pytest.fixture
 def simulation_data(city):
-    """The data for the one and only `ReplaySimulation` object as a `dict`."""
+    """The data for the one and only `ReplaySimulation` as a `dict`."""
     return {
         "id": 1,
         "city": city,
@@ -95,5 +95,5 @@ def simulation_data(city):
 
 @pytest.fixture
 def simulation(simulation_data):
-    """The one and only `ReplaySimulation` object."""
+    """The one and only `ReplaySimulation`."""
     return db.ReplaySimulation(**simulation_data)

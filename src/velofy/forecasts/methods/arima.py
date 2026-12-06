@@ -15,31 +15,31 @@ def predict(
     """Predict with an automatically chosen ARIMA model.
 
     Note: The function does not check if the `forecast_interval`
-    extends the `training_ts`'s interval without a gap!
+    extends the `training_ts`'s interval without a gap.
 
     Args:
         training_ts: past observations to be fitted
         forecast_interval: interval into which the `training_ts` is forecast;
-            its length becomes the step size `h` in the forecasting model in R
+            its length becomes the forecast horizon `h` in R
         frequency: frequency of the observations in the `training_ts`
-        seasonal_fit: if a seasonal ARIMA model should be fitted
+        seasonal_fit: whether to fit a seasonal ARIMA model
 
     Returns:
         predictions: point forecasts (i.e., the "prediction" column) and
-            confidence intervals (i.e, the four "low/high80/95" columns)
+            confidence intervals (i.e., the four "low/high80/95" columns)
 
     Raises:
         ValueError: if `training_ts` contains `NaN` values
     """
+    if training_ts.isna().any():
+        msg = "`training_ts` must not contain `NaN` values"
+        raise ValueError(msg)
+
     # Import R lazily => Code and tests not using it do not need R
     from velofy import init_r  # noqa:F401,PLC0415
 
     # Re-seed R every time it is used to ensure reproducibility
     robjects.r("set.seed(42)")
-
-    if training_ts.isna().any():
-        msg = "`training_ts` must not contain `NaN` values"
-        raise ValueError(msg)
 
     # Copy the data from Python to R
     robjects.globalenv["data"] = robjects.r["ts"](

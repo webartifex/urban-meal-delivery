@@ -1,5 +1,5 @@
-Urban Meal Delivery
-===================
+Velofy
+======
 
 .. toctree::
    :hidden:
@@ -18,8 +18,8 @@ residing in this `repository`_.
 Prerequisites
 -------------
 
-Only `git`_, `Python`_ 3.8 and `poetry`_ must be available.
-All other software is automatically installed (cf., next section).
+Only `git`_ and `uv`_ must be available.
+All other software, including `Python`_ itself, is automatically installed.
 
 
 Installation
@@ -31,27 +31,27 @@ It is *not* available on `PyPI`_ via `pip`_.
 
 .. code-block:: console
 
-   $ git clone ssh://git@git.webartifex.de/alexander/velofy.git
+   $ git clone https://code.webartifex.de/alexander/velofy.git
 
-Use `poetry`_ to install the package
+Use `uv`_ to install the package
 with its dependencies into a `virtual environment`_,
 which we also refer to as the **local** or the **develop** environment here.
 
 .. code-block:: console
 
-   $ poetry install
+   $ uv sync
 
 
 First Steps
 -----------
 
-Verify that the installation is in a good state by
-running the test suite and the code linters
+Verify that the installation is in a good state
+by running the test suite and the code linters
 via the automated task runner `nox`_.
 
-``poetry run`` executes whatever comes after it in the develop environment.
+``uv run`` executes whatever comes after it in the develop environment.
 If you have a project-independent `nox`_ installation available,
-you may drop the ``poetry run`` prefix.
+you may drop the ``uv run`` prefix.
 Otherwise, `nox`_ was installed as a develop dependency in the `virtual environment`_
 in the installation step above.
 
@@ -59,7 +59,7 @@ Run the default sessions in `nox`_:
 
 .. code-block:: console
 
-   $ [poetry run] nox
+   $ [uv run] nox
 
 `nox`_ provides many options.
 You can use them to choose among the different tasks you want to achieve.
@@ -88,8 +88,8 @@ You can use them to choose among the different tasks you want to achieve.
 .. _git: https://git-scm.com/
 .. _nox: https://nox.thea.codes/en/stable/
 .. _pip: https://pip.pypa.io/en/stable/
-.. _poetry: https://python-poetry.org/docs/
 .. _pypi: https://pypi.org/
 .. _python: https://docs.python.org/3/
 .. _repository: https://code.webartifex.de/alexander/velofy
+.. _uv: https://docs.astral.sh/uv/
 .. _virtual environment: https://docs.python.org/3/tutorial/venv.html

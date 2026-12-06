@@ -90,3 +90,157 @@ c18fc2ba59ed9286336da113604a98f423cbc32f
 
 # Put the `ruff` per-file ignores on separate lines
 47a22f9587f94fa5bc2705302a3e29dca3701dcf
+
+
+# Properly format (docs/index.rst)
+4b39de10398aa8f4f32be1716d243455984ce12c
+
+# Properly format (configuration.py)
+5a35b51cef36554a95f6e7c6aa4ef6287649590a
+
+# Properly rephrase (db/connection.py)
+dc8d405d20503d41d670a14195118c667c7836e1
+
+# Properly format (db/utils/locations.py)
+8f2c79d907c6fe1088c50592103ab0af9e37b15c
+
+# Properly rephrase (db/utils/locations.py)
+3ff5d70f8112f4c09080c3c98dc6663b2685ab80
+
+# Properly rephrase (db/utils/locations.py)
+66e950465f2a8c158164c6fb08fc2109893a5815
+
+# Properly format (db/utils/colors.py)
+5c0a9ef0fcc2ff97de231ffefc3fa8ea5999e2b2
+
+# Properly rephrase (db/addresses.py, db/addresses_addresses.py, db/cities.py, db/pixels.py)
+2b5e19d3815533e04b1d15e4a0519144b4dfe8b7
+
+# Properly rephrase (db/utils/locations.py)
+375f02a466d1aa832fffeb51177d7b5c1058fbff
+
+# Properly rephrase (db/cities.py)
+76311963e349f8027c93365d6fb787b4c653d08e
+
+# Properly rephrase (db/utils/locations.py)
+557fbdfe145885a5055165490f634e0e7ab6674a
+
+# Properly format (db/cities.py)
+53523c5e8020cc8b44a7981dd593a173d6b31f78
+
+# Properly format (db/cities.py)
+1a525f538e71b5b59c2226e617aa7789ea83088d
+
+# Properly rephrase (db/addresses.py)
+36dc405035f3accb839bee787d2e3017a5da23e8
+
+# Properly rephrase (db/addresses.py, db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
+e52883e6823d01cf67d30cb946f013758a2119f5
+
+# Properly rephrase (db/addresses.py, db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
+fb0ac53e02c4e95f8669d549ec275cca5d44cb57
+
+# Properly rephrase (configuration.py, db/addresses.py, db/addresses_addresses.py, db/addresses_pixels.py, db/cities.py, db/connection.py, db/forecasts.py, db/grids.py, db/pixels.py, forecasts/__init__.py, forecasts/models/__init__.py, forecasts/models/base.py, forecasts/timify.py, tests/config.py, tests/conftest.py, tests/console/test_gridify.py, tests/db/fake_data/factories/orders/ad_hoc.py, tests/db/fake_data/factories/orders/scheduled.py, tests/db/fake_data/factories/utils.py, tests/db/fake_data/fixture_makers.py, tests/db/fake_data/static_fixtures.py, tests/db/replay/test_orders.py, tests/db/replay/test_simulations.py, tests/db/test_addresses.py, tests/db/test_addresses_addresses.py, tests/db/test_addresses_pixels.py, tests/db/test_cities.py, tests/db/test_couriers.py, tests/db/test_customer.py, tests/db/test_forecasts.py, tests/db/test_grids.py, tests/db/test_orders.py, tests/db/test_pixels.py, tests/db/test_restaurants.py, tests/db/utils/test_locations.py, tests/forecasts/conftest.py, tests/forecasts/test_models.py, tests/forecasts/timify/test_aggregate_orders.py, tests/test_config.py)
+fe7510f8c2a46bc68785c430ba5cb481026e7ee7
+
+# Properly rephrase (db/addresses_addresses.py, db/addresses_pixels.py, db/utils/locations.py, forecasts/methods/decomposition.py, forecasts/models/__init__.py, forecasts/models/tactical/__init__.py, forecasts/timify.py)
+d974fd8db5a20b165b4f2e7062d6b7a7ab804106
+
+# Properly format (noxfile.py)
+81bf9aa496b46f24a3c2a8f104db702f51184ecb
+
+# Properly rephrase (noxfile.py)
+95d31ad15474c09f843b312dde16adb660ccdf8c
+
+# Properly rephrase (db/addresses_addresses.py)
+9b5ed097fa7586818bd44d6e582dcc789f73b297
+
+# Properly rephrase (db/addresses_addresses.py)
+f7c8a367082520e9d4ffa090d793c163f3fb6243
+
+# Properly rephrase (db/addresses_addresses.py)
+33aa622d562ccc4b491d2233fd686a3432e431b5
+
+# Properly format (db/addresses_addresses.py)
+302e2c9abb9783c051e4b2af2ba0d31d4e405fb8
+
+# Properly rephrase (db/addresses_addresses.py)
+b47b6cef125fc72bd0bb0efe2cafe3fbfe12197f
+
+# Properly rephrase (db/grids.py)
+a171a2a36759c2f0f80fe313866a14e32b776961
+
+# Properly format (db/grids.py)
+ceb0e9e07eee603ddabfa649ae78b7886b9c86ce
+
+# Properly rephrase (db/grids.py)
+39d7347addfdaabbd630ca4afd1fa54b65f49be7
+
+# Properly format (db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
+4efa2a83148bf6a3f1a2edcee9df92664660bb62
+
+# Properly rephrase (db/grids.py)
+cd615b511a0b9460bfaac1bcc875b76cbc69448a
+
+# Properly rephrase (db/pixels.py)
+e617a5e5c1869039b2cc82f04002aa3f1c91a6ee
+
+# Properly rephrase (db/pixels.py)
+4767f07717feaeb642eb5e0157908e9c51ff71d5
+
+# Properly rephrase (db/pixels.py)
+5a5aca2d135d38bdf3d72882cb7bfa04cea46c1b
+
+# Properly format (db/pixels.py)
+35dc2aa8a411bbf2151063dcd0958e173ab064b6
+
+# Properly rephrase (db/pixels.py)
+d7f35cf4bcc1cd3c060783af846e88ab8cdf9a2c
+
+# Properly rephrase (db/pixels.py)
+4f7640144679f97fd3ecadf6530e1ebb45c6e581
+
+# Properly rephrase (db/addresses_pixels.py)
+c5be06fb575ddd7f81a9f93900f5514615c99493
+
+# Properly format (db/customers.py, db/restaurants.py)
+f504b4461b31ca519d08703bbbf69274488fe03d
+
+# Properly rephrase (db/customers.py)
+e5914ded88156d5db28c6fa5a2b898ba6cb389a7
+
+# Properly rephrase (db/restaurants.py)
+3eade6a802d157c3e0bc8ecdbc1e2555a092eda5
+
+# Properly rephrase (db/restaurants.py)
+a5a1abf9ed7ee7586e0fca69283f5a2854166236
+
+# Properly format (db/customers.py)
+964cc7e796da97586b9e06b3a76bc1e3e124f952
+
+# Properly format (db/orders.py)
+7771d59f887ca57a1d1d9f70ea5fdd2aeaff30c9
+
+# Properly rephrase (db/orders.py)
+7ec4164c4a1c75a38b5134e2406f582410eeb0b4
+
+# Properly format (db/orders.py)
+c59ed7eaacc79ae06c104a842e06abd2286d6695
+
+# Properly rephrase (db/forecasts.py)
+f3dc12bf94c1dccafe0757cdb5fe686277b5c8d7
+
+# Properly rephrase (db/replay/simulations.py)
+81f451296c55d1fed1ed651e1906174466cbda6a
+
+# Properly rephrase (db/replay/orders.py)
+f41563c59f88e884643013cfc6f5eec3d8aedaf8
+
+# Properly rephrase (forecasts/__init__.py)
+ff535fc51ff981c665166f09e8b2a26aeba6fd59
+
+# Properly rephrase (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/extrapolate_season.py)
+08b14fa478c9b67e49a7096b8bb27a0fe3c1e2cd
+
+# Properly rephrase (forecasts/methods/decomposition.py)
+1189031e621db3587d91b3ccd3d0f8c91e749400

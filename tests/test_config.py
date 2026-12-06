@@ -12,7 +12,7 @@ envs = ["production", "testing"]
 
 @pytest.mark.parametrize("env", envs)
 def test_config_repr(env):
-    """Config objects have the text representation '<configuration>'."""
+    """`Config`s have the text representation "<configuration>"."""
     config = configuration.make_config(env)
 
     assert str(config) == "<configuration>"
@@ -20,7 +20,7 @@ def test_config_repr(env):
 
 def test_invalid_config():
     """There are only 'production' and 'testing' configurations."""
-    with pytest.raises(ValueError, match="'production' or 'testing'"):
+    with pytest.raises(ValueError, match='"production" or "testing"'):
         configuration.make_config("invalid")
 
 
@@ -70,7 +70,7 @@ def test_no_database_uri_set_without_testing_env_var(env, monkeypatch):
     # Prevent that a warning is emitted for a missing `R_LIBS_PATH`
     monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", ".cache/r_libs")
 
-    with pytest.warns(UserWarning, match="no DATABASE_URI"):
+    with pytest.warns(UserWarning, match='No "DATABASE_URI"'):
         configuration.make_config(env)
 
 
@@ -123,7 +123,7 @@ def test_no_r_libs_path_set_without_testing_env_var(env, monkeypatch):
     uri = "postgresql://user:password@localhost/db"
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
 
-    with pytest.warns(UserWarning, match="no R_LIBS"):
+    with pytest.warns(UserWarning, match='No "R_LIBS"'):
         configuration.make_config(env)
 
 

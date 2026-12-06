@@ -10,6 +10,7 @@ By default, `uv run nox` runs the sessions that assure code quality:
 
 Further sessions run on demand with `uv run nox -s <session>`:
 
+- "test-fast": Run the test suite without the `alembic` migrations
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
@@ -49,7 +50,8 @@ def nested_defaultdict() -> collections.defaultdict[str, t.Any]:
     but always returns an empty `dict`ionary instead.
     This behavior occurs recursively.
 
-    Adjusted from: https://stackoverflow.com/a/8702435
+    Adjusted from:
+        https://stackoverflow.com/a/8702435
     """
     return collections.defaultdict(nested_defaultdict)
 
@@ -104,7 +106,7 @@ SCRIPTS_LOCATION = "scripts/"
 
 TESTS_LOCATION = "tests/"
 
-# Packages the "test" and "test-types" sessions need to run the test suite
+# Packages `run_pytest()` installs for the test suite
 TEST_DEPENDENCIES = (
     # The tests import `velofy`, so it and its dependencies must be installed
     ".",  # => A non-editable copy as it would really be installed
@@ -115,6 +117,16 @@ TEST_DEPENDENCIES = (
     "pytest-cov",
     "pytest-env",
     "pytest-mock",
+)
+
+# Arguments the "test" and "test-fast" sessions pass to `pytest` by default
+TEST_DEFAULT_ARGS = (
+    # See "[tool.coverage]" in pyproject.toml for the branch coverage,
+    # the report format, and the mapping to src/
+    "--cov",
+    "--no-cov-on-fail",
+    "--cov-fail-under=100",
+    TESTS_LOCATION,
 )
 
 # Locations that `mypy` and `pyright` always check as a whole
@@ -297,22 +309,31 @@ def test_code(session: nox.Session) -> None:
     is executed and succeeds only with 100% coverage.
     Otherwise, they are forwarded to `pytest`.
     """
-    start(session)
-
-    install_pinned(session, *TEST_DEPENDENCIES)
-
-    session.run("pytest", "--version")
-
-    pytest_default_args = (
-        # See "[tool.coverage]" in pyproject.toml for the branch coverage,
-        # the report format, and the mapping to src/
-        "--cov",
-        "--no-cov-on-fail",
-        "--cov-fail-under=100",
-        TESTS_LOCATION,
+    run_pytest(
+        session,
+        *(session.posargs or TEST_DEFAULT_ARGS),
     )
 
-    session.run("pytest", *(session.posargs or pytest_default_args))
+
+@nox.session(name="test-fast", python=MAIN_PYTHON)
+def test_code_fast(session: nox.Session) -> None:
+    """Run the test suite without the `alembic` migrations.
+
+    The database tests run only against `MetaData.create_all()`,
+    which roughly halves their number => Not for the CI.
+
+    Locally, this saves about a third of the run time.
+
+    Extra arguments are forwarded to `pytest`.
+    """
+    # Must match the "sequentially" param of `db_connection` in tests/conftest.py
+    # => Otherwise, `-k` deselects nothing, and the entire test suite runs
+    run_pytest(
+        session,
+        "-k",
+        "not sequentially",
+        *(session.posargs or TEST_DEFAULT_ARGS),
+    )
 
 
 @nox.session(name="test-docstrings", python=MAIN_PYTHON)
@@ -351,15 +372,14 @@ def test_types(session: nox.Session) -> None:
 
     Extra arguments are forwarded to `pytest`.
     """
-    start(session)
-
-    install_pinned(session, *TEST_DEPENDENCIES, "typeguard")
-
     # Make tests/__init__.py install the import hook for `typeguard`
     session.env["TYPEGUARD"] = "true"
 
-    session.run("pytest", "--version")
-    session.run("pytest", *(session.posargs or (TESTS_LOCATION,)))
+    run_pytest(
+        session,
+        *(session.posargs or (TESTS_LOCATION,)),
+        extra_dependencies=("typeguard",),
+    )
 
 
 # This is a separate session on purpose
@@ -433,8 +453,10 @@ def audit_pinned_dependencies(session: nox.Session) -> None:
 
     The dependencies are all those pinned in the uv.lock file.
 
-    `pip-audit` uses the Python Packaging Advisory Database,
-    see https://github.com/pypa/advisory-database for details.
+    `pip-audit` uses the Python Packaging Advisory Database.
+
+    See:
+        https://github.com/pypa/advisory-database
     """
     do_not_accept_arguments(session)
     do_not_reuse(session)  # Explicit guard in case `reuse_venv=False` above is removed
@@ -834,6 +856,24 @@ def skip_install(session: nox.Session) -> bool:
     no_install = session._runner.global_config.no_install  # noqa:SLF001
     venv_reused = session.virtualenv._reused  # noqa:SLF001
     return bool(no_install and venv_reused)
+
+
+def run_pytest(
+    session: nox.Session,
+    *pytest_args: str,
+    extra_dependencies: tuple[str, ...] = (),
+) -> None:
+    """Install the `TEST_DEPENDENCIES` and run `pytest` with `pytest_args`."""
+    start(session)
+
+    install_pinned(
+        session,
+        *TEST_DEPENDENCIES,
+        *extra_dependencies,
+    )
+
+    session.run("pytest", "--version")
+    session.run("pytest", *pytest_args)
 
 
 if MAIN_PYTHON not in SUPPORTED_PYTHONS:

@@ -8,7 +8,7 @@ class Location:
 
     WGS84:
         - "conventional" system with latitude-longitude pairs
-        - assumes earth is a sphere and models the location in 3D
+        - models earth as an ellipsoid in 3D
 
     UTM:
         - the Universal Transverse Mercator system
@@ -16,7 +16,7 @@ class Location:
         - can be used for visualizations and calculations directly
         - distances are in meters
 
-    Further info how WGS84 and UTM are related:
+    See:
         https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system
     """
 
@@ -37,12 +37,10 @@ class Location:
         self._normalized_northing: int | None = None
 
     def __repr__(self) -> str:
-        """A non-literal text representation in the UTM system.
-
-        Convention is {ZONE} {EASTING} {NORTHING}.
+        """Show the UTM coordinates.
 
         Returns:
-            text representation in the UTM system
+            the zone, the easting, and the northing as text
 
         Example:
             >>> Location(43.6532, -79.3832)
@@ -91,14 +89,19 @@ class Location:
         """The UTM zone of the location as the zone number and the band."""
         return self._zone, self._band
 
-    # Explicitly unhashable, the default for classes defining only `__eq__()`
+    # Implied by `__eq__()` => Stated for readers and linters
     __hash__ = None  # type: ignore[assignment]
 
     def __eq__(self, other: object) -> bool:
-        """Check if two `Location` objects are the same location."""
+        """Compare the UTM coordinates.
+
+        Locations in different zones raise a `ValueError`.
+        """
         if not isinstance(other, Location):
             return NotImplemented
 
+        # Eastings and northings of different zones are not comparable
+        # => Fail loudly
         if self.zone != other.zone:
             msg = "locations must be in the same zone, including the band"
             raise ValueError(msg)
@@ -130,14 +133,14 @@ class Location:
         return self._normalized_northing
 
     def relate_to(self, other: Location) -> None:
-        """Make the origin in the lower-left corner relative to `other`.
+        """Use `other` as the origin of `.x` and `.y`.
 
         The `.x` and `.y` properties are the `.easting` and `.northing` values
         of `self` minus the ones from `other`. So, `.x` and `.y` make up a
         Cartesian coordinate system where the `other` origin is `(0, 0)`.
 
         To prevent semantic errors in calculations based on the `.x` and `.y`
-        properties, the `other` origin may only be set once!
+        properties, the `other` origin may only be set once.
         """
         if self._normalized_easting is not None:
             msg = "the `other` origin may only be set once"

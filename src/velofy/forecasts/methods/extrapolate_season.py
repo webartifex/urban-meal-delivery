@@ -17,13 +17,13 @@ def predict(
     day of the week (i.e., same seasonal lag).
 
     Note: The function does not check if the `forecast_interval`
-    extends the `training_ts`'s interval without a gap!
+    extends the `training_ts`'s interval without a gap.
 
     Args:
         training_ts: past observations to be fitted;
             assumed to be a seasonal component after time series decomposition
         forecast_interval: interval into which the `training_ts` is forecast;
-            its length becomes the numbers of time steps to be forecast
+            its length becomes the number of time steps to be forecast
         frequency: frequency of the observations in the `training_ts`
 
     Returns:
@@ -46,7 +46,7 @@ def predict(
     for lag in range(frequency):
         # Obtain all `observations` of the same seasonal lag
         # and fit a straight line through them (= `trend`)
-        observations = training_ts[slice(lag, 999_999_999, frequency)]
+        observations = training_ts.iloc[lag::frequency]
         trend = observations - tsa.detrend(observations)
 
         # Create a point forecast by linear extrapolation

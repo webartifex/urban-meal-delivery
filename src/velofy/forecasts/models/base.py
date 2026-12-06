@@ -109,7 +109,7 @@ class ForecastingModelABC(abc.ABC):
         db.session.add_all(forecasts)
         db.session.commit()
 
-        # The one `Forecast` object asked for must be in `forecasts`
+        # The one `Forecast` asked for must be in `forecasts`
         # if the concrete `*Model.predict()` method works correctly; ...
         for forecast in forecasts:
             if forecast.start_at == predict_at:

@@ -200,7 +200,7 @@ source = ["velofy"]
 
 
 [tool.flake8]
-# See: https://flake8.pycqa.org/en/latest/user/configuration.html
+# See: https://flake8.pycqa.org/en/stable/user/configuration.html
 
 # Include error classes only explicitly
 # to avoid forward compatibility issues
@@ -326,10 +326,12 @@ extend-ignore = [
     "A003",
     # Too long line => Duplicate with E501
     "B950",
+    # Dunder methods have fixed meanings => They need no docstrings
+    "D105",
     # PEP 257 documents the arguments of `__init__()` in its own docstring
     "DOC301",
     # Comply with black's style
-    # See: https://github.com/psf/black/blob/master/docs/compatible_configs.md#flake8
+    # See: https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#flake8
     "E203", "W503",
     # `ruff`'s FBT003 does this better, as it allows builtins like `setattr()`
     "FBT003",
@@ -367,7 +369,7 @@ per-file-ignores = [
 max-complexity = 10
 
 # Comply with black's style
-# See: https://github.com/psf/black/blob/master/docs/the_black_code_style.md#line-length
+# See: https://black.readthedocs.io/en/stable/the_black_code_style/current_style.html#line-length
 max-line-length = 88
 
 # Preview the code lines that cause errors
@@ -413,7 +415,7 @@ lines_after_imports = 2
 remove_redundant_aliases = true
 
 # Comply with black's style
-# See: https://github.com/psf/black/blob/master/docs/compatible_configs.md#isort
+# See: https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#isort
 ensure_newline_before_comments = true
 force_grid_wrap = 0
 include_trailing_comma = true
@@ -703,6 +705,8 @@ select = [
 extend-ignore = [
     # Let the formatter handle trailing commas
     "COM812",
+    # Dunder methods have fixed meanings => They need no docstrings
+    "D105",
     # Thresholds like the ones in the maps read better as literals
     "PLR2004",
     # Let's not do `@pytest.mark.no_cover()` instead of `@pytest.mark.no_cover`

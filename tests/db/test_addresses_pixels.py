@@ -1,12 +1,8 @@
 """Test the ORM's `AddressPixelAssociation` model.
 
-Implementation notes:
-    The test suite has 100% coverage without the test cases in this module.
-    That is so as the `AddressPixelAssociation` model is imported into the
-    `velofy.db` namespace so that the `Address` and `Pixel` models
-    can find it upon initialization. Yet, none of the other unit tests run any
-    code associated with it. Therefore, we test it here as non-e2e tests and do
-    not measure its coverage.
+Only `TestHybrids` counts towards the coverage.
+Importing `velofy.db` already runs the model's definition.
+Its `hybrid`s are the only code that needs a test to run.
 """
 
 import pytest
@@ -27,7 +23,7 @@ class TestSpecialMethods:
     """Test special methods in `AddressPixelAssociation`."""
 
     def test_create_an_address_pixel_association(self, assoc):
-        """Test instantiation of a new `AddressPixelAssociation` object."""
+        """Test instantiation of a new `AddressPixelAssociation`."""
         assert assoc is not None
 
 
@@ -82,7 +78,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database
-        stmt = sa.insert(db.AddressPixelAssociation).values(
+        stmt = sa.insert(db.AddressPixelAssociation.__table__).values(
             address_id=address.id,
             city_id=999,
             grid_id=pixel.grid.id,
@@ -103,7 +99,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise SQLAlchemy figures out
         # that something is wrong before any query is sent to the database
-        stmt = sa.insert(db.AddressPixelAssociation).values(
+        stmt = sa.insert(db.AddressPixelAssociation.__table__).values(
             address_id=address.id,
             city_id=address.city.id,
             grid_id=999,
@@ -143,3 +139,53 @@ class TestConstraints:
 
         with pytest.raises(sa_exc.IntegrityError, match="duplicate key value"):
             db_session.commit()
+
+
+@pytest.mark.db
+class TestHybrids:
+    """Test the read-only `hybrid`s in the `AddressPixelAssociation`."""
+
+    def test_city_id_is_copied_from_the_address(self, db_session, assoc):
+        """Read `.city_id` on an instance.
+
+        `sqlalchemy` copies it from the `.address` when flushing.
+        """
+        db_session.add(assoc)
+        db_session.commit()
+
+        assert assoc.city_id == assoc.address.city.id
+
+    def test_grid_id_is_copied_from_the_pixel(self, db_session, assoc):
+        """Read `.grid_id` on an instance.
+
+        `sqlalchemy` copies it from the `.pixel` when flushing.
+        """
+        db_session.add(assoc)
+        db_session.commit()
+
+        assert assoc.grid_id == assoc.pixel.grid.id
+
+    @pytest.mark.parametrize("attribute", ["city_id", "grid_id"])
+    def test_cannot_be_set(self, assoc, attribute):
+        """Set a `hybrid` on an instance.
+
+        Without a setter, this raises an `AttributeError`.
+        """
+        with pytest.raises(AttributeError):
+            setattr(assoc, attribute, 1)
+
+    def test_filter_by_city_id(self, db_session, assoc):
+        """Use `.city_id` in a query.
+
+        On the class, `._city_id_expression()` provides the column.
+        """
+        db_session.add(assoc)
+        db_session.commit()
+
+        results = db_session.scalars(
+            sa.select(db.AddressPixelAssociation).where(
+                db.AddressPixelAssociation.city_id == assoc.address.city.id,
+            ),
+        ).all()
+
+        assert assoc in results

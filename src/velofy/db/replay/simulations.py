@@ -1,4 +1,4 @@
-"""Provide the ORM's `ReplaySimulation` model for the replay simulations."""
+"""Provide the ORM's `ReplaySimulation` model."""
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -8,7 +8,7 @@ from velofy.db import meta
 
 
 class ReplaySimulation(meta.Base):
-    """A simulation of the UDP's routing given a strategy ...
+    """A simulation of the platform's routing given a strategy ...
 
     ... for the orders as they arrived in reality.
     """
@@ -19,7 +19,7 @@ class ReplaySimulation(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
@@ -39,13 +39,15 @@ class ReplaySimulation(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["city_id"],
             ["cities.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # A `.strategy` can be replayed several times per `.city`
+        # Each replay of a `.strategy` in a `.city` has its own `.run`
         sa.UniqueConstraint("city_id", "strategy", "run"),
         sa.CheckConstraint("run >= 0", name="run_is_a_count"),
     )
@@ -61,6 +63,5 @@ class ReplaySimulation(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         cls = self.__class__.__name__
         return f"<{cls}({self.strategy} #{self.run} in city #{self.city_id})>"

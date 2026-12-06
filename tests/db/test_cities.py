@@ -11,7 +11,7 @@ class TestSpecialMethods:
     """Test special methods in `City`."""
 
     def test_create_city(self, city):
-        """Test instantiation of a new `City` object."""
+        """Test instantiation of a new `City`."""
         assert city is not None
 
     def test_text_representation(self, city):

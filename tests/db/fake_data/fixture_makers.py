@@ -12,7 +12,7 @@ def make_address(city):
     factories.AddressFactory.reset_sequence(1)
 
     def func(**kwargs):
-        """Create an `Address` object in the `city`."""
+        """Create an `Address` in the `city`."""
         address = factories.AddressFactory.build(**kwargs)
 
         city.addresses.append(address)
@@ -29,7 +29,7 @@ def make_courier():
     factories.CourierFactory.reset_sequence(1)
 
     def func(**kwargs):
-        """Create a new `Courier` object."""
+        """Create a new `Courier`."""
         return factories.CourierFactory.build(**kwargs)
 
     return func
@@ -42,7 +42,7 @@ def make_customer():
     factories.CustomerFactory.reset_sequence(1)
 
     def func(**kwargs):
-        """Create a new `Customer` object."""
+        """Create a new `Customer`."""
         return factories.CustomerFactory.build(**kwargs)
 
     return func
@@ -55,7 +55,7 @@ def make_restaurant(make_address):
     factories.RestaurantFactory.reset_sequence(1)
 
     def func(address=None, **kwargs):
-        """Create a new `Restaurant` object.
+        """Create a new `Restaurant`.
 
         If no `address` is provided, a new `Address` is created.
         """
@@ -78,7 +78,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
     factories.AdHocOrderFactory.reset_sequence(1)
 
     def func(*, scheduled=False, restaurant=None, courier=None, **kwargs):
-        """Create a new `Order` object.
+        """Create a new `Order`.
 
         Each `Order` is made by a new `Customer` with a unique `Address` for delivery.
 
@@ -123,7 +123,7 @@ def make_replay_order(make_order, simulation):
     factories.ReplayedOrderFactory.reset_sequence(1)
 
     def func(*, scheduled=False, order=None, **kwargs):
-        """Create a new `ReplayedOrder` object.
+        """Create a new `ReplayedOrder`.
 
         Each `ReplayOrder` is made by a new `Customer` with a unique `Address`.
 

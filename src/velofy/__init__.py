@@ -6,7 +6,7 @@ Example:
     True
 """
 
-# The config object must come before all other project-internal imports
+# `velofy.db` reads `config` at import time => It must come first
 from velofy.configuration import config  # isort:skip
 
 from importlib import metadata as _metadata

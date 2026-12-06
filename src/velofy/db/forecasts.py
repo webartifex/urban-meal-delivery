@@ -14,7 +14,10 @@ from velofy.db import meta
 
 
 class Forecast(meta.Base):
-    """A demand forecast for a `.pixel` and `.time_step` pair.
+    """A demand forecast for a `.pixel` at a `.start_at`.
+
+    The `.time_step`, `.train_horizon`, and `.model`
+    complete the forecasting setting.
 
     This table is denormalized on purpose to keep things simple. In particular,
     the `.model` and `.actual` hold redundant values.
@@ -26,7 +29,7 @@ class Forecast(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
@@ -37,10 +40,12 @@ class Forecast(meta.Base):
         sa.DateTime,
         nullable=False,
     )
+    # The length of a time step is measured in minutes
     time_step: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
+    # The length of the training horizon is measured in weeks
     train_horizon: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
@@ -49,20 +54,20 @@ class Forecast(meta.Base):
         sa.Unicode(length=20),
         nullable=False,
     )
-    # The actual order counts are stored for convenient retrieval
-    # => A `UniqueConstraint` below keeps the redundant values consistent
+    # The actual order counts are stored redundantly for convenient retrieval
+    # => Nothing keeps them consistent across the `.model`s
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
     )
-    # Raw `.prediction`s are stored as `float`s (possibly negative)
-    # => They are rounded on the fly if required
+    # `.prediction`s are stored as `float`s with 5 decimals, possibly negative
+    # => They are rounded to whole orders on the fly if required
     prediction: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
-    # but they may be nullable as some methods do not calculate them
+    # but are `NULL` if a method does not calculate them
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
         nullable=True,
@@ -82,6 +87,8 @@ class Forecast(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["pixel_id"],
             ["pixels.id"],
@@ -181,7 +188,6 @@ class Forecast(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         cls = self.__class__.__name__
         return (
             f"<{cls}: {self.prediction} for pixel #{self.pixel_id} at {self.start_at}>"
@@ -196,17 +202,17 @@ class Forecast(meta.Base):
         model: str,
         data: pd.DataFrame,
     ) -> list[t.Self]:
-        """Convert results from the forecasting `*Model`s into `Forecast` objects.
+        """Convert results from the forecasting `*Model`s into `Forecast`s.
 
         This is an alternative constructor method.
 
         Background: The functions in `velofy.forecasts.methods`
-        return `pd.Dataframe`s with "start_at" (i.e., `pd.Timestamp` objects)
+        return `pd.DataFrame`s with "start_at" (i.e., `pd.Timestamp`s)
         values in the index and five columns "prediction", "low80", "high80",
-        "low95", and "high95" with `np.float` values. The `*Model.predict()`
+        "low95", and "high95" with `np.float64` values. The `*Model.predict()`
         methods in `velofy.forecasts.models` then add an "actual"
-        column. This constructor converts these results into ORM models.
-        Also, the `np.float` values are cast as plain `float` ones as
+        column. This constructor converts these results into `Forecast`s.
+        Also, the `np.float64` values are cast as plain `float` ones as
         otherwise SQLAlchemy and the database would complain.
 
         Args:
@@ -214,11 +220,11 @@ class Forecast(meta.Base):
             time_step: length of one time step in minutes
             train_horizon: length of the training horizon in weeks
             model: name of the forecasting model
-            data: a `pd.Dataframe` as described above (i.e.,
+            data: a `pd.DataFrame` as described above (i.e.,
                 with the six columns holding `float`s)
 
         Returns:
-            forecasts: the `data` as `Forecast` objects
+            forecasts: the `data` as `Forecast`s
         """
         forecasts = []
 

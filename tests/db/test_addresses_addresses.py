@@ -12,7 +12,7 @@ from velofy.db import utils
 
 @pytest.fixture
 def another_address(make_address):
-    """Another `Address` object in the `city`."""
+    """Another `Address` in the `city`."""
     return make_address()
 
 
@@ -45,7 +45,7 @@ class TestSpecialMethods:
     """Test special methods in `Path`."""
 
     def test_create_an_address_address_association(self, path):
-        """Test instantiation of a new `Path` object."""
+        """Test instantiation of a new `Path`."""
         assert path is not None
 
 
@@ -633,7 +633,7 @@ class TestSyncWithGoogleMaps:
         monkeypatch.setattr(gm.Client, "directions", directions)
 
     def test_sync_instances_with_google_maps(self, path):
-        """Call the method for a `Path` object without Google data."""
+        """Call the method for a `Path` without Google data."""
         path.bicycle_distance = None
         path.bicycle_duration = None
         path._directions = None
@@ -645,7 +645,7 @@ class TestSyncWithGoogleMaps:
         assert path._directions is not None
 
     def test_repeated_sync_instances_with_google_maps(self, path):
-        """Call the method for a `Path` object with Google data.
+        """Call the method for a `Path` with Google data.
 
         That call should immediately return without changing any data.
 

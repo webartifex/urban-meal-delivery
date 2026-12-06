@@ -14,7 +14,7 @@ class Grid(meta.Base):
     """A grid of `Pixel`s to partition a `City`.
 
     A grid is characterized by the uniform size of the `Pixel`s it contains.
-    That is configures via the `Grid.side_length` attribute.
+    That size is configured via `.side_length`.
     """
 
     __tablename__ = "grids"
@@ -23,7 +23,7 @@ class Grid(meta.Base):
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         primary_key=True,
-        autoincrement=True,
+        autoincrement=True,  # because `velofy` creates the rows
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
@@ -36,16 +36,18 @@ class Grid(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["city_id"],
             ["cities.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Grid`, characterized by its `.side_length`,
-        # may only exists once for a given `.city`
+        # A `.city` has at most one `Grid` per `.side_length`
         sa.UniqueConstraint("city_id", "side_length"),
-        # Needed by a `ForeignKeyConstraint` in `address_pixel_association`
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => A `Grid` only holds `Address`es of its own `.city`
         sa.UniqueConstraint("id", "city_id"),
     )
 
@@ -60,10 +62,8 @@ class Grid(meta.Base):
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}: {self.pixel_area} sqr. km>"
 
-    # Convenience properties
     @property
     def pixel_area(self) -> float:
         """The area of a `Pixel` on the grid in square kilometers."""
@@ -74,12 +74,12 @@ class Grid(meta.Base):
         """Create a fully populated `Grid` for a `city`.
 
         The `Grid` contains only `Pixel`s that have at least one
-        `Order.pickup_address`. `Address` objects outside the `.city`'s
+        `Order.pickup_address`. `Address`es outside the `city`'s
         viewport are discarded.
 
         Args:
-            city: city for which the grid is created
-            side_length: the length of a square `Pixel`'s side
+            city: to create the grid for
+            side_length: of a square `Pixel` in meters
 
         Returns:
             grid: including `grid.pixels` with the associated `city.addresses`
@@ -116,40 +116,45 @@ class Grid(meta.Base):
 
             # Determine which `pixel` the `address` belongs to ...
             n_x, n_y = address.x // side_length, address.y // side_length
-            # ... and create a new `Pixel` object if necessary
+            # ... and create a new `Pixel` if necessary
             if (n_x, n_y) not in pixels:
                 pixels[(n_x, n_y)] = db.Pixel(n_x=n_x, n_y=n_y)
                 grid.pixels.append(pixels[(n_x, n_y)])
 
             pixel = pixels[(n_x, n_y)]
 
-            assoc = db.AddressPixelAssociation(address=address, pixel=pixel)
+            # Only appending to `.addresses`
+            # cascades the `assoc`iation into the `session`
+            # => Passing `pixel=pixel` as well would add it to `.addresses` twice
+            assoc = db.AddressPixelAssociation(address=address)
             pixel.addresses.append(assoc)
 
         return grid
 
     def clear_map(self) -> t.Self:  # pragma: no cover
-        """Shortcut to the `.city.clear_map()` method.
+        """Discard the map of the `.city`.
+
+        Delegates to `City.clear_map()`.
 
         Returns:
             self: enabling method chaining
-        """  # noqa:D402
+        """
         self.city.clear_map()
         return self
 
     @property  # pragma: no cover
     def map(self) -> folium.Map:
-        """Shortcut to the `.city.map` object."""
+        """Alias of `.city.map`."""
         return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
-        """Draw all pixels in the grid.
+        """Draw all `Pixel`s in the grid.
 
         Args:
             **kwargs: passed on to `Pixel.draw()`
 
         Returns:
-            `.city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         for pixel in self.pixels:
             pixel.draw(**kwargs)

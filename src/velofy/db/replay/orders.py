@@ -1,4 +1,4 @@
-"""Provide the ORM's `ReplayedOrder` model for the replay simulations."""
+"""Provide the ORM's `ReplayedOrder` model."""
 
 import datetime as dt
 
@@ -10,7 +10,7 @@ from velofy.db import meta
 
 
 class ReplayedOrder(meta.Base):
-    """A simulated order by a `Customer` of the UDP."""
+    """A simulated order by a `Customer` of the platform."""
 
     __tablename__ = "replayed_orders"
 
@@ -41,13 +41,14 @@ class ReplayedOrder(meta.Base):
         nullable=True,
     )
     # If an order is cancelled in a simulation,
-    # some of the columns below do not apply any more
+    # some of the columns below do not apply anymore
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
     )
 
     # Restaurant-related columns
+    # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
@@ -87,6 +88,7 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
         nullable=True,
     )
+    # The utilization is measured in percent
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
         nullable=True,
@@ -118,6 +120,8 @@ class ReplayedOrder(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # All foreign keys `RESTRICT`
+        # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["simulation_id"],
             ["replay_simulations.id"],
@@ -138,8 +142,7 @@ class ReplayedOrder(meta.Base):
         ),
         # The check constraints model some of the assumptions made in the simulations
         sa.CheckConstraint(
-            # The type (i.e., ad-hoc or scheduled) must match the `.actual` order's
-            # => The corresponding datetime column is set accordingly
+            # `.scheduled_delivery_at` is set exactly for scheduled orders
             """
                 (
                     ad_hoc IS TRUE
@@ -294,7 +297,7 @@ class ReplayedOrder(meta.Base):
             name="utilization_between_0_and_100",
         ),
         sa.CheckConstraint(
-            # The UDP operates from 11 am to 11 pm
+            # The platform operates from 11 am to 11 pm
             # => All orders are dispatched between 11 am and midnight
             """
                 NOT (
@@ -384,32 +387,32 @@ class ReplayedOrder(meta.Base):
         "Order",
         back_populates="replays",
     )
+    # No `back_populates` => `Courier.orders` holds only actual `Order`s
     courier: orm.Mapped[db.Courier | None] = orm.relationship(
         "Courier",
     )
 
     def __repr__(self) -> str:
-        """Non-literal text representation."""
         return f"<{self.__class__.__name__}(#{self.actual_order_id})>"
 
     # Convenience properties
 
     @property
     def customer(self) -> db.Customer:
-        """`.customer` of the actual `Order`."""
+        """Alias of `.actual.customer`."""
         return self.actual.customer
 
     @property
     def restaurant(self) -> db.Restaurant:
-        """`.restaurant` of the actual `Order`."""
+        """Alias of `.actual.restaurant`."""
         return self.actual.restaurant
 
     @property
     def pickup_address(self) -> db.Address:
-        """`.pickup_address` of the actual `Order`."""
+        """Alias of `.actual.pickup_address`."""
         return self.actual.pickup_address
 
     @property
     def delivery_address(self) -> db.Address:
-        """`.delivery_address` of the actual `Order`."""
+        """Alias of `.actual.delivery_address`."""
         return self.actual.delivery_address

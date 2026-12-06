@@ -6,20 +6,21 @@ import numpy as np
 from matplotlib import colors
 
 
-def make_random_cmap(
+def make_random_cmap(  # pragma: no cover
     n_colors: int,
     *,
-    bright: bool = True,  # pragma: no cover
+    bright: bool = True,
 ) -> colors.LinearSegmentedColormap:
     """Create a random `Colormap` with `n_colors` different colors.
 
     Args:
-        n_colors: number of of different colors; size of `Colormap`
-        bright: `True` for strong colors, `False` for pastel colors
+        n_colors: number of different colors; size of `Colormap`
+        bright: `True` for strong colors, `False` for muted colors
 
     Returns:
         colormap
     """
+    # A fixed seed => Maps get the same colors in every run
     rng = np.random.default_rng(42)
 
     if bright:
@@ -58,7 +59,7 @@ def rgb_to_hex(*args: float) -> str:  # pragma: no cover
     """Convert RGB colors into hexadecimal notation.
 
     Args:
-        *args: percentages (0% - 100%) for the RGB channels
+        *args: fractions (0.0 to 1.0) for the RGB channels; alpha is ignored
 
     Returns:
         hexadecimal_representation
