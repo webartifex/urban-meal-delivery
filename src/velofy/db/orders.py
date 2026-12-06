@@ -296,7 +296,8 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Needed by a `ForeignKeyConstraint` in `ReplayedOrder`
+        # The foreign key in `ReplayedOrder` refers to this pair
+        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
         sa.UniqueConstraint("id", "ad_hoc"),
         sa.CheckConstraint(
             """
