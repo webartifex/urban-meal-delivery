@@ -156,3 +156,45 @@ class TestMakePredictions:
         result = predictions.sum().sum()
 
         assert result == 0
+
+
+class TestExtrapolateSeason:
+    """Test the computation in `extrapolate_season.predict()`."""
+
+    def test_linear_trend_per_seasonal_lag(self):
+        """Extrapolate each seasonal lag along its own straight line.
+
+        Lag `lag` has the value `(lag + 1) * season` in each `season`
+        => The forecast for the next season is exactly `(lag + 1) * n_seasons`.
+        """
+        frequency, n_seasons = 3, 4
+
+        index = pd.date_range(
+            "2026-01-05 12:00",
+            periods=frequency * n_seasons,
+            freq="h",
+        )
+
+        values = [
+            (lag + 1) * season
+            for season in range(n_seasons)
+            for lag in range(frequency)
+        ]
+
+        training_ts = pd.Series(values, index=index, dtype=float)
+
+        forecast_interval = pd.date_range(
+            index[-1] + pd.Timedelta(hours=1),
+            periods=frequency,
+            freq="h",
+        )
+
+        result = extrapolate_season.predict(
+            training_ts=training_ts,
+            forecast_interval=forecast_interval,
+            frequency=frequency,
+        )
+
+        expected = [(lag + 1) * n_seasons for lag in range(frequency)]
+
+        assert list(result["prediction"]) == pytest.approx(expected)
