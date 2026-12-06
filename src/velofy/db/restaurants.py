@@ -74,6 +74,8 @@ class Restaurant(meta.Base):
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",
+        # Like `Address.orders_picked_up`, this sets `Order.pickup_address_id`
+        # => Silence the warning about the overlapping relationships
         overlaps="orders_picked_up,pickup_address",
     )
 
