@@ -1,4 +1,4 @@
-"""Provide the ORM's `ReplayedOrder` model for the replay simulations."""
+"""Provide the ORM's `ReplayedOrder` model."""
 
 import datetime as dt
 
@@ -41,7 +41,7 @@ class ReplayedOrder(meta.Base):
         nullable=True,
     )
     # If an order is cancelled in a simulation,
-    # some of the columns below do not apply any more
+    # some of the columns below do not apply anymore
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
         nullable=True,
@@ -397,20 +397,20 @@ class ReplayedOrder(meta.Base):
 
     @property
     def customer(self) -> db.Customer:
-        """`.customer` of the actual `Order`."""
+        """Alias of `.actual.customer`."""
         return self.actual.customer
 
     @property
     def restaurant(self) -> db.Restaurant:
-        """`.restaurant` of the actual `Order`."""
+        """Alias of `.actual.restaurant`."""
         return self.actual.restaurant
 
     @property
     def pickup_address(self) -> db.Address:
-        """`.pickup_address` of the actual `Order`."""
+        """Alias of `.actual.pickup_address`."""
         return self.actual.pickup_address
 
     @property
     def delivery_address(self) -> db.Address:
-        """`.delivery_address` of the actual `Order`."""
+        """Alias of `.actual.delivery_address`."""
         return self.actual.delivery_address
