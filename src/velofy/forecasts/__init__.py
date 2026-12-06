@@ -5,9 +5,9 @@ This sub-package is divided into further sub-packages and modules as follows:
 `methods` contains various time series related statistical methods, implemented
 as plain `function`s that are used to predict into the future given a
 time series of historic order counts. The methods are context-agnostic, meaning
-that they only take and return `pd.Series/DataFrame`s holding numbers and
+that they only take and return `pd.Series` or `pd.DataFrame`s holding numbers and
 are not concerned with how these numbers were generated or what they mean.
-Some functions, like `arima.predict()` or `ets.predict()` wrap functions called
+Some functions, like `arima.predict()` or `ets.predict()`, wrap functions called
 in R using the `rpy2` library. Others, like `extrapolate_season.predict()`, are
 written in plain Python.
 
