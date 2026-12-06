@@ -119,11 +119,11 @@ class HorizontalSMAModel(base.ForecastingModelABC):
             raise RuntimeError(msg)
 
         # The `training_ts` covers only full weeks
-        # => Its `np.mean()` needs no adjustment for weekly seasonality
+        # => Its `.mean()` needs no adjustment for weekly seasonality
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
-                "prediction": training_ts.to_numpy().mean(),
+                "prediction": training_ts.mean(),
                 "low80": float("NaN"),
                 "high80": float("NaN"),
                 "low95": float("NaN"),
