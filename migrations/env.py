@@ -29,14 +29,16 @@ def include_object(obj, _name, type_, _reflected, _compare_to):
 # Without a `pool`, the `connection` really closes after the migrations
 engine = sa.create_engine(pkg_config.DATABASE_URI, poolclass=sa.pool.NullPool)
 
-test_schema = f"_{pkg_config.CLEAN_SCHEMA}" if os.getenv("TESTING") else ""
+# Tests keep their own version table to not touch the real one
+# => tests/conftest.py drops it after the test run
+version_table_suffix = f"_{pkg_config.CLEAN_SCHEMA}" if os.getenv("TESTING") else ""
 
 with engine.connect() as connection:
     context.configure(
         connection=connection,
         include_object=include_object,
         target_metadata=db.Base.metadata,
-        version_table=f"{pkg_config.ALEMBIC_TABLE}{test_schema}",
+        version_table=f"{pkg_config.ALEMBIC_TABLE}{version_table_suffix}",
         version_table_schema=pkg_config.ALEMBIC_TABLE_SCHEMA,
     )
 
