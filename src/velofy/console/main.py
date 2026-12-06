@@ -15,12 +15,12 @@ def show_version(
     value: bool,  # noqa:FBT001
 ) -> None:
     """Show the package's version."""
-    # If --version / -V is NOT passed in,
+    # Without --version / -V or during shell completion (= `resilient_parsing`),
     # continue with the command
     if not value or ctx.resilient_parsing:
         return
 
-    # Mimic the colors of `poetry version`
+    # Colors make the package name and the version stand out
     pkg_name = click.style(velofy.__pkg_name__, fg="green")
     version = click.style(velofy.__version__, fg="blue")
     # Include a warning for development versions

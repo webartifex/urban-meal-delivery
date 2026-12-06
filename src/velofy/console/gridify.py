@@ -35,8 +35,8 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
 
             click.echo(f" -> created {len(grid.pixels)} pixels")
 
-        # Because the number of assigned addresses is the same across
-        # different `side_length`s, we can take the last `grid` from the `city`
+        # The number of assigned addresses is the same for all `side_length`s
+        # => Counting them for the last `grid` suffices
         last_grid_id = grid.id  # type: ignore[possibly-undefined]
         n_assigned = db.session.execute(
             sa.select(sa.func.count())
