@@ -2,6 +2,7 @@
 
 import sqlalchemy as sa
 from sqlalchemy import orm
+from sqlalchemy.ext import hybrid as sa_hybrid
 
 from velofy import db
 from velofy.db import meta
@@ -84,12 +85,22 @@ class AddressPixelAssociation(meta.Base):
         back_populates="addresses",
     )
 
-    # Read-only views of the private columns above
-    city_id: orm.Mapped[int] = orm.synonym(
-        "_city_id",
-        descriptor=property(lambda self: self._city_id),
-    )
-    grid_id: orm.Mapped[int] = orm.synonym(
-        "_grid_id",
-        descriptor=property(lambda self: self._grid_id),
-    )
+    @sa_hybrid.hybrid_property
+    def city_id(self) -> int:
+        """The ID of the `.address`'s `City`."""
+        return self._city_id
+
+    @city_id.inplace.expression
+    @classmethod
+    def _city_id_expression(cls) -> orm.InstrumentedAttribute[int]:
+        return cls._city_id
+
+    @sa_hybrid.hybrid_property
+    def grid_id(self) -> int:
+        """The ID of the `.pixel`'s `Grid`."""
+        return self._grid_id
+
+    @grid_id.inplace.expression
+    @classmethod
+    def _grid_id_expression(cls) -> orm.InstrumentedAttribute[int]:
+        return cls._grid_id
