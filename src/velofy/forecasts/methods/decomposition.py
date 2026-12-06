@@ -44,7 +44,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
             (= window size of the seasonal smoother);
             must be odd and `>= 7` so that the seasonal component is smooth;
             the greater `ns`, the smoother the seasonal component;
-            so, this is a hyper-parameter optimized in accordance with the application
+            so, it is a hyper-parameter to tune for the application
         nt: smoothing parameter for the trend component
             (= window size of the trend smoother);
             must be odd and `>= (1.5 * frequency) / [1 - (1.5 / ns)]`;
@@ -87,7 +87,7 @@ def stl(  # noqa:C901,PLR0912,PLR0913,PLR0915
             "trend", and "residual" holding the individual components
 
     Raises:
-        ValueError: some argument does not adhere to the specifications above
+        ValueError: if an argument violates the specifications above
     """
     # Validate all arguments and set default values
 
