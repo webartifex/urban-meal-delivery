@@ -506,10 +506,8 @@ class OrderHistory:
             train_horizon=train_horizon,
         )
 
-        first_day = training_ts.index.min().date()
-        last_day = training_ts.index.max().date()
-        # `+1` as both `first_day` and `last_day` are included
-        n_days: int = (last_day - first_day).days + 1
+        # `.make_vertical_ts()` guarantees exactly `train_horizon` weeks of data
+        n_days = 7 * train_horizon
 
         return round(float(training_ts.sum()) / n_days, 1)
 
