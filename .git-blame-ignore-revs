@@ -244,3 +244,12 @@ ff535fc51ff981c665166f09e8b2a26aeba6fd59
 
 # Properly rephrase (forecasts/methods/decomposition.py)
 1189031e621db3587d91b3ccd3d0f8c91e749400
+
+# Properly rephrase (forecasts/timify.py)
+5f51a67d1ce0ccb6756119376cb39583d5644170
+
+# Properly rephrase (forecasts/models/__init__.py, forecasts/models/base.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
+eb70d1f5179faca07c2a5f5f5f401f2eddca307b
+
+# Properly rephrase (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/stl_arima.py, forecasts/models/tactical/horizontal.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
+cc88ab2a2f0405841589384b9558ae019abe0420

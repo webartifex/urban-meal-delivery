@@ -2,7 +2,7 @@
 
 Vertical `*Model`s take order counts of all time steps in the training data
 and make a prediction for all time steps on the day to be predicted at once.
-Thus, the training time series have a `frequency` of the number of weekdays,
+Thus, the training time series have a `frequency` of the number of days in a week,
 `7`, times the number of time steps on a day. For example, with 60-minute time
 steps, the `frequency` becomes `7 * 12` (= operating hours from 11 am to 11 pm),
 which is `84`. Vertical `*Model`s train the forecasting `methods` on a seasonally
@@ -39,11 +39,11 @@ class VerticalARIMAModel(base.ForecastingModelABC):
         Returns:
             actual order counts (i.e., the "actual" column),
                 point forecasts (i.e., the "prediction" column), and
-                confidence intervals (i.e, the four "low/high/80/95" columns);
+                confidence intervals (i.e., "low80", "high80", "low95", and "high95");
                 contains several rows, including one for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and vertical) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_vertical_ts(
@@ -52,73 +52,24 @@ class VerticalARIMAModel(base.ForecastingModelABC):
             train_horizon=train_horizon,
         )
 
-        # Decompose the `training_ts` to make predictions for the seasonal
-        # component and the seasonally adjusted observations separately
-        decomposed_training_ts = methods.decomposition.stl(
-            time_series=training_ts,
-            frequency=frequency,
-            # "Periodic" `ns` parameter => Same seasonal component value
-            # for observations of the same lag
-            ns=999,
-        )
-
-        # Make predictions for the seasonal component by linear extrapolation
-        seasonal_predictions = methods.extrapolate_season.predict(
-            training_ts=decomposed_training_ts["seasonal"],
+        # Make predictions with ARIMA on the seasonally decomposed `training_ts`
+        predictions = methods.stl_arima.predict(
+            training_ts=training_ts,
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
             frequency=frequency,
         )
 
-        # Make predictions with the ARIMA model on the seasonally adjusted time series
-        seasonally_adjusted_predictions = methods.arima.predict(
-            training_ts=(
-                decomposed_training_ts["trend"] + decomposed_training_ts["residual"]
-            ),
-            forecast_interval=pd.DatetimeIndex(actuals_ts.index),
-            # Because the seasonality was taken out before,
-            # the `training_ts` has, by definition, a `frequency` of `1`
-            frequency=1,
-            seasonal_fit=False,
-        )
-
-        # The seasonal extrapolation has no confidence interval
-        # => The ARIMA model's one is shifted by the seasonal predictions
-        predictions = pd.DataFrame(
-            data={
-                "actual": actuals_ts,
-                "prediction": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["prediction"]
-                ),
-                "low80": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["low80"]
-                ),
-                "high80": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["high80"]
-                ),
-                "low95": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["low95"]
-                ),
-                "high95": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["high95"]
-                ),
-            },
-            index=actuals_ts.index,
-        )
+        predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks
         if len(predictions) <= 1:  # pragma: no cover
-            msg = "vertical models should predict several time steps"
+            msg = "Vertical models should predict several time steps"
             raise RuntimeError(msg)
-        if predictions.isna().sum().any():  # pragma: no cover
-            msg = "missing predictions in varima model"
+        if predictions.isna().any().any():  # pragma: no cover
+            msg = 'Missing predictions in "varima" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "missing prediction for `predict_at`"
+            msg = "Missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions

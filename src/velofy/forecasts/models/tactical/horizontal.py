@@ -37,11 +37,11 @@ class HorizontalETSModel(base.ForecastingModelABC):
         Returns:
             actual order counts (i.e., the "actual" column),
                 point forecasts (i.e., the "prediction" column), and
-                confidence intervals (i.e, the four "low/high/80/95" columns);
+                confidence intervals (i.e., "low80", "high80", "low95", and "high95");
                 contains one row for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(
@@ -59,18 +59,18 @@ class HorizontalETSModel(base.ForecastingModelABC):
         predictions = methods.ets.predict(
             training_ts=training_ts,
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
-            frequency=frequency,  # `== 7`, the number of weekdays
+            frequency=frequency,  # `== 7`, the number of days in a week
             seasonal_fit=True,  # because there was no decomposition before
         )
 
         predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks
-        if predictions.isna().sum().any():  # pragma: no cover
-            msg = "missing predictions in hets model"
+        if predictions.isna().any().any():  # pragma: no cover
+            msg = 'Missing predictions in "hets" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "missing prediction for `predict_at`"
+            msg = "Missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions
@@ -101,7 +101,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
                 contains one row for the `predict_at` time step
 
         Raises:
-            RuntimeError: an internal consistency check fails
+            RuntimeError: if an internal consistency check fails
         """
         # Generate the historic (and horizontal) order time series
         training_ts, frequency, actuals_ts = self._order_history.make_horizontal_ts(
@@ -115,15 +115,15 @@ class HorizontalSMAModel(base.ForecastingModelABC):
             msg = "`frequency` should be `7`"
             raise RuntimeError(msg)
         if len(actuals_ts) != 1:  # pragma: no cover
-            msg = "the hsma model can only predict one step into the future"
+            msg = 'The "hsma" model can only predict one step into the future'
             raise RuntimeError(msg)
 
         # The `training_ts` covers only full weeks
-        # => Its `np.mean()` needs no adjustment for weekly seasonality
+        # => Its `.mean()` needs no adjustment for weekly seasonality
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
-                "prediction": training_ts.to_numpy().mean(),
+                "prediction": training_ts.mean(),
                 "low80": float("NaN"),
                 "high80": float("NaN"),
                 "low95": float("NaN"),
@@ -134,10 +134,10 @@ class HorizontalSMAModel(base.ForecastingModelABC):
 
         # Sanity checks
         if predictions[["actual", "prediction"]].isna().any().any():  # pragma: no cover
-            msg = "missing predictions in hsma model"
+            msg = 'Missing predictions in "hsma" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "missing prediction for `predict_at`"
+            msg = "Missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions

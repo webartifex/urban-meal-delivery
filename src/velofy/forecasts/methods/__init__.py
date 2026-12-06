@@ -9,6 +9,7 @@ from velofy.forecasts.methods import arima
 from velofy.forecasts.methods import decomposition
 from velofy.forecasts.methods import ets
 from velofy.forecasts.methods import extrapolate_season
+from velofy.forecasts.methods import stl_arima
 
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "decomposition",
     "ets",
     "extrapolate_season",
+    "stl_arima",
 ]

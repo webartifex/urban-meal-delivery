@@ -14,6 +14,15 @@ from velofy.forecasts import timify
 class ForecastingModelABC(abc.ABC):
     """An abstract interface of a forecasting `*Model`."""
 
+    name: t.ClassVar[str]
+    """The name of the model.
+
+    Used to identify `Forecast`s of the same `*Model` in the database.
+    So, it must be chosen carefully and must not be changed later on.
+
+    Example: "hets" or "varima" for tactical demand forecasting
+    """
+
     def __init__(self, order_history: timify.OrderHistory) -> None:
         """Initialize a new forecasting model.
 
@@ -21,15 +30,6 @@ class ForecastingModelABC(abc.ABC):
             order_history: an abstraction providing the time series data
         """
         self._order_history = order_history
-
-    name: t.ClassVar[str]
-    """The name of the model.
-
-    Used to identify `Forecast`s of the same `*Model` in the database.
-    So, these must be chosen carefully and must not be changed later on!
-
-    Example: "hets" or "varima" for tactical demand forecasting
-    """
 
     @abc.abstractmethod
     def predict(
@@ -63,11 +63,10 @@ class ForecastingModelABC(abc.ABC):
         """Make a forecast for the time step starting at `predict_at`.
 
         Important: This method uses a unified `predict_at` argument.
-        Some `*Model`s, in particular vertical ones, are only trained once per
-        day and then make a prediction for all time steps on that day, and
-        therefore, work with a `predict_day` argument instead of `predict_at`
-        behind the scenes. Then, all `Forecast`s are stored into the database
-        and only the one starting at `predict_at` is returned.
+        Some `*Model`s (e.g., vertical ones) are trained only once per day.
+        They predict all time steps of that day using a `predict_day` internally.
+        Then, all `Forecast`s are stored in the database,
+        but only the one starting at `predict_at` is returned.
 
         Args:
             pixel: pixel in which the `Forecast` is made
@@ -79,7 +78,7 @@ class ForecastingModelABC(abc.ABC):
                 for the time step starting at `predict_at`
 
         Raises:
-            RuntimeError: `*Model.predict()` misses the prediction for `predict_at`
+            RuntimeError: if `*Model.predict()` misses the prediction for `predict_at`
         """
         if cached_forecast := db.session.scalars(
             sa.select(db.Forecast).filter_by(
@@ -104,8 +103,8 @@ class ForecastingModelABC(abc.ABC):
             data=predictions,
         )
 
-        # We persist all `Forecast`s into the database to
-        # not have to run the same model training again
+        # Persist all `Forecast`s in the database
+        # => The same model training never runs twice
         db.session.add_all(forecasts)
         db.session.commit()
 
