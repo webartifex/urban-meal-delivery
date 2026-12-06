@@ -695,6 +695,8 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
 
     # Credentials go via the `env`ironment to not expose them on the CLI
     netloc = f"{parsed.hostname}:{parsed.port}" if parsed.port else f"{parsed.hostname}"
+    # `createdb` and `dropdb` must connect to an existing (maintenance) database
+    # => The original one, as the user may not be allowed to access `postgres`
     admin_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
 
     env = {
