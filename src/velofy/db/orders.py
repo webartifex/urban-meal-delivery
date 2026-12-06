@@ -575,10 +575,10 @@ class Order(meta.Base):
 
     @property
     def time_to_accept(self) -> dt.timedelta:
-        """Time until the `.courier` accepted the order.
+        """Time from dispatch until the `.courier` accepted the order.
 
-        This measures the time it took the platform
-        to notify the `.courier` after dispatch.
+        This includes the time the platform took
+        to notify the `.courier` and `.time_to_react`.
         """
         if not self.dispatch_at:
             msg = "dispatch_at is not set"
@@ -592,7 +592,7 @@ class Order(meta.Base):
     def time_to_react(self) -> dt.timedelta:
         """Time the `.courier` took to accept an order.
 
-        A subset of `.time_to_accept`.
+        Part of `.time_to_accept`.
         """
         if not self.courier_notified_at:
             msg = "courier_notified_at is not set"
