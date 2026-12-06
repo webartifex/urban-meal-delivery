@@ -52,63 +52,14 @@ class VerticalARIMAModel(base.ForecastingModelABC):
             train_horizon=train_horizon,
         )
 
-        # Decompose the `training_ts` to make predictions for the seasonal
-        # component and the seasonally adjusted observations separately
-        decomposed_training_ts = methods.decomposition.stl(
-            time_series=training_ts,
-            frequency=frequency,
-            # "Periodic" `ns` parameter => Same seasonal component value
-            # for observations of the same lag
-            ns=999,
-        )
-
-        # Make predictions for the seasonal component by linear extrapolation
-        seasonal_predictions = methods.extrapolate_season.predict(
-            training_ts=decomposed_training_ts["seasonal"],
+        # Make predictions with ARIMA on the seasonally decomposed `training_ts`
+        predictions = methods.stl_arima.predict(
+            training_ts=training_ts,
             forecast_interval=pd.DatetimeIndex(actuals_ts.index),
             frequency=frequency,
         )
 
-        # Make predictions with the ARIMA model on the seasonally adjusted time series
-        seasonally_adjusted_predictions = methods.arima.predict(
-            training_ts=(
-                decomposed_training_ts["trend"] + decomposed_training_ts["residual"]
-            ),
-            forecast_interval=pd.DatetimeIndex(actuals_ts.index),
-            # Because the seasonality was taken out before,
-            # the `training_ts` has, by definition, a `frequency` of `1`
-            frequency=1,
-            seasonal_fit=False,
-        )
-
-        # The seasonal extrapolation has no confidence interval
-        # => The ARIMA model's interval is shifted by the seasonal predictions
-        predictions = pd.DataFrame(
-            data={
-                "actual": actuals_ts,
-                "prediction": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["prediction"]
-                ),
-                "low80": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["low80"]
-                ),
-                "high80": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["high80"]
-                ),
-                "low95": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["low95"]
-                ),
-                "high95": (
-                    seasonal_predictions["prediction"]
-                    + seasonally_adjusted_predictions["high95"]
-                ),
-            },
-            index=actuals_ts.index,
-        )
+        predictions.insert(loc=0, column="actual", value=actuals_ts)
 
         # Sanity checks
         if len(predictions) <= 1:  # pragma: no cover
