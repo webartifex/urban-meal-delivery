@@ -12,7 +12,7 @@ from velofy.forecasts import timify
 
 @pytest.fixture
 def horizontal_datetime_index():
-    """A `pd.Index` with `DateTime` values.
+    """A `pd.DatetimeIndex`.
 
     The times resemble a horizontal time series with a `frequency` of `7`.
     All observations take place at `NOON`.
@@ -42,7 +42,7 @@ def horizontal_no_demand(horizontal_datetime_index):
 
 @pytest.fixture
 def vertical_datetime_index():
-    """A `pd.Index` with `DateTime` values.
+    """A `pd.DatetimeIndex`.
 
     The times resemble a vertical time series with a
     `frequency` of `7` times the number of daily time steps,
@@ -112,9 +112,9 @@ def predict_at() -> dt.datetime:
 def order_totals(good_pixel_id):
     """A mock for `OrderHistory.totals`.
 
-    To be a bit more realistic, we sample two pixels on the `grid`.
+    To be a bit more realistic, the mock covers two pixels on the `grid`.
 
-    Uses the LONG_TIME_STEP as the length of a time step.
+    Uses the `LONG_TIME_STEP` as the length of a time step.
     """
     pixel_ids = [good_pixel_id, good_pixel_id + 1]
 
@@ -130,7 +130,6 @@ def order_totals(good_pixel_id):
         if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
     )
 
-    # Re-index `data` filling in `0`s where there is no demand
     index = pd.MultiIndex.from_tuples(gen)
     index.names = ["pixel_id", "start_at"]
 
@@ -147,7 +146,7 @@ def order_totals(good_pixel_id):
 def order_history(order_totals, grid):
     """An `OrderHistory` that does not need the database.
 
-    Uses the LONG_TIME_STEP as the length of a time step.
+    Uses the `LONG_TIME_STEP` as the length of a time step.
     """
     oh = timify.OrderHistory(grid=grid, time_step=test_config.LONG_TIME_STEP)
     oh._data = order_totals
