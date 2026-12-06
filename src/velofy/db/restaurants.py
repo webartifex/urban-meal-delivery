@@ -41,6 +41,7 @@ class Restaurant(meta.Base):
         nullable=False,
         index=True,
     )
+    # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         nullable=False,
