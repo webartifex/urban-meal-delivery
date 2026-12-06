@@ -129,8 +129,10 @@ def tactical_heuristic(  # noqa:D417,DOC001
         else:
             predict_day = last_predict_at.date()
 
+        last_day = order_history.last_order_at(pixel_id=pixel.id).date()
+
         # Go over all days in chronological order ...
-        while predict_day <= order_history.last_order_at(pixel_id=pixel.id).date():
+        while predict_day <= last_day:
             # ... and choose the most promising `*Model` for that day
             model = order_history.choose_tactical_model(
                 pixel_id=pixel.id,
