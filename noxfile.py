@@ -694,7 +694,9 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
         session.error("`db_uri` has no <db_name>")
 
     # Credentials go via the `env`ironment to not expose them on the CLI
-    netloc = f"{parsed.hostname}:{parsed.port}" if parsed.port else f"{parsed.hostname}"
+    netloc = parsed.hostname or ""
+    if parsed.port:
+        netloc += f":{parsed.port}"
     # `createdb` and `dropdb` must connect to an existing (maintenance) database
     # => The original one, as the user may not be allowed to access `postgres`
     maintenance_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
