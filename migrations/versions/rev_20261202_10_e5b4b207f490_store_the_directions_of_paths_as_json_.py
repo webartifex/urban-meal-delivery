@@ -8,11 +8,9 @@ instead of an array of latitude-longitude pairs.
 The `WHERE` clauses make both directions safe to run more than once.
 """
 
-import os
-
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "e5b4b207f490"
@@ -21,15 +19,12 @@ branch_labels = None
 depends_on = None
 
 
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
-
-
 def upgrade():
     """Upgrade to the next revision."""
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses_addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses_addresses
         SET
             -- `#>> '{{}}'` extracts the text of a JSON string; `::json` parses it
             directions = (directions #>> '{{}}')::json
@@ -44,7 +39,7 @@ def downgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses_addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses_addresses
         SET
             directions = to_json(directions::text)
         WHERE

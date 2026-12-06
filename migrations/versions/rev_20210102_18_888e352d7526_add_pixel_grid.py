@@ -1,20 +1,15 @@
 """Add pixel grid."""
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "888e352d7526"
 down_revision = "f11cd76d2f45"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 def upgrade():
@@ -27,7 +22,7 @@ def upgrade():
         sa.PrimaryKeyConstraint("id", name=op.f("pk_grids")),
         sa.ForeignKeyConstraint(
             ["city_id"],
-            [f"{config.CLEAN_SCHEMA}.cities.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.cities.id"],
             name=op.f("fk_grids_to_cities_via_city_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -39,7 +34,7 @@ def upgrade():
         ),
         # This `UniqueConstraint` is needed by the `addresses_pixels` table below
         sa.UniqueConstraint("id", "city_id", name=op.f("uq_grids_on_id_city_id")),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_table(
@@ -52,7 +47,7 @@ def upgrade():
         sa.CheckConstraint("0 <= n_y", name=op.f("ck_pixels_on_n_y_is_positive")),
         sa.ForeignKeyConstraint(
             ["grid_id"],
-            [f"{config.CLEAN_SCHEMA}.grids.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.grids.id"],
             name=op.f("fk_pixels_to_grids_via_grid_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -65,7 +60,7 @@ def upgrade():
             name=op.f("uq_pixels_on_grid_id_n_x_n_y"),
         ),
         sa.UniqueConstraint("id", "grid_id", name=op.f("uq_pixels_on_id_grid_id")),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_index(
@@ -73,21 +68,21 @@ def upgrade():
         "pixels",
         ["grid_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_pixels_on_n_x"),
         "pixels",
         ["n_x"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_pixels_on_n_y"),
         "pixels",
         ["n_y"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     # This `UniqueConstraint` is needed by the `addresses_pixels` table below
@@ -95,7 +90,7 @@ def upgrade():
         "uq_addresses_on_id_city_id",
         "addresses",
         ["id", "city_id"],
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_table(
@@ -107,8 +102,8 @@ def upgrade():
         sa.ForeignKeyConstraint(
             ["address_id", "city_id"],
             [
-                f"{config.CLEAN_SCHEMA}.addresses.id",
-                f"{config.CLEAN_SCHEMA}.addresses.city_id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.city_id",
             ],
             name=op.f("fk_addresses_pixels_to_addresses_via_address_id_city_id"),
             onupdate="RESTRICT",
@@ -117,8 +112,8 @@ def upgrade():
         sa.ForeignKeyConstraint(
             ["grid_id", "city_id"],
             [
-                f"{config.CLEAN_SCHEMA}.grids.id",
-                f"{config.CLEAN_SCHEMA}.grids.city_id",
+                f"{pkg_config.CLEAN_SCHEMA}.grids.id",
+                f"{pkg_config.CLEAN_SCHEMA}.grids.city_id",
             ],
             name=op.f("fk_addresses_pixels_to_grids_via_grid_id_city_id"),
             onupdate="RESTRICT",
@@ -127,8 +122,8 @@ def upgrade():
         sa.ForeignKeyConstraint(
             ["pixel_id", "grid_id"],
             [
-                f"{config.CLEAN_SCHEMA}.pixels.id",
-                f"{config.CLEAN_SCHEMA}.pixels.grid_id",
+                f"{pkg_config.CLEAN_SCHEMA}.pixels.id",
+                f"{pkg_config.CLEAN_SCHEMA}.pixels.grid_id",
             ],
             name=op.f("fk_addresses_pixels_to_pixels_via_pixel_id_grid_id"),
             onupdate="RESTRICT",
@@ -144,33 +139,33 @@ def upgrade():
             "grid_id",
             name=op.f("uq_addresses_pixels_on_address_id_grid_id"),
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
 def downgrade():
     """Downgrade to the previous revision."""
-    op.drop_table("addresses_pixels", schema=config.CLEAN_SCHEMA)
+    op.drop_table("addresses_pixels", schema=pkg_config.CLEAN_SCHEMA)
     op.drop_constraint(
         "uq_addresses_on_id_city_id",
         "addresses",
         type_=None,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_index(
         op.f("ix_pixels_on_n_y"),
         table_name="pixels",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_index(
         op.f("ix_pixels_on_n_x"),
         table_name="pixels",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_index(
         op.f("ix_pixels_on_grid_id"),
         table_name="pixels",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
-    op.drop_table("pixels", schema=config.CLEAN_SCHEMA)
-    op.drop_table("grids", schema=config.CLEAN_SCHEMA)
+    op.drop_table("pixels", schema=pkg_config.CLEAN_SCHEMA)
+    op.drop_table("grids", schema=pkg_config.CLEAN_SCHEMA)

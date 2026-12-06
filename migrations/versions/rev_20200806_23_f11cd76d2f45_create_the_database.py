@@ -1,12 +1,10 @@
 """Create the database from scratch."""
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "f11cd76d2f45"
@@ -15,12 +13,9 @@ branch_labels = None
 depends_on = None
 
 
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
-
-
 def upgrade():
     """Upgrade to the next revision."""
-    op.execute(f"CREATE SCHEMA {config.CLEAN_SCHEMA};")
+    op.execute(f"CREATE SCHEMA {pkg_config.CLEAN_SCHEMA};")
     op.create_table(
         "cities",
         sa.Column("id", sa.SmallInteger(), autoincrement=False, nullable=False),
@@ -38,16 +33,16 @@ def upgrade():
             [
                 sa.ForeignKeyConstraint(
                     ["id"],
-                    [f"{config.ORIGINAL_SCHEMA}.cities.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.cities.id"],
                     name=op.f("pk_cities_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
             ]
-            if not config.TESTING
+            if not pkg_config.TESTING
             else []
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_table(
         "couriers",
@@ -83,22 +78,22 @@ def upgrade():
             [
                 sa.ForeignKeyConstraint(
                     ["id"],
-                    [f"{config.ORIGINAL_SCHEMA}.couriers.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.couriers.id"],
                     name=op.f("pk_couriers_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
             ]
-            if not config.TESTING
+            if not pkg_config.TESTING
             else []
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_table(
         "customers",
         sa.Column("id", sa.Integer(), autoincrement=False, nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_customers")),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_table(
         "addresses",
@@ -131,14 +126,14 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(
             ["city_id"],
-            [f"{config.CLEAN_SCHEMA}.cities.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.cities.id"],
             name=op.f("fk_addresses_to_cities_via_city_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["primary_id"],
-            [f"{config.CLEAN_SCHEMA}.addresses.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.addresses.id"],
             name=op.f("fk_addresses_to_addresses_via_primary_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -148,44 +143,44 @@ def upgrade():
             [
                 sa.ForeignKeyConstraint(
                     ["id"],
-                    [f"{config.ORIGINAL_SCHEMA}.addresses.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.addresses.id"],
                     name=op.f("pk_addresses_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
             ]
-            if not config.TESTING
+            if not pkg_config.TESTING
             else []
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_addresses_on_city_id"),
         "addresses",
         ["city_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_addresses_on_place_id"),
         "addresses",
         ["place_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_addresses_on_primary_id"),
         "addresses",
         ["primary_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_addresses_on_zip_code"),
         "addresses",
         ["zip_code"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_table(
         "restaurants",
@@ -200,7 +195,7 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(
             ["address_id"],
-            [f"{config.CLEAN_SCHEMA}.addresses.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.addresses.id"],
             name=op.f("fk_restaurants_to_addresses_via_address_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -210,23 +205,23 @@ def upgrade():
             [
                 sa.ForeignKeyConstraint(
                     ["id"],
-                    [f"{config.ORIGINAL_SCHEMA}.businesses.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.businesses.id"],
                     name=op.f("pk_restaurants_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
             ]
-            if not config.TESTING
+            if not pkg_config.TESTING
             else []
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_restaurants_on_address_id"),
         "restaurants",
         ["address_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_table(
         "orders",
@@ -590,35 +585,35 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(
             ["courier_id"],
-            [f"{config.CLEAN_SCHEMA}.couriers.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.couriers.id"],
             name=op.f("fk_orders_to_couriers_via_courier_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["customer_id"],
-            [f"{config.CLEAN_SCHEMA}.customers.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.customers.id"],
             name=op.f("fk_orders_to_customers_via_customer_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["delivery_address_id"],
-            [f"{config.CLEAN_SCHEMA}.addresses.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.addresses.id"],
             name=op.f("fk_orders_to_addresses_via_delivery_address_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["pickup_address_id"],
-            [f"{config.CLEAN_SCHEMA}.addresses.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.addresses.id"],
             name=op.f("fk_orders_to_addresses_via_pickup_address_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["restaurant_id"],
-            [f"{config.CLEAN_SCHEMA}.restaurants.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.restaurants.id"],
             name=op.f("fk_orders_to_restaurants_via_restaurant_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -628,180 +623,180 @@ def upgrade():
             [
                 sa.ForeignKeyConstraint(
                     ["id"],
-                    [f"{config.ORIGINAL_SCHEMA}.orders.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.orders.id"],
                     name=op.f("pk_orders_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
                 sa.ForeignKeyConstraint(
                     ["delivery_id"],
-                    [f"{config.ORIGINAL_SCHEMA}.deliveries.id"],
+                    [f"{pkg_config.ORIGINAL_SCHEMA}.deliveries.id"],
                     name=op.f("pk_deliveries_sanity"),
                     onupdate="RESTRICT",
                     ondelete="RESTRICT",
                 ),
             ]
-            if not config.TESTING
+            if not pkg_config.TESTING
             else []
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_cancelled"),
         "orders",
         ["cancelled"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_cancelled_at_corrected"),
         "orders",
         ["cancelled_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_courier_accepted_at_corrected"),
         "orders",
         ["courier_accepted_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_courier_id"),
         "orders",
         ["courier_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_courier_notified_at_corrected"),
         "orders",
         ["courier_notified_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_customer_id"),
         "orders",
         ["customer_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_delivery_address_id"),
         "orders",
         ["delivery_address_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_delivery_at_corrected"),
         "orders",
         ["delivery_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_delivery_id"),
         "orders",
         ["delivery_id"],
         unique=True,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_dispatch_at_corrected"),
         "orders",
         ["dispatch_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_estimated_prep_buffer"),
         "orders",
         ["estimated_prep_buffer"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_estimated_prep_duration"),
         "orders",
         ["estimated_prep_duration"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_estimated_prep_duration_corrected"),
         "orders",
         ["estimated_prep_duration_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_left_pickup_at_corrected"),
         "orders",
         ["left_pickup_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_pickup_address_id"),
         "orders",
         ["pickup_address_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_pickup_at_corrected"),
         "orders",
         ["pickup_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_placed_at"),
         "orders",
         ["placed_at"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_restaurant_confirmed_at_corrected"),
         "orders",
         ["restaurant_confirmed_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_restaurant_id"),
         "orders",
         ["restaurant_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_restaurant_notified_at_corrected"),
         "orders",
         ["restaurant_notified_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_scheduled_delivery_at"),
         "orders",
         ["scheduled_delivery_at"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_orders_on_scheduled_delivery_at_corrected"),
         "orders",
         ["scheduled_delivery_at_corrected"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
 def downgrade():
     """Downgrade to the previous revision."""
-    op.execute(f"DROP SCHEMA {config.CLEAN_SCHEMA} CASCADE;")
+    op.execute(f"DROP SCHEMA {pkg_config.CLEAN_SCHEMA} CASCADE;")

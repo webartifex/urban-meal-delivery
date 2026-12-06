@@ -12,20 +12,15 @@ The live database diverged from the ORM models in `velofy.db`:
   added the check under a separate name.
 """
 
-import os
-
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "87412e235878"
 down_revision = "6cb552f31132"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 # The order matters: the "ordered_timestamps_N" constraints are shifted
@@ -147,7 +142,7 @@ def upgrade():
     """Upgrade to the next revision."""
     for table, old_name, new_name in RENAMES:
         op.execute(
-            f"ALTER TABLE {config.CLEAN_SCHEMA}.{table}"
+            f"ALTER TABLE {pkg_config.CLEAN_SCHEMA}.{table}"
             f" RENAME CONSTRAINT {old_name} TO {new_name};",
         )
 
@@ -156,6 +151,6 @@ def downgrade():
     """Downgrade to the previous revision."""
     for table, old_name, new_name in reversed(RENAMES):
         op.execute(
-            f"ALTER TABLE {config.CLEAN_SCHEMA}.{table}"
+            f"ALTER TABLE {pkg_config.CLEAN_SCHEMA}.{table}"
             f" RENAME CONSTRAINT {new_name} TO {old_name};",
         )

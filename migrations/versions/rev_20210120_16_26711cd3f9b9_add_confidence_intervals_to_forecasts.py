@@ -1,12 +1,10 @@
 """Add confidence intervals to forecasts."""
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "26711cd3f9b9"
@@ -15,36 +13,33 @@ branch_labels = None
 depends_on = None
 
 
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
-
-
 def upgrade():
     """Upgrade to the next revision."""
     op.alter_column(
         "forecasts",
         "method",
         new_column_name="model",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
         sa.Column("low80", psql.DOUBLE_PRECISION(), nullable=True),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
         sa.Column("high80", psql.DOUBLE_PRECISION(), nullable=True),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
         sa.Column("low95", psql.DOUBLE_PRECISION(), nullable=True),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.add_column(
         "forecasts",
         sa.Column("high95", psql.DOUBLE_PRECISION(), nullable=True),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_check_constraint(
         op.f("ck_forecasts_on_ci_upper_and_lower_bounds"),
@@ -60,7 +55,7 @@ def upgrade():
             low95 IS NOT NULL AND high95 IS NULL
         )
         """,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_check_constraint(
         op.f("prediction_must_be_within_ci"),
@@ -76,7 +71,7 @@ def upgrade():
             prediction > high95
         )
         """,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_check_constraint(
         op.f("ci_upper_bound_greater_than_lower_bound"),
@@ -88,7 +83,7 @@ def upgrade():
             low95 > high95
         )
         """,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_check_constraint(
         op.f("ci95_must_be_wider_than_ci80"),
@@ -100,7 +95,7 @@ def upgrade():
             high80 > high95
         )
         """,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
@@ -110,25 +105,25 @@ def downgrade():
         "forecasts",
         "model",
         new_column_name="method",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_column(
         "forecasts",
         "low80",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_column(
         "forecasts",
         "high80",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_column(
         "forecasts",
         "low95",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_column(
         "forecasts",
         "high95",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )

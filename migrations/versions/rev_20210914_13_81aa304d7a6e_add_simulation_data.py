@@ -4,12 +4,10 @@ Revision: # 81aa304d7a6e at 2021-09-14 13:47:03
 Revises: # b4dd0b8903a5
 """
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "81aa304d7a6e"
@@ -18,15 +16,12 @@ branch_labels = None
 depends_on = None
 
 
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
-
-
 def upgrade():
     """Upgrade to revision 81aa304d7a6e."""
     # Drop unnecessary check constraint
     op.execute(  # `.delivery_at` is not set for `.cancelled` orders anyways
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         DROP CONSTRAINT ck_orders_on_ordered_timestamps_21;
         """,
     )
@@ -34,14 +29,14 @@ def upgrade():
     # Add forgotten check constraints to the `orders` table
     op.execute(
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         ADD CONSTRAINT check_orders_on_ordered_timestamps_placed_at_before_pickup_at
         CHECK (placed_at < pickup_at);
         """,
     )
     op.execute(
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         ADD CONSTRAINT check_orders_on_scheduled_orders_must_be_at_quarters_of_an_hour
         CHECK (
             (
@@ -62,7 +57,7 @@ def upgrade():
         "uq_orders_on_id_ad_hoc",
         "orders",
         ["id", "ad_hoc"],
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_table(
@@ -74,7 +69,7 @@ def upgrade():
         sa.PrimaryKeyConstraint("id", name=op.f("pk_replay_simulations")),
         sa.ForeignKeyConstraint(
             ["city_id"],
-            [f"{config.CLEAN_SCHEMA}.cities.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.cities.id"],
             name=op.f("fk_replay_simulations_to_cities_via_city_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -86,7 +81,7 @@ def upgrade():
             name=op.f("uq_replay_simulations_on_city_id_strategy_run"),
         ),
         sa.CheckConstraint("run >= 0", name=op.f("run_is_a_count")),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_table(
@@ -119,7 +114,7 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(
             ["simulation_id"],
-            [f"{config.CLEAN_SCHEMA}.replay_simulations.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.replay_simulations.id"],
             name=op.f("fk_replayed_orders_to_replay_simulations_via_simulation_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -128,8 +123,8 @@ def upgrade():
             # Needs the `UniqueConstraint` from above
             ["actual_order_id", "ad_hoc"],
             [
-                f"{config.CLEAN_SCHEMA}.orders.id",
-                f"{config.CLEAN_SCHEMA}.orders.ad_hoc",
+                f"{pkg_config.CLEAN_SCHEMA}.orders.id",
+                f"{pkg_config.CLEAN_SCHEMA}.orders.ad_hoc",
             ],
             name=op.f("fk_replayed_orders_to_orders_via_actual_order_id_ad_hoc"),
             onupdate="RESTRICT",
@@ -137,7 +132,7 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(
             ["courier_id"],
-            [f"{config.CLEAN_SCHEMA}.couriers.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.couriers.id"],
             name=op.f("fk_replayed_orders_to_couriers_via_courier_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -362,7 +357,7 @@ def upgrade():
                 ),
             )
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
     op.create_index(
@@ -370,49 +365,49 @@ def upgrade():
         "replay_simulations",
         ["city_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_replay_simulations_on_strategy"),
         "replay_simulations",
         ["strategy"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_replayed_orders_on_courier_id"),
         "replayed_orders",
         ["courier_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
 def downgrade():
     """Downgrade to revision b4dd0b8903a5."""
-    op.drop_table("replayed_orders", schema=config.CLEAN_SCHEMA)
-    op.drop_table("replay_simulations", schema=config.CLEAN_SCHEMA)
+    op.drop_table("replayed_orders", schema=pkg_config.CLEAN_SCHEMA)
+    op.drop_table("replay_simulations", schema=pkg_config.CLEAN_SCHEMA)
     op.drop_constraint(
         "uq_orders_on_id_ad_hoc",
         "orders",
         type_=None,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.execute(
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         DROP CONSTRAINT check_orders_on_scheduled_orders_must_be_at_quarters_of_an_hour;
         """,
     )
     op.execute(
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         DROP CONSTRAINT check_orders_on_ordered_timestamps_placed_at_before_pickup_at;
         """,
     )
     op.execute(
         f"""
-        ALTER TABLE {config.CLEAN_SCHEMA}.orders
+        ALTER TABLE {pkg_config.CLEAN_SCHEMA}.orders
         ADD CONSTRAINT ck_orders_on_ordered_timestamps_21
         CHECK (cancelled_at > delivery_at);
         """,
