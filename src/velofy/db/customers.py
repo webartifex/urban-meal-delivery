@@ -54,24 +54,25 @@ class Customer(meta.Base):
         restaurants: bool = True,
         order_counts: bool = False,
     ) -> folium.Map:
-        """Draw all the customer's delivery addresses on the `...city.map`.
+        """Draw all the customer's delivery addresses on the `.map`.
 
         By default, the pickup locations (= restaurants) are also shown.
 
         Args:
-            restaurants: show the pickup locations
-            order_counts: show both the number of pickups at the restaurants
-                and the number of deliveries at the customer's delivery addresses;
+            restaurants: whether to show the pickup locations
+            order_counts: whether to show both the number of pickups
+                at the restaurants and the number of deliveries
+                at the customer's delivery addresses;
                 the former is only shown if `restaurants=True`
 
         Returns:
-            `...city.map` for convenience in interactive usage
+            `.map` for convenience in interactive usage
         """
         # Unlike a `Restaurant` after the data cleaning,
         # a `Customer` may have several delivery `Address`es
 
         # Obtain all primary `Address`es
-        # where at least one delivery was made to `self`
+        # where at least one delivery was made to the customer
         delivery_addresses = db.session.scalars(
             sa.select(db.Address).where(
                 db.Address.id.in_(
