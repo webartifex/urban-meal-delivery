@@ -55,7 +55,6 @@ class TestSpecialMethods:
         assert result.startswith("<Location:")
         assert result.endswith(">")
 
-    @pytest.mark.e2e
     def test_coordinates_in_the_text_representation(self, location):
         """Test the UTM convention in the non-literal text `repr()`.
 
@@ -194,7 +193,6 @@ class TestRelateTo:
 
         assert (location.x, location.y) == (0, 0)
 
-    @pytest.mark.e2e
     def test_x_and_y_must_not_be_lower_left_for_address_in_city(self, location, origin):
         """`.x` and `.y` must be `> (0, 0)` when oneself is the origin."""
         location.relate_to(origin)
