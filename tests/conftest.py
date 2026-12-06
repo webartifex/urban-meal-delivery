@@ -81,13 +81,10 @@ def db_connection(request):
 
             if request.param == "sequentially":
                 tmp_alembic_version = (
-                    f"{pkg_config.ALEMBIC_TABLE}_{pkg_config.CLEAN_SCHEMA}"
+                    f"{pkg_config.ALEMBIC_TABLE_SCHEMA}"
+                    f".{pkg_config.ALEMBIC_TABLE}_{pkg_config.CLEAN_SCHEMA}"
                 )
-                cleanup.execute(
-                    sa.text(
-                        f"DROP TABLE {pkg_config.ALEMBIC_TABLE_SCHEMA}.{tmp_alembic_version};",  # noqa:E501
-                    ),
-                )
+                cleanup.execute(sa.text(f"DROP TABLE {tmp_alembic_version};"))
 
         engine.dispose()
 
