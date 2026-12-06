@@ -76,6 +76,22 @@ def vertical_no_demand(vertical_datetime_index):
 
 
 @pytest.fixture
+def vertical_demand(vertical_datetime_index):
+    """A vertical time series with order totals: daily and weekly patterns.
+
+    Unlike with "no demand", wrong results cannot hide behind `0`s.
+    The pseudo-noise keeps the residuals from being exactly `0` as well.
+    """
+    index = pd.DatetimeIndex(vertical_datetime_index)
+
+    daily = index.hour % 4
+    weekly = index.day_of_week
+    noise = (index.day_of_year + index.hour) % 3
+
+    return pd.Series(daily + weekly + noise, index=index, name="n_orders")
+
+
+@pytest.fixture
 def good_pixel_id(pixel):
     """A `pixel_id` that is on the `grid`."""
     return pixel.id  # `== 1`
