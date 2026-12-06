@@ -82,7 +82,7 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
         )
 
         # The seasonal extrapolation has no confidence interval
-        # => The ARIMA model's one is shifted by the seasonal predictions
+        # => The ARIMA model's interval is shifted by the seasonal predictions
         predictions = pd.DataFrame(
             data={
                 "actual": actuals_ts,
