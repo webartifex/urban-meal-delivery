@@ -452,17 +452,13 @@ class OrderHistory:
             first_start_at:last_start_at,
             "n_orders",
         ]
-        n_time_steps_on_predict_day = (
-            (
-                predict_at
-                - dt.datetime.combine(
-                    predict_at.date(),
-                    dt.time(pkg_config.SERVICE_START),
-                )
-            ).seconds
-            // 60  # -> minutes
-            // self._time_step
+        start_of_predict_day = dt.datetime.combine(
+            predict_at.date(),
+            dt.time(pkg_config.SERVICE_START),
         )
+        time_step = dt.timedelta(minutes=self._time_step)
+        n_time_steps_on_predict_day = (predict_at - start_of_predict_day) // time_step
+
         if len(training_ts) != frequency * train_horizon + n_time_steps_on_predict_day:
             msg = "Not enough historic data for `predict_at`"
             raise RuntimeError(msg)
