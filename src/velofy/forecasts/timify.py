@@ -153,19 +153,9 @@ class OrderHistory:
 
         # Calculate the first and last "start_at" value ...
         start_day = index.levels[1].min().date()
-        start = dt.datetime(
-            start_day.year,
-            start_day.month,
-            start_day.day,
-            pkg_config.SERVICE_START,
-        )
+        start = dt.datetime.combine(start_day, dt.time(pkg_config.SERVICE_START))
         end_day = index.levels[1].max().date()
-        end = dt.datetime(
-            end_day.year,
-            end_day.month,
-            end_day.day,
-            pkg_config.SERVICE_END,
-        )
+        end = dt.datetime.combine(end_day, dt.time(pkg_config.SERVICE_END))
         # ... and all "pixel_id"-"start_at" pairs within the operating hours
         gen = (
             (pixel_id, start_at)
@@ -280,21 +270,9 @@ class OrderHistory:
         # The training days end just before the `predict_at` day and span
         # `train_horizon` weeks, but only at the time of day of `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
-        first_start_at = dt.datetime(
-            first_train_day.year,
-            first_train_day.month,
-            first_train_day.day,
-            predict_at.hour,
-            predict_at.minute,
-        )
+        first_start_at = dt.datetime.combine(first_train_day, predict_at.time())
         last_train_day = predict_at.date() - dt.timedelta(days=1)
-        last_start_at = dt.datetime(
-            last_train_day.year,
-            last_train_day.month,
-            last_train_day.day,
-            predict_at.hour,
-            predict_at.minute,
-        )
+        last_start_at = dt.datetime.combine(last_train_day, predict_at.time())
 
         # The frequency is the number of days in a week
         frequency = 7
@@ -358,20 +336,14 @@ class OrderHistory:
         # The first and last training day are just before the `predict_day`
         # and span exactly `train_horizon` weeks covering all times of the day
         first_train_day = predict_day - dt.timedelta(weeks=train_horizon)
-        first_start_at = dt.datetime(
-            first_train_day.year,
-            first_train_day.month,
-            first_train_day.day,
-            pkg_config.SERVICE_START,
-            0,
+        first_start_at = dt.datetime.combine(
+            first_train_day,
+            dt.time(pkg_config.SERVICE_START),
         )
         last_train_day = predict_day - dt.timedelta(days=1)
-        last_start_at = dt.datetime(
-            last_train_day.year,
-            last_train_day.month,
-            last_train_day.day,
-            pkg_config.SERVICE_END,  # subtract one `time_step` below
-            0,
+        last_start_at = dt.datetime.combine(
+            last_train_day,
+            dt.time(pkg_config.SERVICE_END),
         ) - dt.timedelta(minutes=self._time_step)
 
         # The frequency is 7 days times the number of daily time steps
@@ -386,19 +358,13 @@ class OrderHistory:
             msg = "Not enough historic data for `predict_day`"
             raise RuntimeError(msg)
 
-        first_prediction_at = dt.datetime(
-            predict_day.year,
-            predict_day.month,
-            predict_day.day,
-            pkg_config.SERVICE_START,
-            0,
+        first_prediction_at = dt.datetime.combine(
+            predict_day,
+            dt.time(pkg_config.SERVICE_START),
         )
-        last_prediction_at = dt.datetime(
-            predict_day.year,
-            predict_day.month,
-            predict_day.day,
-            pkg_config.SERVICE_END,  # subtract one `time_step` below
-            0,
+        last_prediction_at = dt.datetime.combine(
+            predict_day,
+            dt.time(pkg_config.SERVICE_END),
         ) - dt.timedelta(minutes=self._time_step)
 
         actuals_ts = intra_pixel.loc[
@@ -455,12 +421,9 @@ class OrderHistory:
         # The training days span `train_horizon` weeks before the `predict_at` day
         # plus the times on the `predict_at` day before `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
-        first_start_at = dt.datetime(
-            first_train_day.year,
-            first_train_day.month,
-            first_train_day.day,
-            pkg_config.SERVICE_START,
-            0,
+        first_start_at = dt.datetime.combine(
+            first_train_day,
+            dt.time(pkg_config.SERVICE_START),
         )
         # Predicting the day's first time step is a corner case
         # => Only then is the previous day the `last_train_day`
@@ -470,12 +433,9 @@ class OrderHistory:
         else:
             last_train_day = predict_at.date()
             last_train_time = predict_at.time()
-        last_start_at = dt.datetime(
-            last_train_day.year,
-            last_train_day.month,
-            last_train_day.day,
-            last_train_time.hour,
-            last_train_time.minute,
+        last_start_at = dt.datetime.combine(
+            last_train_day,
+            last_train_time,
         ) - dt.timedelta(minutes=self._time_step)
 
         # The frequency is 7 days times the number of daily time steps
@@ -490,12 +450,9 @@ class OrderHistory:
         n_time_steps_on_predict_day = (
             (
                 predict_at
-                - dt.datetime(
-                    predict_at.year,
-                    predict_at.month,
-                    predict_at.day,
-                    pkg_config.SERVICE_START,
-                    0,
+                - dt.datetime.combine(
+                    predict_at.date(),
+                    dt.time(pkg_config.SERVICE_START),
                 )
             ).seconds
             // 60  # -> minutes
