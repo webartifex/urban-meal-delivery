@@ -7,6 +7,7 @@ import folium
 import sqlalchemy as sa
 import utm
 from sqlalchemy import orm
+from sqlalchemy.ext import associationproxy as sa_assoc
 
 from velofy import config as pkg_config
 from velofy import db
@@ -90,9 +91,17 @@ class Pixel(meta.Base):
         "Grid",
         back_populates="pixels",
     )
-    addresses: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
-        "AddressPixelAssociation",
-        back_populates="pixel",
+    address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
+        orm.relationship(
+            "AddressPixelAssociation",
+            back_populates="pixel",
+        )
+    )
+    # Shortcut through the `.address_pixel_associations` to the `Address`es
+    addresses: sa_assoc.AssociationProxy[list[db.Address]] = sa_assoc.association_proxy(
+        "address_pixel_associations",
+        "address",
+        creator=lambda address: db.AddressPixelAssociation(address=address),
     )
     forecasts: orm.Mapped[list[db.Forecast]] = orm.relationship(
         "Forecast",

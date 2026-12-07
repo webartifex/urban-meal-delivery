@@ -81,11 +81,11 @@ class AddressPixelAssociation(meta.Base):
     # Relationships
     address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        back_populates="pixels",
+        back_populates="address_pixel_associations",
     )
     pixel: orm.Mapped[db.Pixel] = orm.relationship(
         "Pixel",
-        back_populates="addresses",
+        back_populates="address_pixel_associations",
     )
 
     @sa_hybrid.hybrid_property

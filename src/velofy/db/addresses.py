@@ -8,6 +8,7 @@ import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
+from sqlalchemy.ext import associationproxy as sa_assoc
 from sqlalchemy.ext import hybrid as sa_hybrid
 
 from velofy import config as pkg_config
@@ -136,9 +137,17 @@ class Address(meta.Base):
         back_populates="delivery_address",
         foreign_keys="[Order.delivery_address_id]",
     )
-    pixels: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
-        "AddressPixelAssociation",
-        back_populates="address",
+    address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
+        orm.relationship(
+            "AddressPixelAssociation",
+            back_populates="address",
+        )
+    )
+    # Shortcut through the `.address_pixel_associations` to the `Pixel`s
+    pixels: sa_assoc.AssociationProxy[list[db.Pixel]] = sa_assoc.association_proxy(
+        "address_pixel_associations",
+        "pixel",
+        creator=lambda pixel: db.AddressPixelAssociation(pixel=pixel),
     )
 
     def __repr__(self) -> str:
