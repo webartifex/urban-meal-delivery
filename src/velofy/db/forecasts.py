@@ -135,7 +135,7 @@ class Forecast(meta.Base):
                     low95 IS NULL AND high95 IS NOT NULL
                     OR
                     low95 IS NOT NULL AND high95 IS NULL
-               )
+                )
             """,
             name="ci_upper_and_lower_bounds",
         ),

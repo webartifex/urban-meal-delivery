@@ -378,9 +378,9 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-               (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
-               OR
-               (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
+                (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
+                OR
+                (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
             """,
             name="courier_waited_at_delivery_only_if_delivery",
         ),
