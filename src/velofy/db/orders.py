@@ -194,11 +194,22 @@ class Order(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # The foreign key in `ReplayedOrder` refers to this pair
+        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
+        sa.UniqueConstraint("id", "ad_hoc"),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["customer_id"],
             ["customers.id"],
+            onupdate="RESTRICT",
+            ondelete="RESTRICT",
+        ),
+        # This foreign key ensures that there is only
+        # one `.pickup_address` per `.restaurant`
+        sa.ForeignKeyConstraint(
+            ["restaurant_id", "pickup_address_id"],
+            ["restaurants.id", "restaurants.address_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
@@ -214,23 +225,12 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # This foreign key ensures that there is only
-        # one `.pickup_address` per `.restaurant`
-        sa.ForeignKeyConstraint(
-            ["restaurant_id", "pickup_address_id"],
-            ["restaurants.id", "restaurants.address_id"],
-            onupdate="RESTRICT",
-            ondelete="RESTRICT",
-        ),
         sa.ForeignKeyConstraint(
             ["delivery_address_id"],
             ["addresses.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # The foreign key in `ReplayedOrder` refers to this pair
-        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
-        sa.UniqueConstraint("id", "ad_hoc"),
         sa.CheckConstraint(
             """
                 (ad_hoc IS TRUE AND scheduled_delivery_at IS NULL)

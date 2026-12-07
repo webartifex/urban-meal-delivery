@@ -44,6 +44,9 @@ class Restaurant(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # The foreign key in `Order` refers to this pair
+        # => An `Order` is picked up at its `.restaurant`'s `.address`
+        sa.UniqueConstraint("id", "address_id"),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -56,9 +59,6 @@ class Restaurant(meta.Base):
             "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
             name="realistic_estimated_prep_duration",
         ),
-        # The foreign key in `Order` refers to this pair
-        # => An `Order` is picked up at its `.restaurant`'s `.address`
-        sa.UniqueConstraint("id", "address_id"),
         sa.Index(
             "ix_restaurants_on_address_id",
             "address_id",

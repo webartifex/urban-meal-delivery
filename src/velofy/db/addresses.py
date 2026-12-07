@@ -62,6 +62,9 @@ class Address(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => An `Address` can only be in `Pixel`s of its own `.city`
+        sa.UniqueConstraint("id", "city_id"),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -84,9 +87,6 @@ class Address(meta.Base):
             "-180 <= longitude AND longitude <= 180",
             name="longitude_between_180_degrees",
         ),
-        # The foreign key in `AddressPixelAssociation` refers to this pair
-        # => An `Address` can only be in `Pixel`s of its own `.city`
-        sa.UniqueConstraint("id", "city_id"),
         # Covers the zip codes of the target cities Bordeaux, Lyon, and Paris
         sa.CheckConstraint(
             "30000 <= zip_code AND zip_code <= 99999",

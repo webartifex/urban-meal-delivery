@@ -75,6 +75,14 @@ class Forecast(meta.Base):
 
     # Constraints
     __table_args__ = (
+        # There can be only one prediction per forecasting setting
+        sa.UniqueConstraint(
+            "pixel_id",
+            "start_at",
+            "time_step",
+            "train_horizon",
+            "model",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -158,14 +166,6 @@ class Forecast(meta.Base):
                 )
             """,
             name="ci95_must_be_wider_than_ci80",
-        ),
-        # There can be only one prediction per forecasting setting
-        sa.UniqueConstraint(
-            "pixel_id",
-            "start_at",
-            "time_step",
-            "train_horizon",
-            "model",
         ),
         sa.Index(
             "ix_forecasts_on_pixel_id",
