@@ -221,9 +221,9 @@ class TestValidArguments:
     @pytest.mark.parametrize("jl", [None, 1])
     @pytest.mark.parametrize("ni", [2, 3])
     @pytest.mark.parametrize("no", [0, 1])
-    def test_decompose_time_series_with_no_demand(
+    def test_components_add_up_to_the_time_series(
         self,
-        vertical_no_demand,
+        vertical_demand,
         nt,
         nl,
         ds,
@@ -235,12 +235,12 @@ class TestValidArguments:
         ni,
         no,
     ):
-        """Decomposing a time series with no demand ...
+        """Decompose a time series with all combinations of arguments.
 
-        ... returns a `pd.DataFrame` with three columns holding only `0.0` values.
+        The "seasonal", "trend", and "residual" columns add up to the time series.
         """
         decomposed = decomposition.stl(
-            vertical_no_demand,
+            vertical_demand,
             frequency=test_config.VERTICAL_FREQUENCY_LONG,
             ns=NS,
             nt=nt,
@@ -255,6 +255,8 @@ class TestValidArguments:
             no=no,
         )
 
-        result = decomposed.sum().sum()
+        result = decomposed.sum(axis="columns")
 
-        assert result == 0
+        # `stl()` rounds each column to 5 decimals => Allow for three rounding errors
+        expected = pytest.approx(vertical_demand.to_numpy(), abs=2e-5)
+        assert result.to_numpy() == expected

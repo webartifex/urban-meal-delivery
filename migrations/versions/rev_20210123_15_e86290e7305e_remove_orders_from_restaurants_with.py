@@ -24,9 +24,9 @@ SELECT
     MIN(placed_at) as first_order_at,
     MAX(placed_at) as last_order_at
 FROM
-    {config.CLEAN_SCHEMA}.orders
+    {pkg_config.CLEAN_SCHEMA}.orders
 LEFT OUTER JOIN
-    {config.CLEAN_SCHEMA}.restaurants
+    {pkg_config.CLEAN_SCHEMA}.restaurants
     ON orders.restaurant_id = restaurants.id
 WHERE
     orders.pickup_address_id <> restaurants.address_id
@@ -50,11 +50,11 @@ SELECT
     addresses.street,
     COUNT(*) AS n_orders
 FROM
-    {config.CLEAN_SCHEMA}.orders
+    {pkg_config.CLEAN_SCHEMA}.orders
 LEFT OUTER JOIN
-    {config.CLEAN_SCHEMA}.addresses ON orders.pickup_address_id = addresses.id
+    {pkg_config.CLEAN_SCHEMA}.addresses ON orders.pickup_address_id = addresses.id
 LEFT OUTER JOIN
-    {config.CLEAN_SCHEMA}.restaurants ON orders.restaurant_id = restaurants.id
+    {pkg_config.CLEAN_SCHEMA}.restaurants ON orders.restaurant_id = restaurants.id
 WHERE
     orders.restaurant_id IN (
     SELECT
@@ -64,7 +64,7 @@ WHERE
             restaurant_id,
             pickup_address_id
         FROM
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
     ) AS restaurant_locations
     GROUP BY
         restaurant_id
@@ -97,23 +97,23 @@ SELECT
     zip_code,
     city
 FROM
-    {config.CLEAN_SCHEMA}.addresses
+    {pkg_config.CLEAN_SCHEMA}.addresses
 WHERE
     id NOT IN (
     SELECT DISTINCT
         pickup_address_id AS id
     FROM
-        {config.CLEAN_SCHEMA}.orders
+        {pkg_config.CLEAN_SCHEMA}.orders
     UNION
     SELECT DISTINCT
         delivery_address_id AS id
     FROM
-        {config.CLEAN_SCHEMA}.orders
+        {pkg_config.CLEAN_SCHEMA}.orders
     UNION
     SELECT DISTINCT
         address_id AS id
     FROM
-        {config.CLEAN_SCHEMA}.restaurants
+        {pkg_config.CLEAN_SCHEMA}.restaurants
 );
 
 4) Ensure every `Restaurant` has exactly one `Address`.
@@ -122,20 +122,15 @@ Replace the current `ForeignKeyConstraint` to from `Order` to `Restaurant`
 with one that also includes the `Order.pickup_address_id`.
 """
 
-import os
-
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "e86290e7305e"
 down_revision = "26711cd3f9b9"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 def upgrade():
@@ -145,14 +140,14 @@ def upgrade():
         f"""
         DELETE
         FROM
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         WHERE pickup_address_id IN (
             SELECT
                 orders.pickup_address_id
             FROM
-                {config.CLEAN_SCHEMA}.orders
+                {pkg_config.CLEAN_SCHEMA}.orders
             LEFT OUTER JOIN
-                {config.CLEAN_SCHEMA}.restaurants
+                {pkg_config.CLEAN_SCHEMA}.restaurants
                 ON orders.restaurant_id = restaurants.id
             WHERE
                 orders.pickup_address_id <> restaurants.address_id
@@ -168,7 +163,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 353
         WHERE
@@ -178,7 +173,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 4850
         WHERE
@@ -188,7 +183,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 16227
         WHERE
@@ -198,7 +193,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 44458
         WHERE
@@ -208,7 +203,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 289997
         WHERE
@@ -221,30 +216,30 @@ def upgrade():
         f"""
         DELETE
         FROM
-            {config.CLEAN_SCHEMA}.addresses_pixels
+            {pkg_config.CLEAN_SCHEMA}.addresses_pixels
         WHERE
             address_id NOT IN (
             SELECT DISTINCT
                 pickup_address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.orders
+                {pkg_config.CLEAN_SCHEMA}.orders
             UNION
             SELECT DISTINCT
                 delivery_address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.orders
+                {pkg_config.CLEAN_SCHEMA}.orders
             UNION
             SELECT DISTINCT
                 address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.restaurants
+                {pkg_config.CLEAN_SCHEMA}.restaurants
         );
         """,
     )
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 302883
         WHERE
@@ -254,7 +249,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 47597
         WHERE
@@ -264,7 +259,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 159631
         WHERE
@@ -274,7 +269,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 275651
         WHERE
@@ -284,7 +279,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 156685
         WHERE
@@ -294,7 +289,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         SET
             primary_id = 480206
         WHERE
@@ -305,23 +300,23 @@ def upgrade():
         f"""
         DELETE
         FROM
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         WHERE
             id NOT IN (
             SELECT DISTINCT
                 pickup_address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.orders
+                {pkg_config.CLEAN_SCHEMA}.orders
             UNION
             SELECT DISTINCT
                 delivery_address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.orders
+                {pkg_config.CLEAN_SCHEMA}.orders
             UNION
             SELECT DISTINCT
                 address_id AS id
             FROM
-                {config.CLEAN_SCHEMA}.restaurants
+                {pkg_config.CLEAN_SCHEMA}.restaurants
         );
         """,
     )
@@ -330,7 +325,7 @@ def upgrade():
     op.execute(
         f"""
         UPDATE
-            {config.CLEAN_SCHEMA}.orders
+            {pkg_config.CLEAN_SCHEMA}.orders
         SET
             pickup_address_id = 53733
         WHERE
@@ -341,7 +336,7 @@ def upgrade():
         f"""
         DELETE
         FROM
-            {config.CLEAN_SCHEMA}.addresses
+            {pkg_config.CLEAN_SCHEMA}.addresses
         WHERE
             id = 54892;
         """,
@@ -350,7 +345,7 @@ def upgrade():
         "uq_restaurants_on_id_address_id",
         "restaurants",
         ["id", "address_id"],
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_foreign_key(
         op.f("fk_orders_to_restaurants_via_restaurant_id_pickup_address_id"),
@@ -358,8 +353,8 @@ def upgrade():
         "restaurants",
         ["restaurant_id", "pickup_address_id"],
         ["id", "address_id"],
-        source_schema=config.CLEAN_SCHEMA,
-        referent_schema=config.CLEAN_SCHEMA,
+        source_schema=pkg_config.CLEAN_SCHEMA,
+        referent_schema=pkg_config.CLEAN_SCHEMA,
         onupdate="RESTRICT",
         ondelete="RESTRICT",
     )
@@ -367,7 +362,7 @@ def upgrade():
         "fk_orders_to_restaurants_via_restaurant_id",
         "orders",
         type_="foreignkey",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
@@ -379,8 +374,8 @@ def downgrade():
         "restaurants",
         ["restaurant_id"],
         ["id"],
-        source_schema=config.CLEAN_SCHEMA,
-        referent_schema=config.CLEAN_SCHEMA,
+        source_schema=pkg_config.CLEAN_SCHEMA,
+        referent_schema=pkg_config.CLEAN_SCHEMA,
         onupdate="RESTRICT",
         ondelete="RESTRICT",
     )
@@ -388,11 +383,11 @@ def downgrade():
         "fk_orders_to_restaurants_via_restaurant_id_pickup_address_id",
         "orders",
         type_="foreignkey",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.drop_constraint(
         "uq_restaurants_on_id_address_id",
         "restaurants",
         type_="unique",
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )

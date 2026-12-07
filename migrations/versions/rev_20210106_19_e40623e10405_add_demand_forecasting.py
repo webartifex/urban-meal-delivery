@@ -1,21 +1,16 @@
 """Add demand forecasting."""
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "e40623e10405"
 down_revision = "888e352d7526"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 def upgrade():
@@ -32,7 +27,7 @@ def upgrade():
         sa.PrimaryKeyConstraint("id", name=op.f("pk_forecasts")),
         sa.ForeignKeyConstraint(
             ["pixel_id"],
-            [f"{config.CLEAN_SCHEMA}.pixels.id"],
+            [f"{pkg_config.CLEAN_SCHEMA}.pixels.id"],
             name=op.f("fk_forecasts_to_pixels_via_pixel_id"),
             onupdate="RESTRICT",
             ondelete="RESTRICT",
@@ -77,17 +72,17 @@ def upgrade():
                 "uq_forecasts_on_pixel_id_start_at_time_step_training_horizon_method",
             ),
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
     op.create_index(
         op.f("ix_forecasts_on_pixel_id"),
         "forecasts",
         ["pixel_id"],
         unique=False,
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
 def downgrade():
     """Downgrade to the previous revision."""
-    op.drop_table("forecasts", schema=config.CLEAN_SCHEMA)
+    op.drop_table("forecasts", schema=pkg_config.CLEAN_SCHEMA)

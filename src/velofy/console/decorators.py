@@ -2,8 +2,6 @@
 
 import collections.abc as cabc
 import functools
-import sys
-import typing as t
 
 import click
 from alembic.runtime import migration
@@ -25,7 +23,9 @@ def current_db_revision() -> str | None:
         return context.get_current_revision()
 
 
-def db_revision(rev: str) -> cabc.Callable[..., cabc.Callable[..., t.Any]]:
+def db_revision[**P, R](
+    rev: str,
+) -> cabc.Callable[[cabc.Callable[P, R]], cabc.Callable[P, R]]:
     """A decorator ensuring the database is at a given revision.
 
     The data are transformed and analyzed in stages. For scientific reasons,
@@ -34,21 +34,17 @@ def db_revision(rev: str) -> cabc.Callable[..., cabc.Callable[..., t.Any]]:
     to run once the database has moved on to a later revision.
     """
 
-    def decorator(func: cabc.Callable[..., t.Any]) -> cabc.Callable[..., t.Any]:
+    def decorator(func: cabc.Callable[P, R]) -> cabc.Callable[P, R]:
         @functools.wraps(func)
-        def ensure(*args: t.Any, **kwargs: t.Any) -> t.Any:
+        def ensure(*args: P.args, **kwargs: P.kwargs) -> R:
             """Do not execute the `func` if the revision does not match."""
             current = current_db_revision()
 
             if current != rev:
-                click.echo(
-                    click.style(
-                        f"Database is at revision {current},"
-                        f" but this stage requires {rev}",
-                        fg="red",
-                    ),
+                msg = (
+                    f"Database is at revision {current}, but this stage requires {rev}"
                 )
-                sys.exit(1)
+                raise click.ClickException(msg)
 
             return func(*args, **kwargs)
 

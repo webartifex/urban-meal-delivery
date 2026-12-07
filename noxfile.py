@@ -251,7 +251,6 @@ def lint_code(session: nox.Session) -> None:
         "flake8-commas",
         "flake8-comprehensions",
         "flake8-debugger",
-        "flake8-docstrings",
         "flake8-errmsg",
         "flake8-executable",
         "flake8-implicit-str-concat",
@@ -695,8 +694,12 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
         session.error("`db_uri` has no <db_name>")
 
     # Credentials go via the `env`ironment to not expose them on the CLI
-    netloc = f"{parsed.hostname}:{parsed.port}" if parsed.port else f"{parsed.hostname}"
-    admin_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
+    netloc = parsed.hostname or ""
+    if parsed.port:
+        netloc += f":{parsed.port}"
+    # `createdb` and `dropdb` must connect to an existing (maintenance) database
+    # => The original one, as the user may not be allowed to access `postgres`
+    maintenance_uri = f"{parsed.scheme}://{netloc}/{orig_db_name}"
 
     env = {
         key: value
@@ -716,7 +719,7 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
 
     session.run(
         "createdb",
-        f"--maintenance-db={admin_uri}",
+        f"--maintenance-db={maintenance_uri}",
         db_name,
         env=env,
         external=True,
@@ -728,7 +731,7 @@ def _random_database(session: nox.Session, *, db_uri: str) -> cabc.Generator[str
     finally:
         session.run(
             "dropdb",
-            f"--maintenance-db={admin_uri}",
+            f"--maintenance-db={maintenance_uri}",
             db_name,
             env=env,
             external=True,

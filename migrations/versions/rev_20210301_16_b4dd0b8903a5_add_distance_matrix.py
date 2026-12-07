@@ -4,22 +4,17 @@ Revision: #b4dd0b8903a5 at 2021-03-01 16:14:06
 Revises: #8bfb928a31f8
 """
 
-import os
-
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql as psql
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "b4dd0b8903a5"
 down_revision = "8bfb928a31f8"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 def upgrade():
@@ -41,8 +36,8 @@ def upgrade():
         sa.ForeignKeyConstraint(
             ["first_address_id", "city_id"],
             [
-                f"{config.CLEAN_SCHEMA}.addresses.id",
-                f"{config.CLEAN_SCHEMA}.addresses.city_id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.city_id",
             ],
             name=op.f(
                 "fk_addresses_addresses_to_addresses_via_first_address_id_city_id",
@@ -53,8 +48,8 @@ def upgrade():
         sa.ForeignKeyConstraint(
             ["second_address_id", "city_id"],
             [
-                f"{config.CLEAN_SCHEMA}.addresses.id",
-                f"{config.CLEAN_SCHEMA}.addresses.city_id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.id",
+                f"{pkg_config.CLEAN_SCHEMA}.addresses.city_id",
             ],
             name=op.f(
                 "fk_addresses_addresses_to_addresses_via_second_address_id_city_id",
@@ -87,10 +82,10 @@ def upgrade():
             "0 <= bicycle_duration AND bicycle_duration <= 3600",
             name=op.f("ck_addresses_addresses_on_realistic_bicycle_travel_time"),
         ),
-        schema=config.CLEAN_SCHEMA,
+        schema=pkg_config.CLEAN_SCHEMA,
     )
 
 
 def downgrade():
     """Downgrade to revision 8bfb928a31f8."""
-    op.drop_table("addresses_addresses", schema=config.CLEAN_SCHEMA)
+    op.drop_table("addresses_addresses", schema=pkg_config.CLEAN_SCHEMA)

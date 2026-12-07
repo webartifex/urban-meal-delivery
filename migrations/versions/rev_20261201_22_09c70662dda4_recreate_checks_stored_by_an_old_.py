@@ -11,20 +11,15 @@ They express the same rules as the ORM models, but a comparison with a
 new database created from the ORM cannot tell. So, they are recreated.
 """
 
-import os
-
 from alembic import op
 
-from velofy import configuration
+from velofy import config as pkg_config
 
 
 revision = "09c70662dda4"
 down_revision = "87412e235878"
 branch_labels = None
 depends_on = None
-
-
-config = configuration.make_config("testing" if os.getenv("TESTING") else "production")
 
 
 # (table, constraint, new expression, old expression)
@@ -121,7 +116,7 @@ CHECKS = (
 def _recreate(table: str, name: str, sqltext: str) -> None:
     """Replace the check `name` on `table` with one for `sqltext`."""
     op.execute(
-        f"ALTER TABLE {config.CLEAN_SCHEMA}.{table}"
+        f"ALTER TABLE {pkg_config.CLEAN_SCHEMA}.{table}"
         f" DROP CONSTRAINT {name},"
         f" ADD CONSTRAINT {name} CHECK ({sqltext});",
     )
