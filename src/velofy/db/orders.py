@@ -319,7 +319,11 @@ class Order(meta.Base):
             name="cancelled_orders_must_not_be_delivered",
         ),
         sa.CheckConstraint(
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 2700",
+            """
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 2700
+            """,
             name="estimated_prep_duration_between_0_and_2700",
         ),
         sa.CheckConstraint(
@@ -327,7 +331,11 @@ class Order(meta.Base):
             name="estimated_prep_duration_must_be_whole_minutes",
         ),
         sa.CheckConstraint(
-            "0 <= estimated_prep_buffer AND estimated_prep_buffer <= 900",
+            """
+            0 <= estimated_prep_buffer
+            AND
+            estimated_prep_buffer <= 900
+            """,
             name="estimated_prep_buffer_between_0_and_900",
         ),
         sa.CheckConstraint(
@@ -335,7 +343,11 @@ class Order(meta.Base):
             name="estimated_prep_buffer_must_be_whole_minutes",
         ),
         sa.CheckConstraint(
-            "0 <= utilization AND utilization <= 100",
+            """
+            0 <= utilization
+            AND
+            utilization <= 100
+            """,
             name="utilization_between_0_and_100",
         ),
         *(

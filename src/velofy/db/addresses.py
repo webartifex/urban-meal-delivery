@@ -84,20 +84,36 @@ class Address(meta.Base):
             ondelete="RESTRICT",
         ),
         sa.CheckConstraint(
-            "-90 <= latitude AND latitude <= 90",
+            """
+            -90 <= latitude
+            AND
+            latitude <= 90
+            """,
             name="latitude_between_90_degrees",
         ),
         sa.CheckConstraint(
-            "-180 <= longitude AND longitude <= 180",
+            """
+            -180 <= longitude
+            AND
+            longitude <= 180
+            """,
             name="longitude_between_180_degrees",
         ),
         # Covers the zip codes of the target cities Bordeaux, Lyon, and Paris
         sa.CheckConstraint(
-            "30000 <= zip_code AND zip_code <= 99999",
+            """
+            30000 <= zip_code
+            AND
+            zip_code <= 99999
+            """,
             name="valid_zip_code",
         ),
         sa.CheckConstraint(
-            "0 <= floor AND floor <= 40",
+            """
+            0 <= floor
+            AND
+            floor <= 40
+            """,
             name="realistic_floor",
         ),
         sa.Index(

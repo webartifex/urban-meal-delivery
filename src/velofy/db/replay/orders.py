@@ -263,7 +263,11 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             # One value models the actual prep duration and buffer together
             # => Their upper limits of 2700 and 900 add up to 3600
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 3600",
+            """
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 3600
+            """,
             name="estimated_prep_duration_between_0_and_3600",
         ),
         sa.CheckConstraint(
@@ -275,7 +279,11 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             # A modeled `.utilization` must be realistic
             # => It follows from the actual `.capacity` and `.utilization`
-            "0 <= utilization AND utilization <= 100",
+            """
+            0 <= utilization
+            AND
+            utilization <= 100
+            """,
             name="utilization_between_0_and_100",
         ),
         sa.CheckConstraint(

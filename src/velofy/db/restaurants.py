@@ -59,7 +59,11 @@ class Restaurant(meta.Base):
             ondelete="RESTRICT",
         ),
         sa.CheckConstraint(
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
+            """
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 2400
+            """,
             name="realistic_estimated_prep_duration",
         ),
         sa.Index(

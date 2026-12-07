@@ -53,19 +53,35 @@ class Courier(meta.Base):
             name="available_vehicle_types",
         ),
         sa.CheckConstraint(
-            "0 <= speed AND speed <= 30",
+            """
+            0 <= speed
+            AND
+            speed <= 30
+            """,
             name="realistic_speed",
         ),
         sa.CheckConstraint(
-            "0 <= capacity AND capacity <= 200",
+            """
+            0 <= capacity
+            AND
+            capacity <= 200
+            """,
             name="capacity_under_200_liters",
         ),
         sa.CheckConstraint(
-            "0 <= pay_per_hour AND pay_per_hour <= 1500",
+            """
+            0 <= pay_per_hour
+            AND
+            pay_per_hour <= 1500
+            """,
             name="realistic_pay_per_hour",
         ),
         sa.CheckConstraint(
-            "0 <= pay_per_order AND pay_per_order <= 650",
+            """
+            0 <= pay_per_order
+            AND
+            pay_per_order <= 650
+            """,
             name="realistic_pay_per_order",
         ),
     )
