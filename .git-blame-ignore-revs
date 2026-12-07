@@ -259,3 +259,126 @@ aa2d8a1c7c7ae75abda7af3f7cea65c71559b8ad
 
 # Properly format (tests/conftest.py)
 8f2658376575fa74346a2f067c7ebca24fe405dd
+
+# Rename the `urban_meal_delivery` package into `velofy` (docs/conf.py, migrations/env.py, migrations/script.py.mako, migrations/versions/rev_20200806_23_f11cd76d2f45_create_the_database.py, migrations/versions/rev_20210102_18_888e352d7526_add_pixel_grid.py, migrations/versions/rev_20210106_19_e40623e10405_add_demand_forecasting.py, migrations/versions/rev_20210120_16_26711cd3f9b9_add_confidence_intervals_to_forecasts.py, migrations/versions/rev_20210123_15_e86290e7305e_remove_orders_from_restaurants_with.py, migrations/versions/rev_20210129_11_c2af85bada01_store_actuals_with_forecast.py, migrations/versions/rev_20210202_12_8bfb928a31f8_rename_training_horizon_into_train_horizon.py, migrations/versions/rev_20210301_16_b4dd0b8903a5_add_distance_matrix.py, migrations/versions/rev_20210914_13_81aa304d7a6e_add_simulation_data.py, noxfile.py, pyproject.toml, research/00_r_dependencies.ipynb, research/01_clean_data.ipynb, research/03_grid_visualizations.ipynb, research/04_visualizing_restaurants.ipynb, research/05_visualizing_customers.ipynb, research/07_visualizing_demand_forecasting.ipynb, research/08_google_maps.ipynb, setup.cfg, src/urban_meal_delivery/db/__init__.py, src/urban_meal_delivery/db/replay/__init__.py, src/urban_meal_delivery/db/utils/__init__.py, src/urban_meal_delivery/forecasts/methods/__init__.py, __init__.py, configuration.py, console/__init__.py, console/decorators.py, console/forecasts.py, console/gridify.py, console/main.py, db/__init__.py, db/addresses.py, db/addresses_addresses.py, db/addresses_pixels.py, db/cities.py, db/connection.py, db/couriers.py, db/customers.py, db/forecasts.py, db/grids.py, db/meta.py, db/orders.py, db/pixels.py, db/replay/__init__.py, db/replay/orders.py, db/replay/simulations.py, db/restaurants.py, db/utils/__init__.py, db/utils/colors.py, db/utils/locations.py, forecasts/__init__.py, forecasts/methods/__init__.py, forecasts/methods/arima.py, forecasts/methods/decomposition.py, forecasts/methods/ets.py, forecasts/methods/extrapolate_season.py, forecasts/models/__init__.py, forecasts/models/base.py, forecasts/models/tactical/__init__.py, forecasts/models/tactical/horizontal.py, forecasts/models/tactical/other.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py, forecasts/timify.py, init_r.py, tests/config.py, tests/conftest.py, tests/console/test_gridify.py, tests/console/test_main.py, tests/db/fake_data/factories/addresses.py, tests/db/fake_data/factories/couriers.py, tests/db/fake_data/factories/customers.py, tests/db/fake_data/factories/orders/ad_hoc.py, tests/db/fake_data/factories/orders/replayed.py, tests/db/fake_data/factories/restaurants.py, tests/db/fake_data/static_fixtures.py, tests/db/replay/test_orders.py, tests/db/test_addresses.py, tests/db/test_addresses_addresses.py, tests/db/test_addresses_pixels.py, tests/db/test_cities.py, tests/db/test_couriers.py, tests/db/test_customer.py, tests/db/test_forecasts.py, tests/db/test_grids.py, tests/db/test_orders.py, tests/db/test_pixels.py, tests/db/test_restaurants.py, tests/db/utils/test_locations.py, tests/forecasts/__init__.py, tests/forecasts/conftest.py, tests/forecasts/methods/__init__.py, tests/forecasts/methods/test_decomposition.py, tests/forecasts/methods/test_predictions.py, tests/forecasts/test_models.py, tests/forecasts/timify/__init__.py, tests/forecasts/timify/test_aggregate_orders.py, tests/forecasts/timify/test_avg_daily_demand.py, tests/forecasts/timify/test_make_time_series.py, tests/forecasts/timify/test_order_history.py, tests/test_config.py, tests/test_init_r.py, tests/test_version.py)
+4855209392f1c21d097aef3cb738b914afd34940
+
+# Rename the `umd` CLI into `manage` (pyproject.toml, tests/console/test_main.py)
+e7a2d4a3cb676f2c917eddfcc8c89acb26afb58a
+
+# Rename `urban-meal-delivery` into `velofy` in texts and notebook outputs (README.md, docs/index.rst, research/00_r_dependencies.ipynb, research/01_clean_data.ipynb, research/02_gridification.ipynb, research/03_grid_visualizations.ipynb, research/04_visualizing_restaurants.ipynb, research/05_visualizing_customers.ipynb, research/06_tactical_demand_forecasting.ipynb, research/07_visualizing_demand_forecasting.ipynb, research/08_google_maps.ipynb)
+ce2cdd6f3e07f51735c2c0de6d169efd56a5840c
+
+# Rename the `nox` session functions ... (noxfile.py)
+50d5b885bf713daf04471fc3e5bf573cc56c08b1
+
+# Rename the setup steps (.forgejo/workflows/ci.yml)
+045139a933a1c5b6616585b3c56395121e5b1f2b
+
+# Rename the `restaurants` list ... (db/customers.py, db/pixels.py)
+1c206a715bf66996d1d3288439c0d07fbe56b1e3
+
+# Rename the "doctest" session into "test-docstrings" (.forgejo/workflows/ci.yaml, .pre-commit-config.yaml, noxfile.py)
+cfd8d3304925bf0182258461dd5b96029c7b04ef
+
+# Rename the project to `velofy` in the titles (README.md, docs/index.rst)
+f4a119ec6d4ceb12b908ae42a4f1165e47ff0865
+
+# Correct the docs (db/utils/colors.py)
+f504134c79abd61d5f63eda6e9395e8746888297
+
+# Correct the docs (db/utils/colors.py)
+22e0403378c3a8c208e33739a068b469e4784a07
+
+# Correct the docs (db/utils/locations.py)
+4e178775397eb2a0b4a397cd3d41879a696f940e
+
+# Correct the docs (forecasts/timify.py)
+f140f17d104d00c2f2b0ce02898d2a32b31868fc
+
+# Correct the docs (db/forecasts.py)
+ad780ff6c833f544cfc4071dfd0c90066ce53a73
+
+# Correct the docs (pyproject.toml, db/meta.py, forecasts/methods/decomposition.py)
+549c0cc27ef9dd9a49f58d074a79bdba64437c0b
+
+# Correct the docs (db/addresses_addresses.py)
+59bd7379f7854ccd4ff45415ab853c6b00abb14e
+
+# Correct the docs (db/addresses_addresses.py)
+a735a0b8bd78902152c548e0920a999f25d5f688
+
+# Correct the docs (db/grids.py)
+6efc99ec793e0ac555243a77bcbd261c156eab6b
+
+# Correct the docs (db/pixels.py)
+b74b959cedaef70d139db9064c487f6b80832d8a
+
+# Correct the docs (db/addresses_pixels.py)
+0f7dd2c8dc75165a07b19ba54636b3a314276f35
+
+# Correct the docs (research/01_clean_data.ipynb)
+8417bd5536aa8706aa87b34fd964ea0ed51b87cf
+
+# Correct the docs (db/orders.py)
+c025cd16dd94c2778e019ddc182407ad19c46897
+
+# Correct the docs (db/orders.py)
+2b57ffe30a2ec1ba7944a7fe30b197ee03724ecc
+
+# Correct the docs (db/forecasts.py)
+22dae030228e977ee8b97934e308195ccab24041
+
+# Correct the docs (db/forecasts.py)
+e50c2ba9403df64c5820d948670c7bf08bc1a445
+
+# Correct the docs (db/forecasts.py)
+4a985817a448ead9fb120774ef741c5e79148b62
+
+# Correct the docs (db/replay/orders.py)
+603a4b4b1e6a843651e7b5d7dd1fee0d30d1b8ef
+
+# Correct the docs (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/extrapolate_season.py)
+f422b1d88ad1351a100b75f1cab60415bc932eb7
+
+# Correct the docs (tests/forecasts/methods/test_predictions.py)
+68d9e7663a34094e12c738f2ebf318cbe3e3a1c7
+
+# Correct the docs (forecasts/methods/decomposition.py)
+f93e811f7e44ebc2d97de9c0d4c606701128b30d
+
+# Correct the docs (forecasts/timify.py)
+d40335f313de9b797cd0b6c1e34e5d3f95f99f3e
+
+# Unify the error messages (forecasts/timify.py, tests/forecasts/timify/test_avg_daily_demand.py)
+a5b1fb4ef0f37cb8c0471bbb4fb156f932aa82d3
+
+# Correct the docs (forecasts/models/__init__.py, forecasts/models/base.py, forecasts/models/tactical/__init__.py, forecasts/models/tactical/horizontal.py, forecasts/models/tactical/other.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
+ce1c4e714eebabcd4cff034103195453550ad107
+
+# Unify the error messages (forecasts/models/tactical/horizontal.py, forecasts/models/tactical/other.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
+a8637b280ac93346c411b3f074d42019d306db83
+
+# Correct the docs (console/forecasts.py)
+cb56edc0965cd9cef844098f5bfb2dfe2d1ec5be
+
+# Correct the docs (tests/db/utils/test_locations.py)
+1a1e0551615aa51a9526d437e407771e909ebd2d
+
+# Correct the docs (tests/conftest.py, tests/forecasts/conftest.py)
+21d5e9b8db02373f0c7f6bcea847a4568c5ab9d8
+
+# Rename `admin_uri` to `maintenance_uri` (noxfile.py)
+ec317badabf621165896456a5199a5a8eaba0cdb
+
+# Correct the docs (migrations/env.py)
+1973b8d6a4669a792f692e3f9d79fe543a09d78a
+
+# Rename `test_schema` to `version_table_suffix` (migrations/env.py)
+8991ba7385b177b86264f21525dc3404b8267cb3
+
+# Correct the docs (pyproject.toml)
+a7cb40af2b7355b2fdcbc8a4fe4755fa1c35cfa1
+
+# Correct the docs (docs/conf.py, docs/index.rst)
+20985e29433f6833cb454a329d316f52502f226c
