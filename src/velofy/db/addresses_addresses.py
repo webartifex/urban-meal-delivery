@@ -87,8 +87,6 @@ class Path(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Address`-`Address` pair only has one distance
-        sa.UniqueConstraint("first_address_id", "second_address_id"),
         sa.CheckConstraint(
             "first_address_id < second_address_id",
             name="distances_are_symmetric_for_bicycles",
