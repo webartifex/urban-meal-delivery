@@ -38,15 +38,15 @@ class Config:
     SERVICE_START = 11
     SERVICE_END = 23
 
-    # Side lengths (in meters) of the pixel grids
+    # Side lengths of the pixel grids in meters
     # => They are the basis for the aggregated demand forecasts
     GRID_SIDE_LENGTHS = (707, 1000, 1414)
 
-    # Time steps (in minutes) used to aggregate the
+    # Time steps in minutes used to aggregate the
     # individual orders into time series
     TIME_STEPS = (60,)
 
-    # Training horizons (in full weeks) for the forecasting models
+    # Training horizons in full weeks for the forecasting models
     # => 7 and 8 weeks performed best according to our study
     TRAIN_HORIZONS = (7, 8)
 

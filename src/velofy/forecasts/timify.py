@@ -23,7 +23,7 @@ class OrderHistory:
 
         Args:
             grid: pixel grid used to aggregate orders spatially
-            time_step: interval length (in minutes) into which orders are aggregated
+            time_step: length of one time step in minutes
 
         Raises:
             RuntimeError: if the service hours do not split into whole `time_step`s
