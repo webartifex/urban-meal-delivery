@@ -91,7 +91,7 @@ def db_connection(request):
 
 @pytest.fixture
 def db_session(db_connection, monkeypatch):
-    """A SQLAlchemy session that rolls back everything after a test case."""
+    """A `sqlalchemy` session that rolls back everything after a test case."""
     # Begin the outermost transaction
     # that is rolled back at the end of each test case
     transaction = db_connection.begin()

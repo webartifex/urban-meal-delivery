@@ -76,7 +76,7 @@ class TestConstraints:
         db_session.add(pixel)
         db_session.commit()
 
-        # Must insert without ORM as otherwise SQLAlchemy figures out
+        # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
         stmt = sa.insert(db.AddressPixelAssociation.__table__).values(
             address_id=address.id,
@@ -97,7 +97,7 @@ class TestConstraints:
         db_session.add(pixel)
         db_session.commit()
 
-        # Must insert without ORM as otherwise SQLAlchemy figures out
+        # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
         stmt = sa.insert(db.AddressPixelAssociation.__table__).values(
             address_id=address.id,
