@@ -768,7 +768,7 @@ def do_not_accept_arguments(session: nox.Session, *, raise_error: bool = True) -
 
 def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
     """Do not reuse a session with the "-r" or "-R" flags."""
-    if session.virtualenv._reused:  # noqa:SLF001
+    if session.virtualenv._reused:  # noqa: SLF001
         msg = 'be run without the "-r" and "-R" flags'
 
         if raise_error:
@@ -856,8 +856,8 @@ def skip_install(session: nox.Session) -> bool:
     """
     # Same logic to skip package installation as in core `nox`
     # See: https://github.com/wntrblm/nox/blob/2026.10.20/nox/sessions.py#L905
-    no_install = session._runner.global_config.no_install  # noqa:SLF001
-    venv_reused = session.virtualenv._reused  # noqa:SLF001
+    no_install = session._runner.global_config.no_install  # noqa: SLF001
+    venv_reused = session.virtualenv._reused  # noqa: SLF001
     return bool(no_install and venv_reused)
 
 

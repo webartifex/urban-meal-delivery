@@ -139,7 +139,7 @@ class OrderHistory:
                 ORDER BY
                     pixel_id,
                     start_at;
-                """,  # noqa:S608
+                """,  # noqa: S608
             ),
             con=db.session.connection(),
             index_col=["pixel_id", "start_at"],
