@@ -54,7 +54,7 @@ class TestGenericForecastingModelProperties:
         """The `*Model.name` values must be unique across all `*Model`s.
 
         Important: this test case has a side effect that is visible
-        across the different parametrized versions of this case!
+        across the different parametrized versions of this case.
         """
         model = model_cls(order_history=order_history)
 

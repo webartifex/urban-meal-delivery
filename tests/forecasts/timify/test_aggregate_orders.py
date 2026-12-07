@@ -91,7 +91,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows holding `1`s
+        # The resulting `pd.DataFrame` has 12 rows holding `1`s
         assert len(result) == 12
         assert result["n_orders"].min() == 1
         assert result["n_orders"].max() == 1
@@ -160,7 +160,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows, 6 holding `0`s, and 6 holding `1`s
+        # The resulting `pd.DataFrame` has 12 rows, 6 holding `0`s, and 6 holding `1`s
         assert len(result) == 12
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -203,7 +203,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 12 rows, 11 holding `0`s, and one holding a `1`
+        # The resulting `pd.DataFrame` has 12 rows, 11 holding `0`s, one holding a `1`
         assert len(result) == 12
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -294,7 +294,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 24 rows, 12 for each day
+        # The resulting `pd.DataFrame` has 24 rows, 12 for each day
         assert len(result) == 24
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 1
@@ -397,7 +397,7 @@ class TestAggregateOrders:
 
         result = oh.aggregate_orders()
 
-        # The resulting `DataFrame` has 24 rows, 12 for each pixel
+        # The resulting `pd.DataFrame` has 24 rows, 12 for each pixel
         assert len(result) == 24
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 2
