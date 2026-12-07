@@ -114,7 +114,7 @@ class ForecastingModelABC(abc.ABC):
             if forecast.start_at == predict_at:
                 return forecast
 
-        # ..., however, we put in a loud error, just in case
+        # ..., however, raise a loud error just in case
         msg = (  # pragma: no cover
             "`Forecast` for `predict_at` was not returned by `*Model.predict()`"
         )

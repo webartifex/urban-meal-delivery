@@ -1,261 +1,145 @@
 # Mechanical commits that `git blame` skips
 # => Enable locally with `git config blame.ignoreRevsFile .git-blame-ignore-revs`
 
-# Use double quotes
-ea8f1a13e34bfce01ea66951311e5f5fb5ab967f
+# Correct something minor (e.g., docs)
+0f7dd2c8dc75165a07b19ba54636b3a314276f35
+1973b8d6a4669a792f692e3f9d79fe543a09d78a
+1a1e0551615aa51a9526d437e407771e909ebd2d
+20985e29433f6833cb454a329d316f52502f226c
+21d5e9b8db02373f0c7f6bcea847a4568c5ab9d8
+22dae030228e977ee8b97934e308195ccab24041
+22e0403378c3a8c208e33739a068b469e4784a07
+2b57ffe30a2ec1ba7944a7fe30b197ee03724ecc
+4a985817a448ead9fb120774ef741c5e79148b62
+4e178775397eb2a0b4a397cd3d41879a696f940e
+549c0cc27ef9dd9a49f58d074a79bdba64437c0b
+59bd7379f7854ccd4ff45415ab853c6b00abb14e
+603a4b4b1e6a843651e7b5d7dd1fee0d30d1b8ef
+68d9e7663a34094e12c738f2ebf318cbe3e3a1c7
+6efc99ec793e0ac555243a77bcbd261c156eab6b
+8417bd5536aa8706aa87b34fd964ea0ed51b87cf
+94a526961a16363710a59860a7257e5931f94a6e
+a735a0b8bd78902152c548e0920a999f25d5f688
+a7cb40af2b7355b2fdcbc8a4fe4755fa1c35cfa1
+ad780ff6c833f544cfc4071dfd0c90066ce53a73
+b74b959cedaef70d139db9064c487f6b80832d8a
+c025cd16dd94c2778e019ddc182407ad19c46897
+cb56edc0965cd9cef844098f5bfb2dfe2d1ec5be
+ce1c4e714eebabcd4cff034103195453550ad107
+d40335f313de9b797cd0b6c1e34e5d3f95f99f3e
+e50c2ba9403df64c5820d948670c7bf08bc1a445
+f140f17d104d00c2f2b0ce02898d2a32b31868fc
+f422b1d88ad1351a100b75f1cab60415bc932eb7
+f504134c79abd61d5f63eda6e9395e8746888297
+f93e811f7e44ebc2d97de9c0d4c606701128b30d
 
-# Use the `sa` alias for `sqlalchemy` everywhere
-e30b3efbe8fc719f7d1d5bef32c69df67884f4d7
-
-# Use `sa.func` instead of importing `func`
-78e052b668d029204daeb17d0ded3938156f1f2b
-
-# Import the `postgresql` dialect as `psql`
-9d3af5e44719c88e4115c429d38e9e795de5bf05
-
-# Import `sqlalchemy.ext.hybrid` as `sa_hybrid`
-0b2a1197a2b089120f66ae2c8c365fac983192f4
-
-# Use builtin generics and `X | None`
-c6518f6b39386a7c803d0c2792fdae6d61436064
-
-# Import `typing` as `t` ...
-9c3b52befb51f91026accb9d4d3e0874ef6c3d23
-
-# Use the `nox` module import
-f0c617955bc8e9d46cd4126e0a334f1a28cc7849
-
-# Import `datetime` as `dt` everywhere
-5ca16ae47c63c06ac67b11908f813a544c377670
-
-# Import `googlemaps` as `gm` everywhere
-d660f0cc4ed6d9e62d0fe7c6d618322d57a1b049
-
-# Import `geopy.distance` as `geo_distance` everywhere
-07660ecff980932d082f82c43575fbfafc1172fe
-
-# Import `click.testing` as `cli_testing`
-07e90b7851e3c585270edf84b94fbb2998e51c46
-
-# Import `statsmodels.tsa.api` as `tsa`
-9b844b16e777ef643ea20f93f9fe415ecc51ff20
-
-# Import `rpy2.rinterface_lib.callbacks` as `r_callbacks`
-8bca30c83630a7136cba9c427d6bcc1dbffb2b7a
-
-# Import `rpy2.robjects.packages` as `r_packages`
-e9743eaa013362cd4e79b19dd7dd0c25ede11e73
-
-# Import `alembic.command` as `alembic_cmd`
-dc45c689c40ccfe98c2148f9ba08612612121083
-
-# Import `alembic.config` as `alembic_config`
-de5e49b497cc8f5904637fa5d913e2f8b331f2e8
-
-# Import `velofy.config` as `pkg_config` everywhere
-cf2534f41e9e535b8f68a38bb3e0ebadf3fb19b3
-
-# Capitalize the explanations after "=>"
+# Reformat something without changing anything (e.g., `black`)
 0090145b654c098cc464aed757e6c1fdda7487bd
-
-# Remove periods from one-sentence comments
 049a5f6f62e05f08ffdcb6ce90c1f07ec3042871
-
-# Break multi-line comments before conjunctions
+1a525f538e71b5b59c2226e617aa7789ea83088d
 2f1afd459fe73c2ab4136acaa1f87ecf64212e9f
-
-# Put identifiers in comments into backticks
+302e2c9abb9783c051e4b2af2ba0d31d4e405fb8
+35dc2aa8a411bbf2151063dcd0958e173ab064b6
+47a22f9587f94fa5bc2705302a3e29dca3701dcf
+4b39de10398aa8f4f32be1716d243455984ce12c
+4efa2a83148bf6a3f1a2edcee9df92664660bb62
+53523c5e8020cc8b44a7981dd593a173d6b31f78
+5a35b51cef36554a95f6e7c6aa4ef6287649590a
+5c0a9ef0fcc2ff97de231ffefc3fa8ea5999e2b2
+7771d59f887ca57a1d1d9f70ea5fdd2aeaff30c9
+81bf9aa496b46f24a3c2a8f104db702f51184ecb
+8f2658376575fa74346a2f067c7ebca24fe405dd
+8f2c79d907c6fe1088c50592103ab0af9e37b15c
+964cc7e796da97586b9e06b3a76bc1e3e124f952
+a5eaf1d107b5cb949c6be663e1a3d524905021df
+aa2d8a1c7c7ae75abda7af3f7cea65c71559b8ad
+c59ed7eaacc79ae06c104a842e06abd2286d6695
+c6518f6b39386a7c803d0c2792fdae6d61436064
+ceb0e9e07eee603ddabfa649ae78b7886b9c86ce
+ea8f1a13e34bfce01ea66951311e5f5fb5ab967f
+f504b4461b31ca519d08703bbbf69274488fe03d
 ff7f705bc831734bbab63a43fd78a11121696bc5
 
-# Reword the comments in `velofy.db`
-1413d08ed9115501fa2757b97de23525581d9acf
+# Rename something without changing anything
+045139a933a1c5b6616585b3c56395121e5b1f2b
+07660ecff980932d082f82c43575fbfafc1172fe
+07e90b7851e3c585270edf84b94fbb2998e51c46
+0b2a1197a2b089120f66ae2c8c365fac983192f4
+1c206a715bf66996d1d3288439c0d07fbe56b1e3
+4855209392f1c21d097aef3cb738b914afd34940
+50d5b885bf713daf04471fc3e5bf573cc56c08b1
+5ca16ae47c63c06ac67b11908f813a544c377670
+78e052b668d029204daeb17d0ded3938156f1f2b
+8991ba7385b177b86264f21525dc3404b8267cb3
+8bca30c83630a7136cba9c427d6bcc1dbffb2b7a
+9b844b16e777ef643ea20f93f9fe415ecc51ff20
+9c3b52befb51f91026accb9d4d3e0874ef6c3d23
+9d3af5e44719c88e4115c429d38e9e795de5bf05
+ce2cdd6f3e07f51735c2c0de6d169efd56a5840c
+cf2534f41e9e535b8f68a38bb3e0ebadf3fb19b3
+cfd8d3304925bf0182258461dd5b96029c7b04ef
+d660f0cc4ed6d9e62d0fe7c6d618322d57a1b049
+dc45c689c40ccfe98c2148f9ba08612612121083
+de5e49b497cc8f5904637fa5d913e2f8b331f2e8
+e30b3efbe8fc719f7d1d5bef32c69df67884f4d7
+e7a2d4a3cb676f2c917eddfcc8c89acb26afb58a
+e9743eaa013362cd4e79b19dd7dd0c25ede11e73
+ec317badabf621165896456a5199a5a8eaba0cdb
+f0c617955bc8e9d46cd4126e0a334f1a28cc7849
+f4a119ec6d4ceb12b908ae42a4f1165e47ff0865
 
-# Reword the comments in `velofy.forecasts`
-9b8fe8b8fd41e920954ce4cda5b2fd5e70b44185
-
-# Reword the comments in the rest of `velofy`
+# Rephrase something (e.g., in the docs)
+08b14fa478c9b67e49a7096b8bb27a0fe3c1e2cd
 0f6970922623a7bda82b78bb48d5fb05646e7d45
-
-# Reword the comments in the test suite
-bca4250b4d9512dde4f67996f21f4c4bc9c18387
-
-# Reword the comments in the config files
-51f68743e537a9ffa744f47e65313485b0ecd3c5
-
-# Explain the "why" in a few more comments
-f90f263dab12013cc1353381e6ee3258df5e9176
-
-# Refer to sources with "See:" in comments
-c18fc2ba59ed9286336da113604a98f423cbc32f
-
-# Put the `ruff` per-file ignores on separate lines
-47a22f9587f94fa5bc2705302a3e29dca3701dcf
-
-
-# Properly format (docs/index.rst)
-4b39de10398aa8f4f32be1716d243455984ce12c
-
-# Properly format (configuration.py)
-5a35b51cef36554a95f6e7c6aa4ef6287649590a
-
-# Properly rephrase (db/connection.py)
-dc8d405d20503d41d670a14195118c667c7836e1
-
-# Properly format (db/utils/locations.py)
-8f2c79d907c6fe1088c50592103ab0af9e37b15c
-
-# Properly rephrase (db/utils/locations.py)
-3ff5d70f8112f4c09080c3c98dc6663b2685ab80
-
-# Properly rephrase (db/utils/locations.py)
-66e950465f2a8c158164c6fb08fc2109893a5815
-
-# Properly format (db/utils/colors.py)
-5c0a9ef0fcc2ff97de231ffefc3fa8ea5999e2b2
-
-# Properly rephrase (db/addresses.py, db/addresses_addresses.py, db/cities.py, db/pixels.py)
+1189031e621db3587d91b3ccd3d0f8c91e749400
+1413d08ed9115501fa2757b97de23525581d9acf
+21f8c4cd3d1fa82b580d0d6c42c30ccc372be28c
 2b5e19d3815533e04b1d15e4a0519144b4dfe8b7
-
-# Properly rephrase (db/utils/locations.py)
-375f02a466d1aa832fffeb51177d7b5c1058fbff
-
-# Properly rephrase (db/cities.py)
-76311963e349f8027c93365d6fb787b4c653d08e
-
-# Properly rephrase (db/utils/locations.py)
-557fbdfe145885a5055165490f634e0e7ab6674a
-
-# Properly format (db/cities.py)
-53523c5e8020cc8b44a7981dd593a173d6b31f78
-
-# Properly format (db/cities.py)
-1a525f538e71b5b59c2226e617aa7789ea83088d
-
-# Properly rephrase (db/addresses.py)
-36dc405035f3accb839bee787d2e3017a5da23e8
-
-# Properly rephrase (db/addresses.py, db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
-e52883e6823d01cf67d30cb946f013758a2119f5
-
-# Properly rephrase (db/addresses.py, db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
-fb0ac53e02c4e95f8669d549ec275cca5d44cb57
-
-# Properly rephrase (configuration.py, db/addresses.py, db/addresses_addresses.py, db/addresses_pixels.py, db/cities.py, db/connection.py, db/forecasts.py, db/grids.py, db/pixels.py, forecasts/__init__.py, forecasts/models/__init__.py, forecasts/models/base.py, forecasts/timify.py, tests/config.py, tests/conftest.py, tests/console/test_gridify.py, tests/db/fake_data/factories/orders/ad_hoc.py, tests/db/fake_data/factories/orders/scheduled.py, tests/db/fake_data/factories/utils.py, tests/db/fake_data/fixture_makers.py, tests/db/fake_data/static_fixtures.py, tests/db/replay/test_orders.py, tests/db/replay/test_simulations.py, tests/db/test_addresses.py, tests/db/test_addresses_addresses.py, tests/db/test_addresses_pixels.py, tests/db/test_cities.py, tests/db/test_couriers.py, tests/db/test_customer.py, tests/db/test_forecasts.py, tests/db/test_grids.py, tests/db/test_orders.py, tests/db/test_pixels.py, tests/db/test_restaurants.py, tests/db/utils/test_locations.py, tests/forecasts/conftest.py, tests/forecasts/test_models.py, tests/forecasts/timify/test_aggregate_orders.py, tests/test_config.py)
-fe7510f8c2a46bc68785c430ba5cb481026e7ee7
-
-# Properly rephrase (db/addresses_addresses.py, db/addresses_pixels.py, db/utils/locations.py, forecasts/methods/decomposition.py, forecasts/models/__init__.py, forecasts/models/tactical/__init__.py, forecasts/timify.py)
-d974fd8db5a20b165b4f2e7062d6b7a7ab804106
-
-# Properly format (noxfile.py)
-81bf9aa496b46f24a3c2a8f104db702f51184ecb
-
-# Properly rephrase (noxfile.py)
-95d31ad15474c09f843b312dde16adb660ccdf8c
-
-# Properly rephrase (db/addresses_addresses.py)
-9b5ed097fa7586818bd44d6e582dcc789f73b297
-
-# Properly rephrase (db/addresses_addresses.py)
-f7c8a367082520e9d4ffa090d793c163f3fb6243
-
-# Properly rephrase (db/addresses_addresses.py)
 33aa622d562ccc4b491d2233fd686a3432e431b5
-
-# Properly format (db/addresses_addresses.py)
-302e2c9abb9783c051e4b2af2ba0d31d4e405fb8
-
-# Properly rephrase (db/addresses_addresses.py)
-b47b6cef125fc72bd0bb0efe2cafe3fbfe12197f
-
-# Properly rephrase (db/grids.py)
-a171a2a36759c2f0f80fe313866a14e32b776961
-
-# Properly format (db/grids.py)
-ceb0e9e07eee603ddabfa649ae78b7886b9c86ce
-
-# Properly rephrase (db/grids.py)
+36dc405035f3accb839bee787d2e3017a5da23e8
+375f02a466d1aa832fffeb51177d7b5c1058fbff
 39d7347addfdaabbd630ca4afd1fa54b65f49be7
-
-# Properly format (db/customers.py, db/grids.py, db/pixels.py, db/restaurants.py)
-4efa2a83148bf6a3f1a2edcee9df92664660bb62
-
-# Properly rephrase (db/grids.py)
-cd615b511a0b9460bfaac1bcc875b76cbc69448a
-
-# Properly rephrase (db/pixels.py)
-e617a5e5c1869039b2cc82f04002aa3f1c91a6ee
-
-# Properly rephrase (db/pixels.py)
-4767f07717feaeb642eb5e0157908e9c51ff71d5
-
-# Properly rephrase (db/pixels.py)
-5a5aca2d135d38bdf3d72882cb7bfa04cea46c1b
-
-# Properly format (db/pixels.py)
-35dc2aa8a411bbf2151063dcd0958e173ab064b6
-
-# Properly rephrase (db/pixels.py)
-d7f35cf4bcc1cd3c060783af846e88ab8cdf9a2c
-
-# Properly rephrase (db/pixels.py)
-4f7640144679f97fd3ecadf6530e1ebb45c6e581
-
-# Properly rephrase (db/addresses_pixels.py)
-c5be06fb575ddd7f81a9f93900f5514615c99493
-
-# Properly format (db/customers.py, db/restaurants.py)
-f504b4461b31ca519d08703bbbf69274488fe03d
-
-# Properly rephrase (db/customers.py)
-e5914ded88156d5db28c6fa5a2b898ba6cb389a7
-
-# Properly rephrase (db/restaurants.py)
 3eade6a802d157c3e0bc8ecdbc1e2555a092eda5
-
-# Properly rephrase (db/restaurants.py)
-a5a1abf9ed7ee7586e0fca69283f5a2854166236
-
-# Properly format (db/customers.py)
-964cc7e796da97586b9e06b3a76bc1e3e124f952
-
-# Properly format (db/orders.py)
-7771d59f887ca57a1d1d9f70ea5fdd2aeaff30c9
-
-# Properly rephrase (db/orders.py)
+3ff5d70f8112f4c09080c3c98dc6663b2685ab80
+4767f07717feaeb642eb5e0157908e9c51ff71d5
+4f7640144679f97fd3ecadf6530e1ebb45c6e581
+51f68743e537a9ffa744f47e65313485b0ecd3c5
+557fbdfe145885a5055165490f634e0e7ab6674a
+588174b1df52729a2081cdd567c926ef762b14e0
+5a5aca2d135d38bdf3d72882cb7bfa04cea46c1b
+5f51a67d1ce0ccb6756119376cb39583d5644170
+66e950465f2a8c158164c6fb08fc2109893a5815
+76311963e349f8027c93365d6fb787b4c653d08e
 7ec4164c4a1c75a38b5134e2406f582410eeb0b4
-
-# Properly format (db/orders.py)
-c59ed7eaacc79ae06c104a842e06abd2286d6695
-
-# Properly rephrase (db/forecasts.py)
-f3dc12bf94c1dccafe0757cdb5fe686277b5c8d7
-
-# Properly rephrase (db/replay/simulations.py)
 81f451296c55d1fed1ed651e1906174466cbda6a
-
-# Properly rephrase (db/replay/orders.py)
+95d31ad15474c09f843b312dde16adb660ccdf8c
+9b5ed097fa7586818bd44d6e582dcc789f73b297
+9b8fe8b8fd41e920954ce4cda5b2fd5e70b44185
+a171a2a36759c2f0f80fe313866a14e32b776961
+a5a1abf9ed7ee7586e0fca69283f5a2854166236
+b47b6cef125fc72bd0bb0efe2cafe3fbfe12197f
+bca4250b4d9512dde4f67996f21f4c4bc9c18387
+c5be06fb575ddd7f81a9f93900f5514615c99493
+cc88ab2a2f0405841589384b9558ae019abe0420
+cd615b511a0b9460bfaac1bcc875b76cbc69448a
+d5dd924c7d2057f354692ed8277a996eaa643dc3
+d7f35cf4bcc1cd3c060783af846e88ab8cdf9a2c
+d974fd8db5a20b165b4f2e7062d6b7a7ab804106
+dc8d405d20503d41d670a14195118c667c7836e1
+e52883e6823d01cf67d30cb946f013758a2119f5
+e5914ded88156d5db28c6fa5a2b898ba6cb389a7
+e617a5e5c1869039b2cc82f04002aa3f1c91a6ee
+eb70d1f5179faca07c2a5f5f5f401f2eddca307b
+f3dc12bf94c1dccafe0757cdb5fe686277b5c8d7
 f41563c59f88e884643013cfc6f5eec3d8aedaf8
-
-# Properly rephrase (forecasts/__init__.py)
+f7c8a367082520e9d4ffa090d793c163f3fb6243
+f90f263dab12013cc1353381e6ee3258df5e9176
+fb0ac53e02c4e95f8669d549ec275cca5d44cb57
+fe7510f8c2a46bc68785c430ba5cb481026e7ee7
 ff535fc51ff981c665166f09e8b2a26aeba6fd59
 
-# Properly rephrase (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/extrapolate_season.py)
-08b14fa478c9b67e49a7096b8bb27a0fe3c1e2cd
-
-# Properly rephrase (forecasts/methods/decomposition.py)
-1189031e621db3587d91b3ccd3d0f8c91e749400
-
-# Properly rephrase (forecasts/timify.py)
-5f51a67d1ce0ccb6756119376cb39583d5644170
-
-# Properly rephrase (forecasts/models/__init__.py, forecasts/models/base.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
-eb70d1f5179faca07c2a5f5f5f401f2eddca307b
-
-# Properly rephrase (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/stl_arima.py, forecasts/models/tactical/horizontal.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
-cc88ab2a2f0405841589384b9558ae019abe0420
-
-# Properly format (console/gridify.py)
-aa2d8a1c7c7ae75abda7af3f7cea65c71559b8ad
-
-# Properly format (tests/conftest.py)
-8f2658376575fa74346a2f067c7ebca24fe405dd
+# Unify something without changing anything
+a5b1fb4ef0f37cb8c0471bbb4fb156f932aa82d3
+a8637b280ac93346c411b3f074d42019d306db83
+c18fc2ba59ed9286336da113604a98f423cbc32f
+c20dd507227f4cf354c7399557c25b017e82837e

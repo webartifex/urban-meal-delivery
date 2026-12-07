@@ -584,10 +584,10 @@ class Order(meta.Base):
         to notify the `.courier` and `.time_to_react`.
         """
         if not self.dispatch_at:
-            msg = "dispatch_at is not set"
+            msg = "`.dispatch_at` is not set"
             raise RuntimeError(msg)
         if not self.courier_accepted_at:
-            msg = "courier_accepted_at is not set"
+            msg = "`.courier_accepted_at` is not set"
             raise RuntimeError(msg)
         return self.courier_accepted_at - self.dispatch_at
 
@@ -598,10 +598,10 @@ class Order(meta.Base):
         Part of `.time_to_accept`.
         """
         if not self.courier_notified_at:
-            msg = "courier_notified_at is not set"
+            msg = "`.courier_notified_at` is not set"
             raise RuntimeError(msg)
         if not self.courier_accepted_at:
-            msg = "courier_accepted_at is not set"
+            msg = "`.courier_accepted_at` is not set"
             raise RuntimeError(msg)
         return self.courier_accepted_at - self.courier_notified_at
 
@@ -609,10 +609,10 @@ class Order(meta.Base):
     def time_to_pickup(self) -> dt.timedelta:
         """Time from the `.courier`'s acceptance to arrival at `.pickup_address`."""
         if not self.courier_accepted_at:
-            msg = "courier_accepted_at is not set"
+            msg = "`.courier_accepted_at` is not set"
             raise RuntimeError(msg)
         if not self.reached_pickup_at:
-            msg = "reached_pickup_at is not set"
+            msg = "`.reached_pickup_at` is not set"
             raise RuntimeError(msg)
         return self.reached_pickup_at - self.courier_accepted_at
 
@@ -620,10 +620,10 @@ class Order(meta.Base):
     def time_at_pickup(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.pickup_address`."""
         if not self.reached_pickup_at:
-            msg = "reached_pickup_at is not set"
+            msg = "`.reached_pickup_at` is not set"
             raise RuntimeError(msg)
         if not self.pickup_at:
-            msg = "pickup_at is not set"
+            msg = "`.pickup_at` is not set"
             raise RuntimeError(msg)
         return self.pickup_at - self.reached_pickup_at
 
@@ -631,10 +631,10 @@ class Order(meta.Base):
     def scheduled_pickup_at(self) -> dt.datetime:
         """Point in time at which the pickup was scheduled."""
         if not self.restaurant_notified_at:
-            msg = "restaurant_notified_at is not set"
+            msg = "`.restaurant_notified_at` is not set"
             raise RuntimeError(msg)
         if not self.estimated_prep_duration:
-            msg = "estimated_prep_duration is not set"
+            msg = "`.estimated_prep_duration` is not set"
             raise RuntimeError(msg)
         delta = dt.timedelta(seconds=self.estimated_prep_duration)
         return self.restaurant_notified_at + delta
@@ -650,7 +650,7 @@ class Order(meta.Base):
         Goes together with `.courier_late`.
         """
         if not self.reached_pickup_at:
-            msg = "reached_pickup_at is not set"
+            msg = "`.reached_pickup_at` is not set"
             raise RuntimeError(msg)
 
         return max(
@@ -669,7 +669,7 @@ class Order(meta.Base):
         Goes together with `.courier_early`.
         """
         if not self.reached_pickup_at:
-            msg = "reached_pickup_at is not set"
+            msg = "`.reached_pickup_at` is not set"
             raise RuntimeError(msg)
 
         return max(
@@ -688,7 +688,7 @@ class Order(meta.Base):
         Goes together with `.restaurant_late`.
         """
         if not self.pickup_at:
-            msg = "pickup_at is not set"
+            msg = "`.pickup_at` is not set"
             raise RuntimeError(msg)
 
         return max(dt.timedelta(), self.scheduled_pickup_at - self.pickup_at)
@@ -704,7 +704,7 @@ class Order(meta.Base):
         Goes together with `.restaurant_early`.
         """
         if not self.pickup_at:
-            msg = "pickup_at is not set"
+            msg = "`.pickup_at` is not set"
             raise RuntimeError(msg)
 
         return max(dt.timedelta(), self.pickup_at - self.scheduled_pickup_at)
@@ -713,10 +713,10 @@ class Order(meta.Base):
     def time_to_delivery(self) -> dt.timedelta:
         """Time the `.courier` took from `.pickup_address` to `.delivery_address`."""
         if not self.pickup_at:
-            msg = "pickup_at is not set"
+            msg = "`.pickup_at` is not set"
             raise RuntimeError(msg)
         if not self.reached_delivery_at:
-            msg = "reached_delivery_at is not set"
+            msg = "`.reached_delivery_at` is not set"
             raise RuntimeError(msg)
         return self.reached_delivery_at - self.pickup_at
 
@@ -724,10 +724,10 @@ class Order(meta.Base):
     def time_at_delivery(self) -> dt.timedelta:
         """Time the `.courier` stayed at the `.delivery_address`."""
         if not self.reached_delivery_at:
-            msg = "reached_delivery_at is not set"
+            msg = "`.reached_delivery_at` is not set"
             raise RuntimeError(msg)
         if not self.delivery_at:
-            msg = "delivery_at is not set"
+            msg = "`.delivery_at` is not set"
             raise RuntimeError(msg)
         return self.delivery_at - self.reached_delivery_at
 
@@ -749,13 +749,13 @@ class Order(meta.Base):
         Goes together with `.delivery_late`.
         """
         if not self.scheduled:
-            msg = "Makes sense only for scheduled orders"
+            msg = "makes sense only for scheduled orders"
             raise AttributeError(msg)
         if not self.scheduled_delivery_at:
-            msg = "scheduled_delivery_at is not set"
+            msg = "`.scheduled_delivery_at` is not set"
             raise RuntimeError(msg)
         if not self.delivery_at:
-            msg = "delivery_at is not set"
+            msg = "`.delivery_at` is not set"
             raise RuntimeError(msg)
         return max(dt.timedelta(), self.scheduled_delivery_at - self.delivery_at)
 
@@ -770,13 +770,13 @@ class Order(meta.Base):
         Goes together with `.delivery_early`.
         """
         if not self.scheduled:
-            msg = "Makes sense only for scheduled orders"
+            msg = "makes sense only for scheduled orders"
             raise AttributeError(msg)
         if not self.scheduled_delivery_at:
-            msg = "scheduled_delivery_at is not set"
+            msg = "`.scheduled_delivery_at` is not set"
             raise RuntimeError(msg)
         if not self.delivery_at:
-            msg = "delivery_at is not set"
+            msg = "`.delivery_at` is not set"
             raise RuntimeError(msg)
         return max(dt.timedelta(), self.delivery_at - self.scheduled_delivery_at)
 
@@ -784,13 +784,13 @@ class Order(meta.Base):
     def total_time(self) -> dt.timedelta:
         """Time from order placement to delivery for an `.ad_hoc` order."""
         if self.scheduled:
-            msg = "Scheduled orders have no total_time"
+            msg = "scheduled orders have no `.total_time`"
             raise AttributeError(msg)
         if self.cancelled:
-            msg = "Cancelled orders have no total_time"
+            msg = "cancelled orders have no `.total_time`"
             raise RuntimeError(msg)
         if not self.delivery_at:
-            msg = "delivery_at is not set"
+            msg = "`.delivery_at` is not set"
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
@@ -810,8 +810,8 @@ class Order(meta.Base):
         restaurant_tooltip = f"{self.restaurant.name} (#{self.restaurant.id})"
         customer_tooltip = f"Customer #{self.customer.id}"
 
-        # Because the underlying distance matrix is symmetric (i.e., a DB constraint),
-        # we must check if the `.pickup_address` is the couriers' `Path`'s start
+        # The underlying distance matrix is symmetric (i.e., a database constraint)
+        # => Check if the `.pickup_address` is the couriers' `Path`'s start
         if path.first_address is self.pickup_address:
             reverse = False
             start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip

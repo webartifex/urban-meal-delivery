@@ -104,7 +104,7 @@ class TestChooseTacticalModel:
         data = order_history._data
         data.loc[:, "n_orders"] = 1
 
-        # ... and we set three additional time steps per day to `0`
+        # ... and set three additional time steps per day to `0`
         data.loc[
             # all `Pixel`s, all `Order`s in time steps starting at 11 am
             (slice(None), slice(data.index.levels[1][0], None, 12)),
@@ -156,7 +156,7 @@ class TestChooseTacticalModel:
 
         ... the method raises a `RuntimeError`.
         """
-        with pytest.raises(RuntimeError, match="No rule"):
+        with pytest.raises(RuntimeError, match="no rule"):
             order_history.choose_tactical_model(
                 pixel_id=good_pixel_id,
                 predict_day=predict_at.date(),

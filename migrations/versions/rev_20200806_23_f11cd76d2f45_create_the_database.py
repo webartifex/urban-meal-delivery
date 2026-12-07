@@ -284,51 +284,51 @@ def upgrade():
             name=op.f("ck_orders_on_utilization_between_0_and_100"),
         ),
         sa.CheckConstraint(
-            "(cancelled_at IS NULL AND cancelled_at_corrected IS NULL) OR (cancelled_at IS NULL AND cancelled_at_corrected IS TRUE) OR (cancelled_at IS NOT NULL AND cancelled_at_corrected IS NOT NULL)",  # noqa:E501
+            "(cancelled_at IS NULL AND cancelled_at_corrected IS NULL) OR (cancelled_at IS NULL AND cancelled_at_corrected IS TRUE) OR (cancelled_at IS NOT NULL AND cancelled_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_1"),
         ),
         sa.CheckConstraint(
-            "(courier_accepted_at IS NULL AND courier_accepted_at_corrected IS NULL) OR (courier_accepted_at IS NULL AND courier_accepted_at_corrected IS TRUE) OR (courier_accepted_at IS NOT NULL AND courier_accepted_at_corrected IS NOT NULL)",  # noqa:E501
+            "(courier_accepted_at IS NULL AND courier_accepted_at_corrected IS NULL) OR (courier_accepted_at IS NULL AND courier_accepted_at_corrected IS TRUE) OR (courier_accepted_at IS NOT NULL AND courier_accepted_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_7"),
         ),
         sa.CheckConstraint(
-            "(courier_notified_at IS NULL AND courier_notified_at_corrected IS NULL) OR (courier_notified_at IS NULL AND courier_notified_at_corrected IS TRUE) OR (courier_notified_at IS NOT NULL AND courier_notified_at_corrected IS NOT NULL)",  # noqa:E501
+            "(courier_notified_at IS NULL AND courier_notified_at_corrected IS NULL) OR (courier_notified_at IS NULL AND courier_notified_at_corrected IS TRUE) OR (courier_notified_at IS NOT NULL AND courier_notified_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_6"),
         ),
         sa.CheckConstraint(
-            "(delivery_at IS NULL AND delivery_at_corrected IS NULL) OR (delivery_at IS NULL AND delivery_at_corrected IS TRUE) OR (delivery_at IS NOT NULL AND delivery_at_corrected IS NOT NULL)",  # noqa:E501
+            "(delivery_at IS NULL AND delivery_at_corrected IS NULL) OR (delivery_at IS NULL AND delivery_at_corrected IS TRUE) OR (delivery_at IS NOT NULL AND delivery_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_10"),
         ),
         sa.CheckConstraint(
-            "(dispatch_at IS NULL AND dispatch_at_corrected IS NULL) OR (dispatch_at IS NULL AND dispatch_at_corrected IS TRUE) OR (dispatch_at IS NOT NULL AND dispatch_at_corrected IS NOT NULL)",  # noqa:E501
+            "(dispatch_at IS NULL AND dispatch_at_corrected IS NULL) OR (dispatch_at IS NULL AND dispatch_at_corrected IS TRUE) OR (dispatch_at IS NOT NULL AND dispatch_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_5"),
         ),
         sa.CheckConstraint(
-            "(estimated_prep_duration IS NULL AND estimated_prep_duration_corrected IS NULL) OR (estimated_prep_duration IS NULL AND estimated_prep_duration_corrected IS TRUE) OR (estimated_prep_duration IS NOT NULL AND estimated_prep_duration_corrected IS NOT NULL)",  # noqa:E501
+            "(estimated_prep_duration IS NULL AND estimated_prep_duration_corrected IS NULL) OR (estimated_prep_duration IS NULL AND estimated_prep_duration_corrected IS TRUE) OR (estimated_prep_duration IS NOT NULL AND estimated_prep_duration_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_4"),
         ),
         sa.CheckConstraint(
-            "(left_pickup_at IS NULL AND left_pickup_at_corrected IS NULL) OR (left_pickup_at IS NULL AND left_pickup_at_corrected IS TRUE) OR (left_pickup_at IS NOT NULL AND left_pickup_at_corrected IS NOT NULL)",  # noqa:E501
+            "(left_pickup_at IS NULL AND left_pickup_at_corrected IS NULL) OR (left_pickup_at IS NULL AND left_pickup_at_corrected IS TRUE) OR (left_pickup_at IS NOT NULL AND left_pickup_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_9"),
         ),
         sa.CheckConstraint(
-            "(pickup_at IS NULL AND pickup_at_corrected IS NULL) OR (pickup_at IS NULL AND pickup_at_corrected IS TRUE) OR (pickup_at IS NOT NULL AND pickup_at_corrected IS NOT NULL)",  # noqa:E501
+            "(pickup_at IS NULL AND pickup_at_corrected IS NULL) OR (pickup_at IS NULL AND pickup_at_corrected IS TRUE) OR (pickup_at IS NOT NULL AND pickup_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_8"),
         ),
         sa.CheckConstraint(
-            "(restaurant_confirmed_at IS NULL AND restaurant_confirmed_at_corrected IS NULL) OR (restaurant_confirmed_at IS NULL AND restaurant_confirmed_at_corrected IS TRUE) OR (restaurant_confirmed_at IS NOT NULL AND restaurant_confirmed_at_corrected IS NOT NULL)",  # noqa:E501
+            "(restaurant_confirmed_at IS NULL AND restaurant_confirmed_at_corrected IS NULL) OR (restaurant_confirmed_at IS NULL AND restaurant_confirmed_at_corrected IS TRUE) OR (restaurant_confirmed_at IS NOT NULL AND restaurant_confirmed_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_3"),
         ),
         sa.CheckConstraint(
-            "(restaurant_notified_at IS NULL AND restaurant_notified_at_corrected IS NULL) OR (restaurant_notified_at IS NULL AND restaurant_notified_at_corrected IS TRUE) OR (restaurant_notified_at IS NOT NULL AND restaurant_notified_at_corrected IS NOT NULL)",  # noqa:E501
+            "(restaurant_notified_at IS NULL AND restaurant_notified_at_corrected IS NULL) OR (restaurant_notified_at IS NULL AND restaurant_notified_at_corrected IS TRUE) OR (restaurant_notified_at IS NOT NULL AND restaurant_notified_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_2"),
         ),
         sa.CheckConstraint(
-            "(scheduled_delivery_at IS NULL AND scheduled_delivery_at_corrected IS NULL) OR (scheduled_delivery_at IS NULL AND scheduled_delivery_at_corrected IS TRUE) OR (scheduled_delivery_at IS NOT NULL AND scheduled_delivery_at_corrected IS NOT NULL)",  # noqa:E501
+            "(scheduled_delivery_at IS NULL AND scheduled_delivery_at_corrected IS NULL) OR (scheduled_delivery_at IS NULL AND scheduled_delivery_at_corrected IS TRUE) OR (scheduled_delivery_at IS NOT NULL AND scheduled_delivery_at_corrected IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_corrections_only_for_set_value_0"),
         ),
         sa.CheckConstraint(
-            "(ad_hoc IS TRUE AND scheduled_delivery_at IS NULL) OR (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)",  # noqa:E501
+            "(ad_hoc IS TRUE AND scheduled_delivery_at IS NULL) OR (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)",  # noqa: E501
             name=op.f("ck_orders_on_either_ad_hoc_or_scheduled_order"),
         ),
         sa.CheckConstraint(
@@ -336,11 +336,11 @@ def upgrade():
             name=op.f("ck_orders_on_scheduled_orders_not_within_30_minutes"),
         ),
         sa.CheckConstraint(
-            "NOT (ad_hoc IS FALSE AND ((EXTRACT(HOUR FROM scheduled_delivery_at) <= 11 AND NOT (EXTRACT(HOUR FROM scheduled_delivery_at) = 11 AND EXTRACT(MINUTE FROM scheduled_delivery_at) = 45)) OR EXTRACT(HOUR FROM scheduled_delivery_at) > 22))",  # noqa:E501
+            "NOT (ad_hoc IS FALSE AND ((EXTRACT(HOUR FROM scheduled_delivery_at) <= 11 AND NOT (EXTRACT(HOUR FROM scheduled_delivery_at) = 11 AND EXTRACT(MINUTE FROM scheduled_delivery_at) = 45)) OR EXTRACT(HOUR FROM scheduled_delivery_at) > 22))",  # noqa: E501
             name=op.f("ck_orders_on_scheduled_orders_within_business_hours"),
         ),
         sa.CheckConstraint(
-            "NOT (ad_hoc IS TRUE AND (EXTRACT(HOUR FROM placed_at) < 11 OR EXTRACT(HOUR FROM placed_at) > 22))",  # noqa:E501
+            "NOT (ad_hoc IS TRUE AND (EXTRACT(HOUR FROM placed_at) < 11 OR EXTRACT(HOUR FROM placed_at) > 22))",  # noqa: E501
             name=op.f("ck_orders_on_ad_hoc_orders_within_business_hours"),
         ),
         sa.CheckConstraint(
@@ -572,15 +572,15 @@ def upgrade():
             name=op.f("ck_orders_on_ordered_timestamps_22"),
         ),
         sa.CheckConstraint(
-            "(pickup_at IS NULL AND pickup_not_confirmed IS NULL) OR (pickup_at IS NOT NULL AND pickup_not_confirmed IS NOT NULL)",  # noqa:E501
+            "(pickup_at IS NULL AND pickup_not_confirmed IS NULL) OR (pickup_at IS NOT NULL AND pickup_not_confirmed IS NOT NULL)",  # noqa: E501
             name=op.f("pickup_not_confirmed_only_if_pickup"),
         ),
         sa.CheckConstraint(
-            "(delivery_at IS NULL AND delivery_not_confirmed IS NULL) OR (delivery_at IS NOT NULL AND delivery_not_confirmed IS NOT NULL)",  # noqa:E501
+            "(delivery_at IS NULL AND delivery_not_confirmed IS NULL) OR (delivery_at IS NOT NULL AND delivery_not_confirmed IS NOT NULL)",  # noqa: E501
             name=op.f("delivery_not_confirmed_only_if_delivery"),
         ),
         sa.CheckConstraint(
-            "(delivery_at IS NULL AND courier_waited_at_delivery IS NULL) OR (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)",  # noqa:E501
+            "(delivery_at IS NULL AND courier_waited_at_delivery IS NULL) OR (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)",  # noqa: E501
             name=op.f("courier_waited_at_delivery_only_if_delivery"),
         ),
         sa.ForeignKeyConstraint(

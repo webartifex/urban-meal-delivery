@@ -16,7 +16,7 @@ import warnings
 
 def random_schema_name() -> str:
     """Generate a random PostgreSQL schema name for testing."""
-    letters = (random.choice(string.ascii_lowercase) for _ in range(10))  # noqa:S311
+    letters = (random.choice(string.ascii_lowercase) for _ in range(10))  # noqa: S311
     name = "".join(letters)
     return f"temp_{name}"
 
@@ -30,23 +30,23 @@ class Config:
     # Date after which the real-life data is discarded
     CUTOFF_DAY = dt.datetime(2017, 2, 1)
 
-    # If a scheduled pre-order is made within this
-    # time horizon, we treat it as an ad-hoc order
+    # A scheduled pre-order made within this
+    # time horizon counts as an ad-hoc order
     QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=45)
 
     # Operating hours of the platform
     SERVICE_START = 11
     SERVICE_END = 23
 
-    # Side lengths (in meters) of the pixel grids
+    # Side lengths of the pixel grids in meters
     # => They are the basis for the aggregated demand forecasts
     GRID_SIDE_LENGTHS = (707, 1000, 1414)
 
-    # Time steps (in minutes) used to aggregate the
+    # Time steps in minutes used to aggregate the
     # individual orders into time series
     TIME_STEPS = (60,)
 
-    # Training horizons (in full weeks) for the forecasting models
+    # Training horizons in full weeks for the forecasting models
     # => 7 and 8 weeks performed best according to our study
     TRAIN_HORIZONS = (7, 8)
 
@@ -117,14 +117,14 @@ def make_config(env: str = "production") -> Config:
     try:
         config = configs[env.strip().lower()]()
     except KeyError:
-        msg = 'Must be either "production" or "testing"'
+        msg = 'must be either "production" or "testing"'
         raise ValueError(msg) from None
 
     # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
     # => Warn only outside `pytest`
     if not config.DATABASE_URI and not os.getenv("TESTING"):
         warnings.warn(
-            'Bad configuration: No "DATABASE_URI" set in the environment',
+            'bad configuration: no "DATABASE_URI" set in the environment',
             stacklevel=2,
         )
 
@@ -132,7 +132,7 @@ def make_config(env: str = "production") -> Config:
     # => Its path must be set in the environment
     if not config.R_LIBS_PATH and not os.getenv("TESTING"):
         warnings.warn(
-            'Bad configuration: No "R_LIBS" set in the environment',
+            'bad configuration: no "R_LIBS" set in the environment',
             stacklevel=2,
         )
 

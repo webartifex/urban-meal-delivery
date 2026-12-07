@@ -16,7 +16,7 @@ class Base(orm.DeclarativeBase):
         # See: https://docs.sqlalchemy.org/en/stable/core/constraints.html#constraint-naming-conventions  # noqa: E501
         naming_convention={
             "pk": "pk_%(table_name)s",
-            "fk": "fk_%(table_name)s_to_%(referred_table_name)s_via_%(column_0_N_name)s",  # noqa:E501
+            "fk": "fk_%(table_name)s_to_%(referred_table_name)s_via_%(column_0_N_name)s",  # noqa: E501
             "uq": "uq_%(table_name)s_on_%(column_0_N_name)s",
             "ix": "ix_%(table_name)s_on_%(column_0_N_name)s",
             "ck": "ck_%(table_name)s_on_%(constraint_name)s",

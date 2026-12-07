@@ -217,8 +217,8 @@ class Path(meta.Base):
         See:
             https://developers.google.com/maps/documentation/directions
         """
-        # To save costs, we do not make an API call
-        # if we already have data from Google Maps
+        # Data from Google Maps may already be stored
+        # => Save costs and make no API call then
         if self.bicycle_distance is not None:
             return
 
@@ -231,7 +231,7 @@ class Path(meta.Base):
         )
         # Without "alternatives" and "waypoints",
         # the `response` has exactly one "route" with exactly one "leg"
-        # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa:E501
+        # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa: E501
         route = response[0]["legs"][0]
 
         self.bicycle_distance = route["distance"]["value"]
@@ -270,7 +270,7 @@ class Path(meta.Base):
         Cached because the underlying `._directions` never change.
         """
         if not self._directions:
-            msg = "_directions is not set"
+            msg = "`._directions` is not set"
             raise RuntimeError(msg)
 
         points = [utils.Location(*point) for point in self._directions]
@@ -279,7 +279,7 @@ class Path(meta.Base):
 
         return points
 
-    def draw(  # noqa:PLR0913  # pragma: no cover
+    def draw(  # noqa: PLR0913  # pragma: no cover
         self,
         *,
         reverse: bool = False,

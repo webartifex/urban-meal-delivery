@@ -24,7 +24,7 @@ def path(address, another_address, make_address):
         another_address.location.lat_lng,
     ).meters
 
-    # We put 5 latitude-longitude pairs as the "path" from
+    # 5 latitude-longitude pairs make up the "path" from
     # `.first_address` to `.second_address`
     directions = [
         [float(add.latitude), float(add.longitude)]
@@ -97,7 +97,7 @@ class TestConstraints:
         db_session.add(another_address)
         db_session.commit()
 
-        # Must insert without ORM as otherwise SQLAlchemy figures out
+        # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
         stmt = sa.insert(db.Path).values(
             first_address_id=address.id,
@@ -117,7 +117,7 @@ class TestConstraints:
         db_session.add(path)
         db_session.commit()
 
-        # Must insert without ORM as otherwise SQLAlchemy figures out
+        # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
         stmt = sa.insert(db.Path).values(
             first_address_id=path.first_address.id,

@@ -48,7 +48,7 @@ class Customer(meta.Base):
         """Alias of `City.map` for the city where the customer is."""
         return self.orders[0].pickup_address.city.map
 
-    def draw(  # noqa:C901,PLR0912  # pragma: no cover
+    def draw(  # noqa: C901,PLR0912  # pragma: no cover
         self,
         *,
         restaurants: bool = True,

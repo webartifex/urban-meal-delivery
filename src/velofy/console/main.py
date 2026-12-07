@@ -9,7 +9,7 @@ def show_version(
     ctx: click.Context,
     _param: click.Parameter,
     # `click` passes all arguments to callbacks positionally
-    value: bool,  # noqa:FBT001
+    value: bool,  # noqa: FBT001
 ) -> None:
     """Show the package's version."""
     # Without --version / -V or during shell completion (= `resilient_parsing`),

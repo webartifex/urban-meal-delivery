@@ -63,13 +63,13 @@ class RealtimeARIMAModel(base.ForecastingModelABC):
 
         # Sanity checks
         if len(predictions) != 1:  # pragma: no cover
-            msg = "Real-time models should predict exactly one time step"
+            msg = "real-time models should predict exactly one time step"
             raise RuntimeError(msg)
         if predictions.isna().any().any():  # pragma: no cover
-            msg = 'Missing predictions in "rtarima" model'
+            msg = 'missing predictions in "rtarima" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "Missing prediction for `predict_at`"
+            msg = "missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions

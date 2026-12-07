@@ -213,7 +213,7 @@ class Forecast(meta.Base):
         methods in `velofy.forecasts.models` then add an "actual"
         column. This constructor converts these results into `Forecast`s.
         Also, the `np.float64` values are cast as plain `float` ones as
-        otherwise SQLAlchemy and the database would complain.
+        otherwise `sqlalchemy` and the database would complain.
 
         Args:
             pixel: in which the forecast is made

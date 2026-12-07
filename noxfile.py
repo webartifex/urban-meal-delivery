@@ -266,7 +266,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-unused-arguments",
         "isort",
         "mypy",
-        "nox",  # Because we type-check the noxfile.py as well
+        "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
         "pandas-vet",
         "pep8-naming",
@@ -432,7 +432,7 @@ def create_develop_environment(session: nox.Session) -> None:
     location, *further_args = session.posargs or (".venv",)
 
     if further_args:
-        session.error("Must provide exactly one location")
+        session.error("must provide exactly one location")
 
     # All dependency groups are installed because of "default-groups = 'all'"
     # in the "[tool.uv]" section in pyproject.toml
@@ -485,7 +485,7 @@ def audit_pinned_dependencies(session: nox.Session) -> None:
             "--progress-spinner=off",
             f"--requirement={requirements_txt.name}",
             "--strict",
-            # TODO: Remove these ignores once we upgrade to `black` v26
+            # TODO: Remove these ignores once `black` is upgraded to v26
             "--ignore-vuln=PYSEC-2026-2120",
             "--ignore-vuln=PYSEC-2026-2121",
             "--ignore-vuln=CVE-2026-114134",
@@ -665,7 +665,7 @@ def verify_database_objects(session: nox.Session) -> None:
     live_db_uri, *further_args = session.posargs or (os.getenv("DATABASE_URI"),)
 
     if not live_db_uri or further_args:
-        session.error("Must provide `DATABASE_URI` and nothing else")
+        session.error('must provide "DATABASE_URI" and nothing else')
 
     install_pinned(session, ".", "sqlalchemy-diff")
 
@@ -761,18 +761,18 @@ def do_not_accept_arguments(session: nox.Session, *, raise_error: bool = True) -
         msg = 'be run without any positional arguments behind the "--"'
 
         if raise_error:
-            session.error(f"Must {msg}")
+            session.error(f"must {msg}")
         else:
             session.warn(f"Should {msg}")
 
 
 def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
     """Do not reuse a session with the "-r" or "-R" flags."""
-    if session.virtualenv._reused:  # noqa:SLF001
+    if session.virtualenv._reused:  # noqa: SLF001
         msg = 'be run without the "-r" and "-R" flags'
 
         if raise_error:
-            session.error(f"Must {msg}")
+            session.error(f"must {msg}")
         else:
             session.warn(f"Should {msg}")
 
@@ -856,8 +856,8 @@ def skip_install(session: nox.Session) -> bool:
     """
     # Same logic to skip package installation as in core `nox`
     # See: https://github.com/wntrblm/nox/blob/2026.10.20/nox/sessions.py#L905
-    no_install = session._runner.global_config.no_install  # noqa:SLF001
-    venv_reused = session.virtualenv._reused  # noqa:SLF001
+    no_install = session._runner.global_config.no_install  # noqa: SLF001
+    venv_reused = session.virtualenv._reused  # noqa: SLF001
     return bool(no_install and venv_reused)
 
 
@@ -880,5 +880,5 @@ def run_pytest(
 
 
 if MAIN_PYTHON not in SUPPORTED_PYTHONS:
-    msg = f"MAIN_PYTHON version, v{MAIN_PYTHON}, is not in SUPPORTED_PYTHONS"
+    msg = f"`MAIN_PYTHON` version, v{MAIN_PYTHON}, is not in `SUPPORTED_PYTHONS`"
     raise RuntimeError(msg)

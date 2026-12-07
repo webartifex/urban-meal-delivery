@@ -1,4 +1,4 @@
-"""Factories to create instances for the SQLAlchemy models."""
+"""Factories to create instances for the `sqlalchemy` models."""
 
 from tests.db.fake_data.factories.addresses import AddressFactory
 from tests.db.fake_data.factories.couriers import CourierFactory

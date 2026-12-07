@@ -112,7 +112,7 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     )
 
     @factory.post_generation
-    def post(obj, _create, _extracted, **_kwargs):  # noqa:B902,C901,N805
+    def post(obj, _create, _extracted, **_kwargs):  # noqa: B902,C901,N805
         """Discard timestamps that occur after cancellation."""
         if obj.cancelled_at:
             if obj.cancelled_at <= obj.restaurant_notified_at:

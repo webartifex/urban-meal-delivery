@@ -653,8 +653,8 @@ class TestConstraints:
 
         This is one of two special cases. See the generic case above.
         """
-        # As we subtract 1 second in the generic case,
-        # choose one second after a quarter of an hour
+        # The generic case subtracts 1 second
+        # => Choose one second after a quarter of an hour
         pre_order.placed_at = dt.datetime(*test_config.DATE, 11, 45, 1)
         self.test_timestamps_unordered(
             db_session,
@@ -1119,14 +1119,14 @@ class TestProperties:
         """Test `Order.total_time` property."""
         order = make_order(scheduled=True)
 
-        with pytest.raises(AttributeError, match="Scheduled"):
+        with pytest.raises(AttributeError, match="scheduled"):
             int(order.total_time)
 
     def test_no_total_time_for_cancelled_order(self, make_order):
         """Test `Order.total_time` property."""
         order = make_order(cancel_before_pickup=True)
 
-        with pytest.raises(RuntimeError, match="Cancelled"):
+        with pytest.raises(RuntimeError, match="cancelled"):
             int(order.total_time)
 
     def test_total_time_no_delivery_at(self, order):
