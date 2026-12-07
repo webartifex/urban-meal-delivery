@@ -126,73 +126,73 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             # `.scheduled_delivery_at` is set exactly for scheduled orders
             """
-                (
-                    ad_hoc IS TRUE
-                    AND
-                    scheduled_delivery_at IS NULL
-                )
-                OR
-                (
-                    ad_hoc IS FALSE
-                    AND
-                    scheduled_delivery_at IS NOT NULL
-                )
+            (
+                ad_hoc IS TRUE
+                AND
+                scheduled_delivery_at IS NULL
+            )
+            OR
+            (
+                ad_hoc IS FALSE
+                AND
+                scheduled_delivery_at IS NOT NULL
+            )
             """,
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS TRUE
-                    AND (
-                        EXTRACT(HOUR FROM placed_at) < 11
-                        OR
-                        EXTRACT(HOUR FROM placed_at) > 22
-                    )
+            NOT (
+                ad_hoc IS TRUE
+                AND (
+                    EXTRACT(HOUR FROM placed_at) < 11
+                    OR
+                    EXTRACT(HOUR FROM placed_at) > 22
                 )
+            )
             """,
             name="ad_hoc_orders_within_business_hours",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS FALSE
-                    AND (
-                        (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+            NOT (
+                ad_hoc IS FALSE
+                AND (
+                    (
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        AND
+                        NOT (
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
                             AND
-                            NOT (
-                                EXTRACT(HOUR FROM scheduled_delivery_at) = 11
-                                AND
-                                EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
-                            )
+                            EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
                         )
-                        OR
-                        EXTRACT(HOUR FROM scheduled_delivery_at) > 22
                     )
+                    OR
+                    EXTRACT(HOUR FROM scheduled_delivery_at) > 22
                 )
+            )
             """,
             name="scheduled_orders_within_business_hours",
         ),
         sa.CheckConstraint(
             """
-                (
-                    EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
-                    % 15 = 0
-                )
-                AND
-                (
-                    EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
-                    = 0
-                )
+            (
+                EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
+                % 15 = 0
+            )
+            AND
+            (
+                EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
+                = 0
+            )
             """,
             name="scheduled_orders_must_be_at_quarters_of_an_hour",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
-                )
+            NOT (
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+            )
             """,
             name="scheduled_orders_not_within_30_minutes",
         ),
@@ -200,33 +200,33 @@ class ReplayedOrder(meta.Base):
             # Simulated orders must fill in all timing and dispatch columns
             # => Cancelled orders are exempt as the optimized KPIs exclude them
             """
-                cancelled_at IS NOT NULL
-                OR
-                (
-                    restaurant_notified_at IS NOT NULL
-                    AND
-                    restaurant_confirmed_at IS NOT NULL
-                    AND
-                    restaurant_ready_at IS NOT NULL
-                    AND
-                    dispatch_at IS NOT NULL
-                    AND
-                    courier_id IS NOT NULL
-                    AND
-                    courier_notified_at IS NOT NULL
-                    AND
-                    courier_accepted_at IS NOT NULL
-                    AND
-                    reached_pickup_at IS NOT NULL
-                    AND
-                    pickup_at IS NOT NULL
-                    AND
-                    left_pickup_at IS NOT NULL
-                    AND
-                    reached_delivery_at IS NOT NULL
-                    AND
-                    delivery_at IS NOT NULL
-                )
+            cancelled_at IS NOT NULL
+            OR
+            (
+                restaurant_notified_at IS NOT NULL
+                AND
+                restaurant_confirmed_at IS NOT NULL
+                AND
+                restaurant_ready_at IS NOT NULL
+                AND
+                dispatch_at IS NOT NULL
+                AND
+                courier_id IS NOT NULL
+                AND
+                courier_notified_at IS NOT NULL
+                AND
+                courier_accepted_at IS NOT NULL
+                AND
+                reached_pickup_at IS NOT NULL
+                AND
+                pickup_at IS NOT NULL
+                AND
+                left_pickup_at IS NOT NULL
+                AND
+                reached_delivery_at IS NOT NULL
+                AND
+                delivery_at IS NOT NULL
+            )
             """,
             name="orders_must_be_either_cancelled_or_fully_simulated",
         ),
@@ -234,29 +234,29 @@ class ReplayedOrder(meta.Base):
             # Simulations only allow cancellations before the pickup (simplification)
             # => 685 of 23,487 actual cancellations after pickup count as delivered
             """
-                NOT (  -- Only occurred in 528 of 660,608 orders in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    pickup_at IS NOT NULL
-                )
+            NOT (  -- Only occurred in 528 of 660,608 orders in the actual data.
+                cancelled_at IS NOT NULL
                 AND
-                NOT (  -- Only occurred in 176 of 660,608 orders in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    left_pickup_at IS NOT NULL
-                )
+                pickup_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Only occurred in 176 of 660,608 orders in the actual data.
+                cancelled_at IS NOT NULL
                 AND
-                NOT (  -- Never occurred in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    reached_delivery_at IS NOT NULL
-                )
+                left_pickup_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Never occurred in the actual data.
+                cancelled_at IS NOT NULL
                 AND
-                NOT (  -- Never occurred in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    delivery_at IS NOT NULL
-                )
+                reached_delivery_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Never occurred in the actual data.
+                cancelled_at IS NOT NULL
+                AND
+                delivery_at IS NOT NULL
+            )
             """,
             name="cancellations_may_only_occur_before_pickup",
         ),
@@ -282,11 +282,11 @@ class ReplayedOrder(meta.Base):
             # The platform operates from 11 am to 11 pm
             # => All orders are dispatched between 11 am and midnight
             """
-                NOT (
-                    EXTRACT(HOUR FROM restaurant_notified_at) < 11
-                    OR
-                    EXTRACT(HOUR FROM dispatch_at) < 11
-                )
+            NOT (
+                EXTRACT(HOUR FROM restaurant_notified_at) < 11
+                OR
+                EXTRACT(HOUR FROM dispatch_at) < 11
+            )
             """,
             name="orders_dispatched_in_business_hours",
         ),

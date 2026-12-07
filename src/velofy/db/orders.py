@@ -236,85 +236,85 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-                (ad_hoc IS TRUE AND scheduled_delivery_at IS NULL)
-                OR
-                (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)
+            (ad_hoc IS TRUE AND scheduled_delivery_at IS NULL)
+            OR
+            (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)
             """,
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS TRUE
-                    AND (
-                        EXTRACT(HOUR FROM placed_at) < 11
-                        OR
-                        EXTRACT(HOUR FROM placed_at) > 22
-                    )
+            NOT (
+                ad_hoc IS TRUE
+                AND (
+                    EXTRACT(HOUR FROM placed_at) < 11
+                    OR
+                    EXTRACT(HOUR FROM placed_at) > 22
                 )
+            )
             """,
             name="ad_hoc_orders_within_business_hours",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS FALSE
-                    AND (
-                        (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+            NOT (
+                ad_hoc IS FALSE
+                AND (
+                    (
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        AND
+                        NOT (
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
                             AND
-                            NOT (
-                                EXTRACT(HOUR FROM scheduled_delivery_at) = 11
-                                AND
-                                EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
-                            )
+                            EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
                         )
-                        OR
-                        EXTRACT(HOUR FROM scheduled_delivery_at) > 22
                     )
+                    OR
+                    EXTRACT(HOUR FROM scheduled_delivery_at) > 22
                 )
+            )
             """,
             name="scheduled_orders_within_business_hours",
         ),
         sa.CheckConstraint(
             """
-                (
-                    EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
-                    % 15 = 0
-                )
-                AND
-                (
-                    EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
-                    = 0
-                )
+            (
+                EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
+                % 15 = 0
+            )
+            AND
+            (
+                EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
+                = 0
+            )
             """,
             name="scheduled_orders_must_be_at_quarters_of_an_hour",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
-                )
+            NOT (
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+            )
             """,
             name="scheduled_orders_not_within_30_minutes",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    cancelled IS FALSE
-                    AND
-                    cancelled_at IS NOT NULL
-                )
+            NOT (
+                cancelled IS FALSE
+                AND
+                cancelled_at IS NOT NULL
+            )
             """,
             name="only_cancelled_orders_may_have_cancelled_at",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    cancelled IS TRUE
-                    AND
-                    delivery_at IS NOT NULL
-                )
+            NOT (
+                cancelled IS TRUE
+                AND
+                delivery_at IS NOT NULL
+            )
             """,
             name="cancelled_orders_must_not_be_delivered",
         ),
@@ -341,11 +341,11 @@ class Order(meta.Base):
         *(
             sa.CheckConstraint(
                 f"""
-                    ({column} IS NULL AND {column}_corrected IS NULL)
-                    OR
-                    ({column} IS NULL AND {column}_corrected IS TRUE)
-                    OR
-                    ({column} IS NOT NULL AND {column}_corrected IS NOT NULL)
+                ({column} IS NULL AND {column}_corrected IS NULL)
+                OR
+                ({column} IS NULL AND {column}_corrected IS TRUE)
+                OR
+                ({column} IS NOT NULL AND {column}_corrected IS NOT NULL)
                 """,
                 name=f"corrections_only_for_set_value_{index}",
             )
@@ -368,9 +368,9 @@ class Order(meta.Base):
         *(
             sa.CheckConstraint(
                 f"""
-                    ({event}_at IS NULL AND {event}_not_confirmed IS NULL)
-                    OR
-                    ({event}_at IS NOT NULL AND {event}_not_confirmed IS NOT NULL)
+                ({event}_at IS NULL AND {event}_not_confirmed IS NULL)
+                OR
+                ({event}_at IS NOT NULL AND {event}_not_confirmed IS NOT NULL)
                 """,
                 name=f"{event}_not_confirmed_only_if_{event}",
             )
@@ -378,9 +378,9 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-                (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
-                OR
-                (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
+            (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
+            OR
+            (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
             """,
             name="courier_waited_at_delivery_only_if_delivery",
         ),

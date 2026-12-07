@@ -93,11 +93,11 @@ class Forecast(meta.Base):
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    EXTRACT(HOUR FROM start_at) < 11
-                    OR
-                    EXTRACT(HOUR FROM start_at) > 22
-                )
+            NOT (
+                EXTRACT(HOUR FROM start_at) < 11
+                OR
+                EXTRACT(HOUR FROM start_at) > 22
+            )
             """,
             name="start_at_must_be_within_operating_hours",
         ),
@@ -127,49 +127,49 @@ class Forecast(meta.Base):
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    low80 IS NULL AND high80 IS NOT NULL
-                    OR
-                    low80 IS NOT NULL AND high80 IS NULL
-                    OR
-                    low95 IS NULL AND high95 IS NOT NULL
-                    OR
-                    low95 IS NOT NULL AND high95 IS NULL
-                )
+            NOT (
+                low80 IS NULL AND high80 IS NOT NULL
+                OR
+                low80 IS NOT NULL AND high80 IS NULL
+                OR
+                low95 IS NULL AND high95 IS NOT NULL
+                OR
+                low95 IS NOT NULL AND high95 IS NULL
+            )
             """,
             name="ci_upper_and_lower_bounds",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    prediction < low80
-                    OR
-                    prediction < low95
-                    OR
-                    prediction > high80
-                    OR
-                    prediction > high95
-                )
+            NOT (
+                prediction < low80
+                OR
+                prediction < low95
+                OR
+                prediction > high80
+                OR
+                prediction > high95
+            )
             """,
             name="prediction_must_be_within_ci",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    low80 > high80
-                    OR
-                    low95 > high95
-                )
+            NOT (
+                low80 > high80
+                OR
+                low95 > high95
+            )
             """,
             name="ci_upper_bound_greater_than_lower_bound",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    low80 < low95
-                    OR
-                    high80 > high95
-                )
+            NOT (
+                low80 < low95
+                OR
+                high80 > high95
+            )
             """,
             name="ci95_must_be_wider_than_ci80",
         ),
