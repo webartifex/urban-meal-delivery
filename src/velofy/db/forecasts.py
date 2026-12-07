@@ -33,56 +33,45 @@ class Forecast(meta.Base):
     )
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     start_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
     # The length of a time step is measured in minutes
     time_step: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     # The length of the training horizon is measured in weeks
     train_horizon: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     model: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=20),
-        nullable=False,
     )
     # The actual order counts are stored redundantly for convenient retrieval
     # => Nothing keeps them consistent across the `.model`s
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     # `.prediction`s are stored as `float`s with 5 decimals, possibly negative
     # => They are rounded to whole orders on the fly if required
     prediction: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     # The confidence intervals are treated like the `.prediction`s
     # but are `NULL` if a method does not calculate them
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=True,
     )
     high80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=True,
     )
     low95: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=True,
     )
     high95: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=True,
     )
 
     # Constraints

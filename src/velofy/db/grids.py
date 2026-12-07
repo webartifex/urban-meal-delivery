@@ -27,11 +27,9 @@ class Grid(meta.Base):
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     side_length: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
     # Constraints

@@ -30,21 +30,17 @@ class Restaurant(meta.Base):
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=45),
-        nullable=False,
     )
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
     # Constraints

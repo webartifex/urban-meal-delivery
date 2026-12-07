@@ -33,17 +33,14 @@ class Pixel(meta.Base):
     )
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
         index=True,
     )
     n_x: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
         index=True,
     )
     n_y: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
         index=True,
     )
 

@@ -30,48 +30,38 @@ class Address(meta.Base):
     # Duplicate entries of a place point to the earliest one (see `.is_primary`)
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
     place_id: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=120),
-        nullable=False,
         index=True,
     )
     latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
         index=True,
     )
     city_name: orm.Mapped[str] = orm.mapped_column(
         "city",  # because `.city` is the relationship to `City`
         sa.Unicode(length=25),
-        nullable=False,
     )
     zip_code: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     street: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=80),
-        nullable=False,
     )
     floor: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
 
     # Constraints

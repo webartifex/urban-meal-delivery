@@ -27,41 +27,32 @@ class City(meta.Base):
     )
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=10),
-        nullable=False,
     )
     kml: orm.Mapped[str] = orm.mapped_column(
         sa.UnicodeText,
-        nullable=False,
     )
 
     # Google Maps related columns
     center_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     center_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     northeast_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     northeast_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     southwest_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     southwest_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     initial_zoom: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
     # Relationships

@@ -29,93 +29,74 @@ class ReplayedOrder(meta.Base):
     # => The type (i.e., ad-hoc or scheduled) matches the `.actual` order's
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
     )
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
     # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # If an order is cancelled in a simulation,
     # some of the columns below do not apply anymore
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
     # Restaurant-related columns
     # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
     restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     restaurant_ready_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
     # Dispatch-related columns
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
         index=True,
     )
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # The utilization is measured in percent
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
 
     # Pickup-related columns
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
     # Delivery-related columns
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
     # Constraints

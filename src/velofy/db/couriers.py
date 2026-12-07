@@ -23,33 +23,27 @@ class Courier(meta.Base):
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
     vehicle: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=10),
-        nullable=False,
     )
     # The "speed" is measured in km/h,
     # and the column keeps its name from the original data
     historic_speed: orm.Mapped[float] = orm.mapped_column(
         "speed",
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
     # The `capacity` of the courier's bag is measured in liters
     capacity: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     # The `pay` is measured in cents
     pay_per_hour: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     # The `pay` is measured in cents
     pay_per_order: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
     # Constraints

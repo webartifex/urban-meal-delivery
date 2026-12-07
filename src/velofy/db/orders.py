@@ -27,237 +27,192 @@ class Order(meta.Base):
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
-        nullable=True,
         index=True,
         unique=True,
     )
     customer_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
         index=True,
     )
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
     )
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
         index=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     cancelled: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
         index=True,
     )
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
 
     # Price-related columns, measured in cents
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
     )
     delivery_fee: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
     total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
     )
 
     # Restaurant-related columns
     restaurant_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
         index=True,
     )
     restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
         index=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it;
     # durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
 
     # Dispatch-related columns
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
         index=True,
     )
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
     # Pickup-related columns
     pickup_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     # The original data logged an issue with the courier's confirmation
     # => `.pickup_at` tends to be late
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
     )
     left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
 
     # Delivery-related columns
     delivery_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
         index=True,
     )
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
         index=True,
     )
     # The original data logged an issue with the courier's confirmation
     # => `.delivery_at` tends to be late
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
     )
     _courier_waited_at_delivery: orm.Mapped[bool | None] = orm.mapped_column(
         "courier_waited_at_delivery",
         sa.Boolean,
-        nullable=True,
     )
 
     # Statistical columns, with distances in meters and speeds in km/h
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
     logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=True,
     )
     logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
 
     # Constraints
