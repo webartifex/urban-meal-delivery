@@ -546,6 +546,8 @@ class Order(meta.Base):
     restaurant: orm.Mapped[db.Restaurant] = orm.relationship(
         "Restaurant",
         back_populates="orders",
+        # Join on the `.id` only, like `Restaurant.orders`
+        # => The composite foreign key with the `.pickup_address` is a sanity check
         primaryjoin="Restaurant.id == Order.restaurant_id",
     )
     courier: orm.Mapped[db.Courier | None] = orm.relationship(

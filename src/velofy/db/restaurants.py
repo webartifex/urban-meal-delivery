@@ -76,9 +76,9 @@ class Restaurant(meta.Base):
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",
-        # Like `Address.orders_picked_up`, this sets `Order.pickup_address_id`
-        # => Silence the warning about the overlapping relationships
-        overlaps="orders_picked_up,pickup_address",
+        # Join on the `.id` only, like `Order.restaurant`
+        # => The composite foreign key with the `Order.pickup_address` is a sanity check
+        primaryjoin="Restaurant.id == Order.restaurant_id",
     )
 
     def __repr__(self) -> str:
