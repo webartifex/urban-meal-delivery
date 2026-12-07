@@ -33,15 +33,12 @@ class Pixel(meta.Base):
     )
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
     n_x: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
     n_y: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
 
     # Constraints
@@ -61,6 +58,18 @@ class Pixel(meta.Base):
         sa.UniqueConstraint("id", "grid_id"),
         # A `.grid` has at most one `Pixel` per `.n_x`-`.n_y` coordinate
         sa.UniqueConstraint("grid_id", "n_x", "n_y"),
+        sa.Index(
+            "ix_pixels_on_grid_id",
+            "grid_id",
+        ),
+        sa.Index(
+            "ix_pixels_on_n_x",
+            "n_x",
+        ),
+        sa.Index(
+            "ix_pixels_on_n_y",
+            "n_y",
+        ),
     )
 
     # Relationships

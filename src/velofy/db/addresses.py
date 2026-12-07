@@ -30,14 +30,12 @@ class Address(meta.Base):
     # Duplicate entries of a place point to the earliest one (see `.is_primary`)
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
     )
     place_id: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=120),
-        index=True,
     )
     latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
@@ -47,7 +45,6 @@ class Address(meta.Base):
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
     city_name: orm.Mapped[str] = orm.mapped_column(
         "city",  # because `.city` is the relationship to `City`
@@ -55,7 +52,6 @@ class Address(meta.Base):
     )
     zip_code: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     street: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=80),
@@ -97,6 +93,22 @@ class Address(meta.Base):
             name="valid_zip_code",
         ),
         sa.CheckConstraint("0 <= floor AND floor <= 40", name="realistic_floor"),
+        sa.Index(
+            "ix_addresses_on_primary_id",
+            "primary_id",
+        ),
+        sa.Index(
+            "ix_addresses_on_place_id",
+            "place_id",
+        ),
+        sa.Index(
+            "ix_addresses_on_city_id",
+            "city_id",
+        ),
+        sa.Index(
+            "ix_addresses_on_zip_code",
+            "zip_code",
+        ),
     )
 
     # Relationships

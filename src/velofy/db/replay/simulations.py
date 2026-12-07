@@ -23,11 +23,9 @@ class ReplaySimulation(meta.Base):
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
     strategy: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=100),
-        index=True,
     )
     # `.run` may be used as random seed
     run: orm.Mapped[int] = orm.mapped_column(
@@ -47,6 +45,14 @@ class ReplaySimulation(meta.Base):
         # Each replay of a `.strategy` in a `.city` has its own `.run`
         sa.UniqueConstraint("city_id", "strategy", "run"),
         sa.CheckConstraint("run >= 0", name="run_is_a_count"),
+        sa.Index(
+            "ix_replay_simulations_on_city_id",
+            "city_id",
+        ),
+        sa.Index(
+            "ix_replay_simulations_on_strategy",
+            "strategy",
+        ),
     )
 
     # Relationships

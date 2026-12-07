@@ -65,7 +65,6 @@ class ReplayedOrder(meta.Base):
     )
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -358,6 +357,10 @@ class ReplayedOrder(meta.Base):
                     "reached_delivery_at < delivery_at",
                 ),
             )
+        ),
+        sa.Index(
+            "ix_replayed_orders_on_courier_id",
+            "courier_id",
         ),
     )
 

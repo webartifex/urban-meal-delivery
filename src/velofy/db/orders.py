@@ -27,35 +27,28 @@ class Order(meta.Base):
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
-        index=True,
-        unique=True,
     )
     customer_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        index=True,
     )
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
     )
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        index=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
     cancelled: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -63,7 +56,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
 
     # Price-related columns, measured in cents
@@ -80,7 +72,6 @@ class Order(meta.Base):
     # Restaurant-related columns
     restaurant_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        index=True,
     )
     restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -88,7 +79,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -96,28 +86,23 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     # Whether the data cleaning changed or removed the value in the column before it;
     # durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
 
     # Dispatch-related columns
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -125,7 +110,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -133,7 +117,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -141,7 +124,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
@@ -151,7 +133,6 @@ class Order(meta.Base):
     # Pickup-related columns
     pickup_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -162,7 +143,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     # The original data logged an issue with the courier's confirmation
     # => `.pickup_at` tends to be late
@@ -175,13 +155,11 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
 
     # Delivery-related columns
     delivery_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
@@ -192,7 +170,6 @@ class Order(meta.Base):
     # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        index=True,
     )
     # The original data logged an issue with the courier's confirmation
     # => `.delivery_at` tends to be late
@@ -466,6 +443,95 @@ class Order(meta.Base):
                     "reached_delivery_at < delivery_at",
                 ),
             )
+        ),
+        sa.Index(
+            "ix_orders_on_delivery_id",
+            "delivery_id",
+            unique=True,
+        ),
+        sa.Index(
+            "ix_orders_on_customer_id",
+            "customer_id",
+        ),
+        sa.Index(
+            "ix_orders_on_placed_at",
+            "placed_at",
+        ),
+        sa.Index(
+            "ix_orders_on_scheduled_delivery_at",
+            "scheduled_delivery_at",
+        ),
+        sa.Index(
+            "ix_orders_on_scheduled_delivery_at_corrected",
+            "scheduled_delivery_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_cancelled",
+            "cancelled",
+        ),
+        sa.Index(
+            "ix_orders_on_cancelled_at_corrected",
+            "cancelled_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_id",
+            "restaurant_id",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_notified_at_corrected",
+            "restaurant_notified_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_confirmed_at_corrected",
+            "restaurant_confirmed_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_duration",
+            "estimated_prep_duration",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_duration_corrected",
+            "estimated_prep_duration_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_buffer",
+            "estimated_prep_buffer",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_id",
+            "courier_id",
+        ),
+        sa.Index(
+            "ix_orders_on_dispatch_at_corrected",
+            "dispatch_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_notified_at_corrected",
+            "courier_notified_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_accepted_at_corrected",
+            "courier_accepted_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_pickup_address_id",
+            "pickup_address_id",
+        ),
+        sa.Index(
+            "ix_orders_on_pickup_at_corrected",
+            "pickup_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_left_pickup_at_corrected",
+            "left_pickup_at_corrected",
+        ),
+        sa.Index(
+            "ix_orders_on_delivery_address_id",
+            "delivery_address_id",
+        ),
+        sa.Index(
+            "ix_orders_on_delivery_at_corrected",
+            "delivery_at_corrected",
         ),
     )
 

@@ -36,7 +36,6 @@ class Restaurant(meta.Base):
     )
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
@@ -60,6 +59,10 @@ class Restaurant(meta.Base):
         # The foreign key in `Order` refers to this pair
         # => An `Order` is picked up at its `.restaurant`'s `.address`
         sa.UniqueConstraint("id", "address_id"),
+        sa.Index(
+            "ix_restaurants_on_address_id",
+            "address_id",
+        ),
     )
 
     # Relationships

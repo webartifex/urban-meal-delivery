@@ -33,7 +33,6 @@ class Forecast(meta.Base):
     )
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        index=True,
     )
     start_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
@@ -167,6 +166,10 @@ class Forecast(meta.Base):
             "time_step",
             "train_horizon",
             "model",
+        ),
+        sa.Index(
+            "ix_forecasts_on_pixel_id",
+            "pixel_id",
         ),
     )
 
