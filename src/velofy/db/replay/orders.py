@@ -147,7 +147,7 @@ class ReplayedOrder(meta.Base):
                 AND (
                     EXTRACT(HOUR FROM placed_at) < 11
                     OR
-                    EXTRACT(HOUR FROM placed_at) > 22
+                    22 < EXTRACT(HOUR FROM placed_at)
                 )
             )
             """,
@@ -168,7 +168,7 @@ class ReplayedOrder(meta.Base):
                         )
                     )
                     OR
-                    EXTRACT(HOUR FROM scheduled_delivery_at) > 22
+                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
                 )
             )
             """,
@@ -177,12 +177,12 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             """
             (
-                EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
+                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER
                 % 15 = 0
             )
             AND
             (
-                EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
+                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER
                 = 0
             )
             """,
@@ -321,13 +321,13 @@ class ReplayedOrder(meta.Base):
                     "placed_at < left_pickup_at",
                     "placed_at < reached_delivery_at",
                     "placed_at < delivery_at",
-                    "cancelled_at > restaurant_notified_at",
-                    "cancelled_at > restaurant_confirmed_at",
-                    "cancelled_at > restaurant_ready_at",
-                    "cancelled_at > dispatch_at",
-                    "cancelled_at > courier_notified_at",
-                    "cancelled_at > courier_accepted_at",
-                    "cancelled_at > reached_pickup_at",
+                    "restaurant_notified_at < cancelled_at",
+                    "restaurant_confirmed_at < cancelled_at",
+                    "restaurant_ready_at < cancelled_at",
+                    "dispatch_at < cancelled_at",
+                    "courier_notified_at < cancelled_at",
+                    "courier_accepted_at < cancelled_at",
+                    "reached_pickup_at < cancelled_at",
                     "restaurant_notified_at < restaurant_confirmed_at",
                     "restaurant_notified_at < restaurant_ready_at",
                     "restaurant_notified_at < pickup_at",

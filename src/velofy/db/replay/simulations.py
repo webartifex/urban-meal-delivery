@@ -49,7 +49,7 @@ class ReplaySimulation(meta.Base):
             ondelete="RESTRICT",
         ),
         sa.CheckConstraint(
-            "run >= 0",
+            "0 <= run",
             name="run_is_a_count",
         ),
         sa.Index(

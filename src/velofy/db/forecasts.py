@@ -96,17 +96,17 @@ class Forecast(meta.Base):
             NOT (
                 EXTRACT(HOUR FROM start_at) < 11
                 OR
-                EXTRACT(HOUR FROM start_at) > 22
+                22 < EXTRACT(HOUR FROM start_at)
             )
             """,
             name="start_at_must_be_within_operating_hours",
         ),
         sa.CheckConstraint(
-            "CAST(EXTRACT(MINUTES FROM start_at) AS INTEGER) % 15 = 0",
+            "CAST(EXTRACT(MINUTE FROM start_at) AS INTEGER) % 15 = 0",
             name="start_at_minutes_must_be_quarters_of_the_hour",
         ),
         sa.CheckConstraint(
-            "EXTRACT(SECONDS FROM start_at) = 0",
+            "EXTRACT(SECOND FROM start_at) = 0",
             name="start_at_allows_no_seconds",
         ),
         sa.CheckConstraint(
@@ -114,15 +114,15 @@ class Forecast(meta.Base):
             name="start_at_allows_no_microseconds",
         ),
         sa.CheckConstraint(
-            "time_step > 0",
+            "0 < time_step",
             name="time_step_must_be_positive",
         ),
         sa.CheckConstraint(
-            "train_horizon > 0",
+            "0 < train_horizon",
             name="training_horizon_must_be_positive",
         ),
         sa.CheckConstraint(
-            "actual >= 0",
+            "0 <= actual",
             name="actuals_must_be_non_negative",
         ),
         sa.CheckConstraint(
@@ -146,9 +146,9 @@ class Forecast(meta.Base):
                 OR
                 prediction < low95
                 OR
-                prediction > high80
+                high80 < prediction
                 OR
-                prediction > high95
+                high95 < prediction
             )
             """,
             name="prediction_must_be_within_ci",
@@ -156,9 +156,9 @@ class Forecast(meta.Base):
         sa.CheckConstraint(
             """
             NOT (
-                low80 > high80
+                high80 < low80
                 OR
-                low95 > high95
+                high95 < low95
             )
             """,
             name="ci_upper_bound_greater_than_lower_bound",
@@ -168,7 +168,7 @@ class Forecast(meta.Base):
             NOT (
                 low80 < low95
                 OR
-                high80 > high95
+                high95 < high80
             )
             """,
             name="ci95_must_be_wider_than_ci80",
