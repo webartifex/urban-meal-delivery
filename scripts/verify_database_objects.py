@@ -63,6 +63,9 @@ def main() -> int:
     print(f'Creating the objects in schema {schema!r} in the "orm" database')
     with orm_engine.begin() as conn:
         conn.execute(sa.schema.CreateSchema(schema))
+    # The first connection found no default schema as the `schema` did not exist yet
+    # => A fresh connection picks it up from the `search_path`
+    orm_engine.dispose()
     db.Base.metadata.create_all(bind=orm_engine)
 
     print('Comparing the "orm" with the "live" database')
