@@ -12,8 +12,6 @@ from velofy import config as pkg_config
 
 revision = "c2af85bada01"
 down_revision = "e86290e7305e"
-branch_labels = None
-depends_on = None
 
 
 def upgrade():

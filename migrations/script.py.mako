@@ -9,10 +9,13 @@ from velofy import config as pkg_config
 
 revision = ${repr(up_revision)}
 down_revision = ${repr(down_revision)}
+
+% if branch_labels:
 branch_labels = ${repr(branch_labels)}
+% endif
+% if depends_on:
 depends_on = ${repr(depends_on)}
-
-
+% endif
 
 
 def upgrade():
