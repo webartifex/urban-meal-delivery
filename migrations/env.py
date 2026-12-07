@@ -10,7 +10,8 @@ from velofy import config as pkg_config
 from velofy import db
 
 
-# Disable the --sql option, a.k.a., the "offline mode"
+# Disable the "--sql" option, a.k.a., the "offline mode"
+# See: https://alembic.sqlalchemy.org/en/latest/offline.html
 if context.is_offline_mode():
     msg = 'the "--sql" option is not implemented in this project'
     raise NotImplementedError(msg)
@@ -21,12 +22,20 @@ log_config.fileConfig(context.config.config_file_name)
 
 
 def include_object(obj, _name, type_, _reflected, _compare_to):
-    """Only include the clean schema in "--autogenerate" migrations."""
+    """Only include the clean schema in "--autogenerate" migrations.
+
+    `alembic` calls this hook for every object in the database and the ORM models.
+    Returning `False` leaves an object out of the comparison.
+
+    See:
+        https://alembic.sqlalchemy.org/en/latest/api/runtime.html#alembic.runtime.environment.EnvironmentContext.configure.params.include_object
+    """
     # `Column`s have no `.schema` => Filter their `Table`s instead
     return not (type_ == "table" and obj.schema != pkg_config.CLEAN_SCHEMA)
 
 
-# Without a `pool`, the `connection` really closes after the migrations
+# The migrations need only one `connection`
+# => Without a pool, `.close()` closes it instead of keeping it open in the pool
 engine = sa.create_engine(pkg_config.DATABASE_URI, poolclass=sa.pool.NullPool)
 
 # Tests keep their own version table to not touch the real one
