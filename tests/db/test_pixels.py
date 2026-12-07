@@ -54,7 +54,7 @@ class TestConstraints:
         pixel.n_x = -1
         db_session.add(pixel)
 
-        with pytest.raises(sa_exc.IntegrityError, match="n_x_is_positive"):
+        with pytest.raises(sa_exc.IntegrityError, match="n_x_is_non_negative"):
             db_session.commit()
 
     def test_negative_n_y(self, db_session, pixel):
@@ -62,7 +62,7 @@ class TestConstraints:
         pixel.n_y = -1
         db_session.add(pixel)
 
-        with pytest.raises(sa_exc.IntegrityError, match="n_y_is_positive"):
+        with pytest.raises(sa_exc.IntegrityError, match="n_y_is_non_negative"):
             db_session.commit()
 
     def test_non_unique_coordinates_within_a_grid(self, db_session, pixel):

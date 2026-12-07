@@ -65,11 +65,11 @@ class Pixel(meta.Base):
         ),
         sa.CheckConstraint(
             "0 <= n_x",
-            name="n_x_is_positive",
+            name="n_x_is_non_negative",
         ),
         sa.CheckConstraint(
             "0 <= n_y",
-            name="n_y_is_positive",
+            name="n_y_is_non_negative",
         ),
         sa.Index(
             "ix_pixels_on_grid_id",
