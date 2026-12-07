@@ -24,7 +24,6 @@ class AddressPixelAssociation(meta.Base):
     # Columns
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
     # `sqlalchemy` copies it from the `.address`
     # => Read-only `.city_id` below
@@ -40,11 +39,14 @@ class AddressPixelAssociation(meta.Base):
     )
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "address_id",
+            "pixel_id",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         #

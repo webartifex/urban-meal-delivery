@@ -38,11 +38,9 @@ class Path(meta.Base):
     # Columns
     first_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
     second_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
@@ -66,6 +64,10 @@ class Path(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "first_address_id",
+            "second_address_id",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         #

@@ -17,11 +17,9 @@ class ReplayedOrder(meta.Base):
     # Generic columns
     simulation_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
     actual_order_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
 
     # `Order`-type related columns
@@ -101,6 +99,10 @@ class ReplayedOrder(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "simulation_id",
+            "actual_order_id",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
