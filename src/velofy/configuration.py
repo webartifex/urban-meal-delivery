@@ -30,8 +30,8 @@ class Config:
     # Date after which the real-life data is discarded
     CUTOFF_DAY = dt.datetime(2017, 2, 1)
 
-    # If a scheduled pre-order is made within this
-    # time horizon, we treat it as an ad-hoc order
+    # A scheduled pre-order made within this
+    # time horizon counts as an ad-hoc order
     QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=45)
 
     # Operating hours of the platform

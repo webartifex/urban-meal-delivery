@@ -83,7 +83,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     ad_hoc = True
     scheduled_delivery_at = None
     scheduled_delivery_at_corrected = None
-    # Without statistical info, we assume an ad-hoc `Order` delivered after 45 minutes
+    # Without statistical info, assume an ad-hoc `Order` is delivered after 45 minutes
     first_estimated_delivery_at = factory.LazyAttribute(
         lambda obj: obj.placed_at + dt.timedelta(minutes=45),
     )

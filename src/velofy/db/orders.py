@@ -810,8 +810,8 @@ class Order(meta.Base):
         restaurant_tooltip = f"{self.restaurant.name} (#{self.restaurant.id})"
         customer_tooltip = f"Customer #{self.customer.id}"
 
-        # Because the underlying distance matrix is symmetric (i.e., a DB constraint),
-        # we must check if the `.pickup_address` is the couriers' `Path`'s start
+        # The underlying distance matrix is symmetric (i.e., a database constraint)
+        # => Check if the `.pickup_address` is the couriers' `Path`'s start
         if path.first_address is self.pickup_address:
             reverse = False
             start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip

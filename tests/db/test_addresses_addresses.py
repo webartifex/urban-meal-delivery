@@ -24,7 +24,7 @@ def path(address, another_address, make_address):
         another_address.location.lat_lng,
     ).meters
 
-    # We put 5 latitude-longitude pairs as the "path" from
+    # 5 latitude-longitude pairs make up the "path" from
     # `.first_address` to `.second_address`
     directions = [
         [float(add.latitude), float(add.longitude)]

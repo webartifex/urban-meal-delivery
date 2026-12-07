@@ -217,8 +217,8 @@ class Path(meta.Base):
         See:
             https://developers.google.com/maps/documentation/directions
         """
-        # To save costs, we do not make an API call
-        # if we already have data from Google Maps
+        # Data from Google Maps may already be stored
+        # => Save costs and make no API call then
         if self.bicycle_distance is not None:
             return
 

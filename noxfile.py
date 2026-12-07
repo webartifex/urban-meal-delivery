@@ -266,7 +266,7 @@ def lint_code(session: nox.Session) -> None:
         "flake8-unused-arguments",
         "isort",
         "mypy",
-        "nox",  # Because we type-check the noxfile.py as well
+        "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
         "pandas-vet",
         "pep8-naming",
@@ -485,7 +485,7 @@ def audit_pinned_dependencies(session: nox.Session) -> None:
             "--progress-spinner=off",
             f"--requirement={requirements_txt.name}",
             "--strict",
-            # TODO: Remove these ignores once we upgrade to `black` v26
+            # TODO: Remove these ignores once `black` is upgraded to v26
             "--ignore-vuln=PYSEC-2026-2120",
             "--ignore-vuln=PYSEC-2026-2121",
             "--ignore-vuln=CVE-2026-114134",
