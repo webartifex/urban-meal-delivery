@@ -253,3 +253,9 @@ eb70d1f5179faca07c2a5f5f5f401f2eddca307b
 
 # Properly rephrase (forecasts/methods/arima.py, forecasts/methods/ets.py, forecasts/methods/stl_arima.py, forecasts/models/tactical/horizontal.py, forecasts/models/tactical/realtime.py, forecasts/models/tactical/vertical.py)
 cc88ab2a2f0405841589384b9558ae019abe0420
+
+# Properly format (console/gridify.py)
+aa2d8a1c7c7ae75abda7af3f7cea65c71559b8ad
+
+# Properly format (tests/conftest.py)
+8f2658376575fa74346a2f067c7ebca24fe405dd
