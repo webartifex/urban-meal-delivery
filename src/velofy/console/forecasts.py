@@ -97,7 +97,7 @@ def tactical_heuristic(  # noqa: D417,DOC001
         if grid.side_length == side_length:
             break
     else:
-        msg = f"{city} has no grid with a SIDE_LENGTH of {side_length}"
+        msg = f'{city} has no grid with a "SIDE_LENGTH" of {side_length}'
         raise click.ClickException(msg)
 
     click.echo(

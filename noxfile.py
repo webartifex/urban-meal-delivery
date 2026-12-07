@@ -432,7 +432,7 @@ def create_develop_environment(session: nox.Session) -> None:
     location, *further_args = session.posargs or (".venv",)
 
     if further_args:
-        session.error("Must provide exactly one location")
+        session.error("must provide exactly one location")
 
     # All dependency groups are installed because of "default-groups = 'all'"
     # in the "[tool.uv]" section in pyproject.toml
@@ -665,7 +665,7 @@ def verify_database_objects(session: nox.Session) -> None:
     live_db_uri, *further_args = session.posargs or (os.getenv("DATABASE_URI"),)
 
     if not live_db_uri or further_args:
-        session.error("Must provide `DATABASE_URI` and nothing else")
+        session.error('must provide "DATABASE_URI" and nothing else')
 
     install_pinned(session, ".", "sqlalchemy-diff")
 
@@ -761,7 +761,7 @@ def do_not_accept_arguments(session: nox.Session, *, raise_error: bool = True) -
         msg = 'be run without any positional arguments behind the "--"'
 
         if raise_error:
-            session.error(f"Must {msg}")
+            session.error(f"must {msg}")
         else:
             session.warn(f"Should {msg}")
 
@@ -772,7 +772,7 @@ def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
         msg = 'be run without the "-r" and "-R" flags'
 
         if raise_error:
-            session.error(f"Must {msg}")
+            session.error(f"must {msg}")
         else:
             session.warn(f"Should {msg}")
 
@@ -880,5 +880,5 @@ def run_pytest(
 
 
 if MAIN_PYTHON not in SUPPORTED_PYTHONS:
-    msg = f"MAIN_PYTHON version, v{MAIN_PYTHON}, is not in SUPPORTED_PYTHONS"
+    msg = f"`MAIN_PYTHON` version, v{MAIN_PYTHON}, is not in `SUPPORTED_PYTHONS`"
     raise RuntimeError(msg)

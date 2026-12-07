@@ -156,7 +156,7 @@ class TestChooseTacticalModel:
 
         ... the method raises a `RuntimeError`.
         """
-        with pytest.raises(RuntimeError, match="No rule"):
+        with pytest.raises(RuntimeError, match="no rule"):
             order_history.choose_tactical_model(
                 pixel_id=good_pixel_id,
                 predict_day=predict_at.date(),

@@ -67,10 +67,10 @@ class HorizontalETSModel(base.ForecastingModelABC):
 
         # Sanity checks
         if predictions.isna().any().any():  # pragma: no cover
-            msg = 'Missing predictions in "hets" model'
+            msg = 'missing predictions in "hets" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "Missing prediction for `predict_at`"
+            msg = "missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions
@@ -115,7 +115,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
             msg = "`frequency` should be `7`"
             raise RuntimeError(msg)
         if len(actuals_ts) != 1:  # pragma: no cover
-            msg = 'The "hsma" model can only predict one step into the future'
+            msg = 'the "hsma" model can only predict one step into the future'
             raise RuntimeError(msg)
 
         # The `training_ts` covers only full weeks
@@ -134,10 +134,10 @@ class HorizontalSMAModel(base.ForecastingModelABC):
 
         # Sanity checks
         if predictions[["actual", "prediction"]].isna().any().any():  # pragma: no cover
-            msg = 'Missing predictions in "hsma" model'
+            msg = 'missing predictions in "hsma" model'
             raise RuntimeError(msg)
         if predict_at not in predictions.index:  # pragma: no cover
-            msg = "Missing prediction for `predict_at`"
+            msg = "missing prediction for `predict_at`"
             raise RuntimeError(msg)
 
         return predictions

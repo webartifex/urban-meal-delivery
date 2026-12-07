@@ -30,11 +30,11 @@ pytest_plugins = [
 # The TESTING environment variable is set
 # in pyproject.toml in pytest's config section
 if not os.getenv("TESTING"):
-    msg = "Tests must be executed with TESTING set in the environment"
+    msg = 'tests must be executed with "TESTING" set in the environment'
     raise RuntimeError(msg)
 
 if not pkg_config.TESTING:
-    msg = "The testing configuration was not loaded"
+    msg = "the testing configuration was not loaded"
     raise RuntimeError(msg)
 
 
@@ -117,7 +117,7 @@ class _NoSession:
     """Placeholder for `db.session` in tests without the `db_session` fixture."""
 
     def __getattr__(self, _name: str) -> t.NoReturn:
-        msg = "Use the `db_session` fixture to access the database"
+        msg = "use the `db_session` fixture to access the database"
         raise RuntimeError(msg)
 
 

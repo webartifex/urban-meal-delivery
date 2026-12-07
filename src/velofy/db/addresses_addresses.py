@@ -270,7 +270,7 @@ class Path(meta.Base):
         Cached because the underlying `._directions` never change.
         """
         if not self._directions:
-            msg = "_directions is not set"
+            msg = "`._directions` is not set"
             raise RuntimeError(msg)
 
         points = [utils.Location(*point) for point in self._directions]

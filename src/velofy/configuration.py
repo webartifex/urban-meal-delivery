@@ -117,14 +117,14 @@ def make_config(env: str = "production") -> Config:
     try:
         config = configs[env.strip().lower()]()
     except KeyError:
-        msg = 'Must be either "production" or "testing"'
+        msg = 'must be either "production" or "testing"'
         raise ValueError(msg) from None
 
     # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
     # => Warn only outside `pytest`
     if not config.DATABASE_URI and not os.getenv("TESTING"):
         warnings.warn(
-            'Bad configuration: No "DATABASE_URI" set in the environment',
+            'bad configuration: no "DATABASE_URI" set in the environment',
             stacklevel=2,
         )
 
@@ -132,7 +132,7 @@ def make_config(env: str = "production") -> Config:
     # => Its path must be set in the environment
     if not config.R_LIBS_PATH and not os.getenv("TESTING"):
         warnings.warn(
-            'Bad configuration: No "R_LIBS" set in the environment',
+            'bad configuration: no "R_LIBS" set in the environment',
             stacklevel=2,
         )
 

@@ -36,5 +36,5 @@ def load_r_packages() -> None:
         r_packages.importr("zoo")
 
     except r_packages.PackageNotInstalledError:  # pragma: no cover
-        msg = 'See the "research/00_r_dependencies.ipynb" notebook!'
+        msg = 'see the "research/00_r_dependencies.ipynb" notebook'
         raise r_packages.PackageNotInstalledError(msg) from None

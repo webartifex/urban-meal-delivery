@@ -1119,14 +1119,14 @@ class TestProperties:
         """Test `Order.total_time` property."""
         order = make_order(scheduled=True)
 
-        with pytest.raises(AttributeError, match="Scheduled"):
+        with pytest.raises(AttributeError, match="scheduled"):
             int(order.total_time)
 
     def test_no_total_time_for_cancelled_order(self, make_order):
         """Test `Order.total_time` property."""
         order = make_order(cancel_before_pickup=True)
 
-        with pytest.raises(RuntimeError, match="Cancelled"):
+        with pytest.raises(RuntimeError, match="cancelled"):
             int(order.total_time)
 
     def test_total_time_no_delivery_at(self, order):

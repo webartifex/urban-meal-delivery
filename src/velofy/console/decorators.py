@@ -42,7 +42,7 @@ def db_revision[**P, R](
 
             if current != rev:
                 msg = (
-                    f"Database is at revision {current}, but this stage requires {rev}"
+                    f"database is at revision {current}, but this stage requires {rev}"
                 )
                 raise click.ClickException(msg)
 

@@ -12,7 +12,7 @@ from velofy import db
 
 # Disable the --sql option, a.k.a., the "offline mode"
 if context.is_offline_mode():
-    msg = "The --sql option is not implemented in this project"
+    msg = 'the "--sql" option is not implemented in this project'
     raise NotImplementedError(msg)
 
 
