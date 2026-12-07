@@ -113,12 +113,18 @@ class Forecast(meta.Base):
             "CAST(EXTRACT(MICROSECONDS FROM start_at) AS INTEGER) % 1000000 = 0",
             name="start_at_allows_no_microseconds",
         ),
-        sa.CheckConstraint("time_step > 0", name="time_step_must_be_positive"),
+        sa.CheckConstraint(
+            "time_step > 0",
+            name="time_step_must_be_positive",
+        ),
         sa.CheckConstraint(
             "train_horizon > 0",
             name="training_horizon_must_be_positive",
         ),
-        sa.CheckConstraint("actual >= 0", name="actuals_must_be_non_negative"),
+        sa.CheckConstraint(
+            "actual >= 0",
+            name="actuals_must_be_non_negative",
+        ),
         sa.CheckConstraint(
             """
                 NOT (

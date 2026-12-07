@@ -64,7 +64,10 @@ class Address(meta.Base):
     __table_args__ = (
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => An `Address` can only be in `Pixel`s of its own `.city`
-        sa.UniqueConstraint("id", "city_id"),
+        sa.UniqueConstraint(
+            "id",
+            "city_id",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -92,7 +95,10 @@ class Address(meta.Base):
             "30000 <= zip_code AND zip_code <= 99999",
             name="valid_zip_code",
         ),
-        sa.CheckConstraint("0 <= floor AND floor <= 40", name="realistic_floor"),
+        sa.CheckConstraint(
+            "0 <= floor AND floor <= 40",
+            name="realistic_floor",
+        ),
         sa.Index(
             "ix_addresses_on_primary_id",
             "primary_id",

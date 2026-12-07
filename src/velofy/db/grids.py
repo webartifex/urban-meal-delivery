@@ -36,9 +36,15 @@ class Grid(meta.Base):
     __table_args__ = (
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => A `Grid` only holds `Address`es of its own `.city`
-        sa.UniqueConstraint("id", "city_id"),
+        sa.UniqueConstraint(
+            "id",
+            "city_id",
+        ),
         # A `.city` has at most one `Grid` per `.side_length`
-        sa.UniqueConstraint("city_id", "side_length"),
+        sa.UniqueConstraint(
+            "city_id",
+            "side_length",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(

@@ -35,7 +35,11 @@ class ReplaySimulation(meta.Base):
     # Constraints
     __table_args__ = (
         # Each replay of a `.strategy` in a `.city` has its own `.run`
-        sa.UniqueConstraint("city_id", "strategy", "run"),
+        sa.UniqueConstraint(
+            "city_id",
+            "strategy",
+            "run",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -44,7 +48,10 @@ class ReplaySimulation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        sa.CheckConstraint("run >= 0", name="run_is_a_count"),
+        sa.CheckConstraint(
+            "run >= 0",
+            name="run_is_a_count",
+        ),
         sa.Index(
             "ix_replay_simulations_on_city_id",
             "city_id",

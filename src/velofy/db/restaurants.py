@@ -46,7 +46,10 @@ class Restaurant(meta.Base):
     __table_args__ = (
         # The foreign key in `Order` refers to this pair
         # => An `Order` is picked up at its `.restaurant`'s `.address`
-        sa.UniqueConstraint("id", "address_id"),
+        sa.UniqueConstraint(
+            "id",
+            "address_id",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(

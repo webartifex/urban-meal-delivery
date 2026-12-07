@@ -196,7 +196,10 @@ class Order(meta.Base):
     __table_args__ = (
         # The foreign key in `ReplayedOrder` refers to this pair
         # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
-        sa.UniqueConstraint("id", "ad_hoc"),
+        sa.UniqueConstraint(
+            "id",
+            "ad_hoc",
+        ),
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(

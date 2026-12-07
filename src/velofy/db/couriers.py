@@ -52,7 +52,10 @@ class Courier(meta.Base):
             "vehicle IN ('bicycle', 'motorcycle')",
             name="available_vehicle_types",
         ),
-        sa.CheckConstraint("0 <= speed AND speed <= 30", name="realistic_speed"),
+        sa.CheckConstraint(
+            "0 <= speed AND speed <= 30",
+            name="realistic_speed",
+        ),
         sa.CheckConstraint(
             "0 <= capacity AND capacity <= 200",
             name="capacity_under_200_liters",
