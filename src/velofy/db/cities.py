@@ -19,7 +19,8 @@ class City(meta.Base):
 
     __tablename__ = "cities"
 
-    # Generic columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         autoincrement=False,  # because the IDs come from the original data
@@ -31,7 +32,8 @@ class City(meta.Base):
         sa.UnicodeText,
     )
 
-    # Google Maps related columns
+    # -- Viewport --
+
     center_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
@@ -60,7 +62,8 @@ class City(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     addresses: orm.Mapped[list[db.Address]] = orm.relationship(
         "Address",
         back_populates="city",

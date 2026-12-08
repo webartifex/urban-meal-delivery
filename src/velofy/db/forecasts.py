@@ -25,7 +25,8 @@ class Forecast(meta.Base):
 
     __tablename__ = "forecasts"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=True,  # because `velofy` creates the rows
@@ -72,7 +73,6 @@ class Forecast(meta.Base):
         psql.DOUBLE_PRECISION,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -197,7 +197,8 @@ class Forecast(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     pixel: orm.Mapped[db.Pixel] = orm.relationship(
         "Pixel",
         back_populates="forecasts",

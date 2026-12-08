@@ -19,7 +19,8 @@ class Grid(meta.Base):
 
     __tablename__ = "grids"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         autoincrement=True,  # because `velofy` creates the rows
@@ -31,7 +32,6 @@ class Grid(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -57,7 +57,8 @@ class Grid(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="grids",

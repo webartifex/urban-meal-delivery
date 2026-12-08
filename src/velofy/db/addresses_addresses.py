@@ -35,7 +35,8 @@ class Path(meta.Base):
 
     __tablename__ = "addresses_addresses"
 
-    # Columns
+    # == Columns ==
+
     first_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -62,7 +63,6 @@ class Path(meta.Base):
         psql.JSON,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "first_address_id",
@@ -117,7 +117,8 @@ class Path(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     first_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.first_address_id, Path.city_id]",

@@ -26,7 +26,8 @@ class Pixel(meta.Base):
 
     __tablename__ = "pixels"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=True,  # because `velofy` creates the rows
@@ -41,7 +42,6 @@ class Pixel(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -88,7 +88,8 @@ class Pixel(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     grid: orm.Mapped[db.Grid] = orm.relationship(
         "Grid",
         back_populates="pixels",

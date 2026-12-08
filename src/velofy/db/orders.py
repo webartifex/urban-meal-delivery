@@ -17,7 +17,8 @@ class Order(meta.Base):
 
     __tablename__ = "orders"
 
-    # Generic columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
@@ -57,7 +58,9 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # Price-related columns, measured in cents
+    # -- Prices --
+
+    # Prices are measured in cents
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -68,7 +71,8 @@ class Order(meta.Base):
         sa.Integer,
     )
 
-    # Restaurant-related columns
+    # -- Restaurant --
+
     restaurant_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
@@ -99,7 +103,8 @@ class Order(meta.Base):
         sa.Integer,
     )
 
-    # Dispatch-related columns
+    # -- Dispatch --
+
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
@@ -129,7 +134,8 @@ class Order(meta.Base):
         sa.SmallInteger,
     )
 
-    # Pickup-related columns
+    # -- Pickup --
+
     pickup_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -156,7 +162,8 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # Delivery-related columns
+    # -- Delivery --
+
     delivery_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -180,7 +187,9 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # Statistical columns, with distances in meters and speeds in km/h
+    # -- Statistics --
+
+    # Distances are measured in meters and speeds in km/h
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )
@@ -191,7 +200,6 @@ class Order(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -592,7 +600,8 @@ class Order(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     customer: orm.Mapped[db.Customer] = orm.relationship(
         "Customer",
         back_populates="orders",

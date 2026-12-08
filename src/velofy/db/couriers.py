@@ -15,7 +15,8 @@ class Courier(meta.Base):
 
     __tablename__ = "couriers"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
@@ -45,7 +46,6 @@ class Courier(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -93,7 +93,8 @@ class Courier(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="courier",

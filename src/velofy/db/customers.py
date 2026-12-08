@@ -16,7 +16,8 @@ class Customer(meta.Base):
 
     __tablename__ = "customers"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
@@ -28,7 +29,8 @@ class Customer(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="customer",

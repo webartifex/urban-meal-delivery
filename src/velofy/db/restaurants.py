@@ -22,7 +22,8 @@ class Restaurant(meta.Base):
 
     __tablename__ = "restaurants"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
         autoincrement=False,  # because the IDs come from the original data
@@ -41,7 +42,6 @@ class Restaurant(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -74,7 +74,8 @@ class Restaurant(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="restaurants",

@@ -21,7 +21,8 @@ class AddressPixelAssociation(meta.Base):
 
     __tablename__ = "addresses_pixels"
 
-    # Columns
+    # == Columns ==
+
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -41,7 +42,6 @@ class AddressPixelAssociation(meta.Base):
         sa.Integer,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "address_id",
@@ -78,7 +78,8 @@ class AddressPixelAssociation(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="address_pixel_associations",

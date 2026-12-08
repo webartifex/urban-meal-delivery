@@ -22,7 +22,8 @@ class Address(meta.Base):
 
     __tablename__ = "addresses"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
@@ -60,7 +61,6 @@ class Address(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -136,7 +136,8 @@ class Address(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="addresses",

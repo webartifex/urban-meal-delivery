@@ -15,7 +15,8 @@ class ReplaySimulation(meta.Base):
 
     __tablename__ = "replay_simulations"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=True,  # because `velofy` creates the rows
@@ -31,7 +32,6 @@ class ReplaySimulation(meta.Base):
         sa.SmallInteger,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",
@@ -64,7 +64,8 @@ class ReplaySimulation(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="replays",

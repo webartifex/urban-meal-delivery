@@ -14,7 +14,8 @@ class ReplayedOrder(meta.Base):
 
     __tablename__ = "replayed_orders"
 
-    # Generic columns
+    # == Columns ==
+
     simulation_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -22,7 +23,6 @@ class ReplayedOrder(meta.Base):
         sa.Integer,
     )
 
-    # `Order`-type related columns
     # `.ad_hoc` is part of a `ForeignKeyConstraint`
     # => The type (i.e., ad-hoc or scheduled) matches the `.actual` order's
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
@@ -41,7 +41,8 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
-    # Restaurant-related columns
+    # -- Restaurant --
+
     # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
@@ -56,7 +57,8 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
-    # Dispatch-related columns
+    # -- Dispatch --
+
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
@@ -77,7 +79,8 @@ class ReplayedOrder(meta.Base):
         sa.SmallInteger,
     )
 
-    # Pickup-related columns
+    # -- Pickup --
+
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
@@ -88,7 +91,8 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
-    # Delivery-related columns
+    # -- Delivery --
+
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
@@ -96,7 +100,6 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
-    # Constraints
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "simulation_id",
@@ -373,7 +376,8 @@ class ReplayedOrder(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     simulation: orm.Mapped[db.ReplaySimulation] = orm.relationship(
         "ReplaySimulation",
         back_populates="orders",
