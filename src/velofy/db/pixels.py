@@ -29,7 +29,6 @@ class Pixel(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
     grid_id: orm.Mapped[int] = orm.mapped_column(
@@ -44,6 +43,9 @@ class Pixel(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => Its `.grid_id` always matches the `Pixel`'s `.grid`
         sa.UniqueConstraint(

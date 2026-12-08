@@ -28,7 +28,6 @@ class Forecast(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
     pixel_id: orm.Mapped[int] = orm.mapped_column(
@@ -75,6 +74,9 @@ class Forecast(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # There can be only one prediction per forecasting setting
         sa.UniqueConstraint(
             "pixel_id",

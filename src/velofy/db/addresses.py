@@ -25,7 +25,6 @@ class Address(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
     # Duplicate entries of a place point to the earliest one (see `.is_primary`)
@@ -63,6 +62,9 @@ class Address(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => An `Address` can only be in `Pixel`s of its own `.city`
         sa.UniqueConstraint(

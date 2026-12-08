@@ -22,7 +22,6 @@ class Grid(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
@@ -34,6 +33,9 @@ class Grid(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => A `Grid` only holds `Address`es of its own `.city`
         sa.UniqueConstraint(

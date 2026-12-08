@@ -19,8 +19,13 @@ class Customer(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
+    )
+
+    __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
     )
 
     # Relationships

@@ -18,7 +18,6 @@ class ReplaySimulation(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
     city_id: orm.Mapped[int] = orm.mapped_column(
@@ -34,6 +33,9 @@ class ReplaySimulation(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # Each replay of a `.strategy` in a `.city` has its own `.run`
         sa.UniqueConstraint(
             "city_id",

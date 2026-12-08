@@ -22,7 +22,6 @@ class City(meta.Base):
     # Generic columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
     name: orm.Mapped[str] = orm.mapped_column(
@@ -53,6 +52,12 @@ class City(meta.Base):
     )
     initial_zoom: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
+    )
+
+    __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
     )
 
     # Relationships

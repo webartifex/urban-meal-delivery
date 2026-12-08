@@ -25,7 +25,6 @@ class Restaurant(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
@@ -44,6 +43,9 @@ class Restaurant(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # The foreign key in `Order` refers to this pair
         # => An `Order` is picked up at its `.restaurant`'s `.address`
         sa.UniqueConstraint(

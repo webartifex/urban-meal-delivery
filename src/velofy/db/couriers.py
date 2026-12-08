@@ -18,7 +18,6 @@ class Courier(meta.Base):
     # Columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
@@ -48,6 +47,9 @@ class Courier(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         sa.CheckConstraint(
             """
             vehicle IN (

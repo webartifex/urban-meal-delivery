@@ -20,7 +20,6 @@ class Order(meta.Base):
     # Generic columns
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
     # Private because no code uses it
@@ -194,6 +193,9 @@ class Order(meta.Base):
 
     # Constraints
     __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
         # The foreign key in `ReplayedOrder` refers to this pair
         # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
         sa.UniqueConstraint(
