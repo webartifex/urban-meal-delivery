@@ -577,6 +577,70 @@ class TestConstraints:
             "cancelled_at",
         )
 
+    @pytest.mark.parametrize("event", ["pickup", "delivery"])
+    def test_event_without_not_confirmed(self, db_session, order, event):
+        """Insert an instance with invalid data."""
+        assert getattr(order, f"{event}_at") is not None
+
+        setattr(order, f"{event}_not_confirmed", None)
+
+        db_session.add(order)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match=f"{event}_not_confirmed_only_if_{event}",
+        ):
+            db_session.commit()
+
+    @pytest.mark.parametrize("event", ["pickup", "delivery"])
+    def test_not_confirmed_without_event(self, db_session, order, event):
+        """Insert an instance with invalid data."""
+        assert getattr(order, f"{event}_not_confirmed") is not None
+
+        setattr(order, f"{event}_at", None)
+        setattr(order, f"{event}_at_corrected", None)
+        # Do not trigger the "courier_waited_at_delivery_only_if_delivery" constraint
+        if event == "delivery":
+            order._courier_waited_at_delivery = None
+
+        db_session.add(order)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match=f"{event}_not_confirmed_only_if_{event}",
+        ):
+            db_session.commit()
+
+    def test_delivery_without_courier_waited(self, db_session, order):
+        """Insert an instance with invalid data."""
+        assert order.delivery_at is not None
+
+        order._courier_waited_at_delivery = None
+
+        db_session.add(order)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="courier_waited_at_delivery_only_if_delivery",
+        ):
+            db_session.commit()
+
+    def test_courier_waited_without_delivery(self, db_session, order):
+        """Insert an instance with invalid data."""
+        assert order._courier_waited_at_delivery is not None
+
+        order.delivery_at = None
+        order.delivery_at_corrected = None
+        order.delivery_not_confirmed = None
+
+        db_session.add(order)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="courier_waited_at_delivery_only_if_delivery",
+        ):
+            db_session.commit()
+
     @pytest.mark.parametrize(
         "comparison",
         [
