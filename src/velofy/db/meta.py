@@ -2,6 +2,7 @@
 
 import sqlalchemy as sa
 from sqlalchemy import orm
+from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config as pkg_config
 
@@ -20,5 +21,7 @@ class Base(orm.DeclarativeBase):
             "uq": "uq_%(table_name)s_on_%(column_0_N_name)s",
             "ix": "ix_%(table_name)s_on_%(column_0_N_name)s",
             "ck": "ck_%(table_name)s_on_%(constraint_name)s",
+            # PostgreSQL-only => No short key like the others
+            psql.ExcludeConstraint: "ex_%(table_name)s_on_%(constraint_name)s",
         },
     )

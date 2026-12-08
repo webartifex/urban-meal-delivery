@@ -27,6 +27,7 @@ The `__table_args__` follow these rules:
 
   + Primary key
   + Unique constraints
+  + Exclusion constraints
   + Foreign keys
   + Check constraints
   + Indexes
