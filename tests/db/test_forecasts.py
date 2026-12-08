@@ -106,7 +106,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="within_operating_hours",
+            match="start_at_must_be_within_operating_hours",
         ):
             db_session.commit()
 
@@ -117,7 +117,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="must_be_quarters_of_the_hour",
+            match="start_at_minutes_must_be_quarters_of_the_hour",
         ):
             db_session.commit()
 
@@ -128,7 +128,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="no_seconds",
+            match="start_at_allows_no_seconds",
         ):
             db_session.commit()
 
@@ -139,7 +139,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="no_microseconds",
+            match="start_at_allows_no_microseconds",
         ):
             db_session.commit()
 

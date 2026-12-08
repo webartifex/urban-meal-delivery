@@ -73,7 +73,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_first_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_first_address",
         ):
             db_session.execute(stmt)
 
@@ -87,7 +87,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_second_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_second_address",
         ):
             db_session.execute(stmt)
 
@@ -108,7 +108,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_first_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_first_address",
         ):
             db_session.execute(stmt)
 

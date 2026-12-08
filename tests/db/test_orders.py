@@ -347,7 +347,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="between_0_and_2700",
+            match="estimated_prep_duration_between_0_and_2700",
         ):
             db_session.commit()
 
@@ -364,7 +364,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="must_be_whole_minutes",
+            match="estimated_prep_duration_must_be_whole_minutes",
         ):
             db_session.commit()
 
@@ -376,7 +376,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="between_0_and_900",
+            match="estimated_prep_buffer_between_0_and_900",
         ):
             db_session.commit()
 
@@ -388,7 +388,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="must_be_whole_minutes",
+            match="estimated_prep_buffer_must_be_whole_minutes",
         ):
             db_session.commit()
 
@@ -400,7 +400,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="between_0_and_100",
+            match="utilization_between_0_and_100",
         ):
             db_session.commit()
 
