@@ -295,16 +295,7 @@ class Pixel(meta.Base):
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
                     # ... and size the dot on the `.map` accordingly
-                    if n_orders >= 1000:
-                        radius = 20
-                    elif n_orders >= 500:
-                        radius = 15
-                    elif n_orders >= 100:
-                        radius = 10
-                    elif n_orders >= 10:
-                        radius = 5
-                    else:
-                        radius = 1
+                    radius = utils.scale_radius(n_orders, utils.RADII_FOR_MANY_ORDERS)
 
                     tooltip += f" | n_orders={n_orders}"
 

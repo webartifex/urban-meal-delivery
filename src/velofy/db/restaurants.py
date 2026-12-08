@@ -10,6 +10,7 @@ from sqlalchemy import orm
 from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
+from velofy.db import utils
 
 
 class Restaurant(meta.Base):
@@ -169,16 +170,7 @@ class Restaurant(meta.Base):
                         .where(db.Order.restaurant_id == self.id)
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
-                    if n_orders >= 25:
-                        radius = 20
-                    elif n_orders >= 10:
-                        radius = 15
-                    elif n_orders >= 5:
-                        radius = 10
-                    elif n_orders > 1:
-                        radius = 5
-                    else:
-                        radius = 1
+                    radius = utils.scale_radius(n_orders, utils.RADII_FOR_FEW_ORDERS)
 
                     address.draw(
                         radius=radius,

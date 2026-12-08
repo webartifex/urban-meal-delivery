@@ -207,16 +207,7 @@ class City(meta.Base):
                     .join(db.Address, db.Order.pickup_address_id == db.Address.id)
                     .where(db.Address.primary_id == address.id),
                 ).scalar_one()
-                if n_orders >= 1000:
-                    radius = 20
-                elif n_orders >= 500:
-                    radius = 15
-                elif n_orders >= 100:
-                    radius = 10
-                elif n_orders >= 10:
-                    radius = 5
-                else:
-                    radius = 1
+                radius = utils.scale_radius(n_orders, utils.RADII_FOR_MANY_ORDERS)
 
                 tooltip += f" | n_orders={n_orders}"
 
