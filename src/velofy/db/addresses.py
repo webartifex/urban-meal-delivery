@@ -28,35 +28,45 @@ class Address(meta.Base):
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     # Duplicate entries of a place point to the earliest one (see `.is_primary`)
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
     )
+
     place_id: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=120),
     )
+
     latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     city_name: orm.Mapped[str] = orm.mapped_column(
         "city",  # because `.city` is the relationship to `City`
         sa.Unicode(length=25),
     )
+
     zip_code: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     street: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=80),
     )
+
     floor: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )

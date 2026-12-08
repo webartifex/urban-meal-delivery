@@ -40,23 +40,29 @@ class Path(meta.Base):
     first_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     second_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     # Distances are measured in meters
     air_distance: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     bicycle_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
+
     # The duration is measured in seconds
     bicycle_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
+
     # An array of latitude-longitude pairs approximating a courier's way
     _directions: orm.Mapped[list[list[float]] | None] = orm.mapped_column(
         "directions",

@@ -23,36 +23,46 @@ class Order(meta.Base):
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     # Private because no code uses it
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
     )
+
     customer_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
     )
+
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
     )
+
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     cancelled: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
     )
+
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
@@ -64,9 +74,11 @@ class Order(meta.Base):
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     delivery_fee: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -76,29 +88,36 @@ class Order(meta.Base):
     restaurant_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     # Durations are measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it;
     # durations are measured in seconds
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -108,27 +127,34 @@ class Order(meta.Base):
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
+
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
@@ -139,24 +165,30 @@ class Order(meta.Base):
     pickup_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     # The original data logged an issue with the courier's confirmation
     # => `.pickup_at` tends to be late
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
@@ -167,21 +199,26 @@ class Order(meta.Base):
     delivery_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     # The original data logged an issue with the courier's confirmation
     # => `.delivery_at` tends to be late
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
+
     _courier_waited_at_delivery: orm.Mapped[bool | None] = orm.mapped_column(
         "courier_waited_at_delivery",
         sa.Boolean,
@@ -193,9 +230,11 @@ class Order(meta.Base):
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )

@@ -25,9 +25,11 @@ class Grid(meta.Base):
         sa.SmallInteger,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     side_length: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )

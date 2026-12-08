@@ -28,15 +28,19 @@ class Restaurant(meta.Base):
         sa.SmallInteger,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
     )
+
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=45),
     )
+
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,

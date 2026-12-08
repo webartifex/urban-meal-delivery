@@ -25,9 +25,11 @@ class City(meta.Base):
         sa.SmallInteger,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=10),
     )
+
     kml: orm.Mapped[str] = orm.mapped_column(
         sa.UnicodeText,
     )
@@ -37,21 +39,27 @@ class City(meta.Base):
     center_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     center_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     northeast_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     northeast_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     southwest_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     southwest_longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )
+
     initial_zoom: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )

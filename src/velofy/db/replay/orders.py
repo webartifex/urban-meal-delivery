@@ -19,6 +19,7 @@ class ReplayedOrder(meta.Base):
     simulation_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     actual_order_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -28,13 +29,16 @@ class ReplayedOrder(meta.Base):
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
     )
+
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
     )
+
     # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # If an order is cancelled in a simulation,
     # some of the columns below do not apply anymore
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
@@ -47,12 +51,15 @@ class ReplayedOrder(meta.Base):
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     restaurant_ready_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
@@ -62,18 +69,23 @@ class ReplayedOrder(meta.Base):
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
+
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     # The utilization is measured in percent
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
@@ -84,9 +96,11 @@ class ReplayedOrder(meta.Base):
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
@@ -96,6 +110,7 @@ class ReplayedOrder(meta.Base):
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )
+
     delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
     )

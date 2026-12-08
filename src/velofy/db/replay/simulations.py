@@ -21,12 +21,15 @@ class ReplaySimulation(meta.Base):
         sa.Integer,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     strategy: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=100),
     )
+
     # `.run` may be used as random seed
     run: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,

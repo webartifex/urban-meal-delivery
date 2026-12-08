@@ -32,12 +32,15 @@ class Pixel(meta.Base):
         sa.Integer,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     n_x: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
+
     n_y: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )

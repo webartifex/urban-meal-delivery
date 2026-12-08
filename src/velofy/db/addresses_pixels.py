@@ -26,18 +26,21 @@ class AddressPixelAssociation(meta.Base):
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
+
     # `sqlalchemy` copies it from the `.address`
     # => Read-only `.city_id` below
     _city_id: orm.Mapped[int] = orm.mapped_column(
         "city_id",
         sa.SmallInteger,
     )
+
     # `sqlalchemy` copies it from the `.pixel`
     # => Read-only `.grid_id` below
     _grid_id: orm.Mapped[int] = orm.mapped_column(
         "grid_id",
         sa.SmallInteger,
     )
+
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
