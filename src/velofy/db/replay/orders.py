@@ -123,8 +123,8 @@ class ReplayedOrder(meta.Base):
             ondelete="RESTRICT",
         ),
         # The check constraints model some of the assumptions made in the simulations
+        # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
-            # `.scheduled_delivery_at` is set exactly for scheduled orders
             """
             (
                 ad_hoc IS TRUE
@@ -196,9 +196,9 @@ class ReplayedOrder(meta.Base):
             """,
             name="scheduled_orders_not_within_30_minutes",
         ),
+        # Simulated orders must fill in all timing and dispatch columns
+        # => Cancelled orders are exempt as the optimized KPIs exclude them
         sa.CheckConstraint(
-            # Simulated orders must fill in all timing and dispatch columns
-            # => Cancelled orders are exempt as the optimized KPIs exclude them
             """
             cancelled_at IS NOT NULL
             OR
@@ -230,9 +230,9 @@ class ReplayedOrder(meta.Base):
             """,
             name="orders_must_be_either_cancelled_or_fully_simulated",
         ),
+        # Simulations only allow cancellations before the pickup (simplification)
+        # => 685 of 23,487 actual cancellations after pickup count as delivered
         sa.CheckConstraint(
-            # Simulations only allow cancellations before the pickup (simplification)
-            # => 685 of 23,487 actual cancellations after pickup count as delivered
             """
             NOT (  -- Only occurred in 528 of 660,608 orders in the actual data
                 cancelled_at IS NOT NULL
@@ -260,9 +260,9 @@ class ReplayedOrder(meta.Base):
             """,
             name="cancellations_may_only_occur_before_pickup",
         ),
+        # One value models the actual prep duration and buffer together
+        # => Their upper limits of 2700 and 900 add up to 3600
         sa.CheckConstraint(
-            # One value models the actual prep duration and buffer together
-            # => Their upper limits of 2700 and 900 add up to 3600
             """
             0 <= estimated_prep_duration
             AND
@@ -270,15 +270,15 @@ class ReplayedOrder(meta.Base):
             """,
             name="estimated_prep_duration_between_0_and_3600",
         ),
+        # Prep time estimates are still rounded to whole minutes
+        # => Other estimates are unlikely to change the simulation results
         sa.CheckConstraint(
-            # Prep time estimates are still rounded to whole minutes
-            # => Other estimates are unlikely to change the simulation results
             "estimated_prep_duration % 60 = 0",
             name="estimated_prep_duration_must_be_whole_minutes",
         ),
+        # A modeled `.utilization` must be realistic
+        # => It follows from the actual `.capacity` and `.utilization`
         sa.CheckConstraint(
-            # A modeled `.utilization` must be realistic
-            # => It follows from the actual `.capacity` and `.utilization`
             """
             0 <= utilization
             AND
@@ -286,9 +286,9 @@ class ReplayedOrder(meta.Base):
             """,
             name="utilization_between_0_and_100",
         ),
+        # The platform operates from 11 am to 11 pm
+        # => All orders are dispatched between 11 am and midnight
         sa.CheckConstraint(
-            # The platform operates from 11 am to 11 pm
-            # => All orders are dispatched between 11 am and midnight
             """
             NOT (
                 EXTRACT(HOUR FROM restaurant_notified_at) < 11
