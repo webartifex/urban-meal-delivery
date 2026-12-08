@@ -9,6 +9,7 @@ from sqlalchemy import orm
 from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
+from velofy.db import utils
 
 
 class Customer(meta.Base):
@@ -16,14 +17,23 @@ class Customer(meta.Base):
 
     __tablename__ = "customers"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
 
-    # Relationships
+    # == Constraints ==
+
+    __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+    )
+
+    # == Relationships ==
+
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="customer",
@@ -31,6 +41,15 @@ class Customer(meta.Base):
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.id})>"
+
+    # == Properties ==
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `City.map` for the city where the customer is."""
+        return self.orders[0].pickup_address.city.map
+
+    # == Methods ==
 
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the city where the customer is.
@@ -42,11 +61,6 @@ class Customer(meta.Base):
         """
         self.orders[0].pickup_address.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `City.map` for the city where the customer is."""
-        return self.orders[0].pickup_address.city.map
 
     def draw(  # noqa: C901,PLR0912  # pragma: no cover
         self,
@@ -93,16 +107,7 @@ class Customer(meta.Base):
                     .where(db.Order.customer_id == self.id)
                     .where(db.Address.primary_id == address.id),
                 ).scalar_one()
-                if n_orders >= 25:
-                    radius = 20
-                elif n_orders >= 10:
-                    radius = 15
-                elif n_orders >= 5:
-                    radius = 10
-                elif n_orders > 1:
-                    radius = 5
-                else:
-                    radius = 1
+                radius = utils.scale_radius(n_orders, utils.RADII_FOR_FEW_ORDERS)
 
                 address.draw(
                     radius=radius,
@@ -153,16 +158,7 @@ class Customer(meta.Base):
                         .where(db.Order.customer_id == self.id)
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
-                    if n_orders >= 25:
-                        radius = 20
-                    elif n_orders >= 10:
-                        radius = 15
-                    elif n_orders >= 5:
-                        radius = 10
-                    elif n_orders > 1:
-                        radius = 5
-                    else:
-                        radius = 1
+                    radius = utils.scale_radius(n_orders, utils.RADII_FOR_FEW_ORDERS)
 
                     tooltip += f" | n_orders={n_orders}"
 

@@ -25,152 +25,75 @@ class Forecast(meta.Base):
 
     __tablename__ = "forecasts"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     pixel_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     start_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
+
     # The length of a time step is measured in minutes
     time_step: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
+
     # The length of the training horizon is measured in weeks
     train_horizon: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
+
     model: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=20),
-        nullable=False,
     )
+
     # The actual order counts are stored redundantly for convenient retrieval
     # => Nothing keeps them consistent across the `.model`s
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
+
     # `.prediction`s are stored as `float`s with 5 decimals, possibly negative
     # => They are rounded to whole orders on the fly if required
     prediction: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    # The confidence intervals are treated like the `.prediction`s
-    # but are `NULL` if a method does not calculate them
-    low80: orm.Mapped[float | None] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=True,
-    )
-    high80: orm.Mapped[float | None] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=True,
-    )
-    low95: orm.Mapped[float | None] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=True,
-    )
-    high95: orm.Mapped[float | None] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=True,
     )
 
-    # Constraints
+    # -- Confidence intervals --
+
+    # They are treated like the `.prediction`s
+    # but are `NULL` if a method does not calculate them
+
+    low80: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    high80: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    low95: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    high95: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
-        sa.ForeignKeyConstraint(
-            ["pixel_id"],
-            ["pixels.id"],
-            onupdate="RESTRICT",
-            ondelete="RESTRICT",
+        sa.PrimaryKeyConstraint(
+            "id",
         ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    EXTRACT(HOUR FROM start_at) < 11
-                    OR
-                    EXTRACT(HOUR FROM start_at) > 22
-                )
-            """,
-            name="start_at_must_be_within_operating_hours",
-        ),
-        sa.CheckConstraint(
-            "CAST(EXTRACT(MINUTES FROM start_at) AS INTEGER) % 15 = 0",
-            name="start_at_minutes_must_be_quarters_of_the_hour",
-        ),
-        sa.CheckConstraint(
-            "EXTRACT(SECONDS FROM start_at) = 0",
-            name="start_at_allows_no_seconds",
-        ),
-        sa.CheckConstraint(
-            "CAST(EXTRACT(MICROSECONDS FROM start_at) AS INTEGER) % 1000000 = 0",
-            name="start_at_allows_no_microseconds",
-        ),
-        sa.CheckConstraint("time_step > 0", name="time_step_must_be_positive"),
-        sa.CheckConstraint(
-            "train_horizon > 0",
-            name="training_horizon_must_be_positive",
-        ),
-        sa.CheckConstraint("actual >= 0", name="actuals_must_be_non_negative"),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    low80 IS NULL AND high80 IS NOT NULL
-                    OR
-                    low80 IS NOT NULL AND high80 IS NULL
-                    OR
-                    low95 IS NULL AND high95 IS NOT NULL
-                    OR
-                    low95 IS NOT NULL AND high95 IS NULL
-               )
-            """,
-            name="ci_upper_and_lower_bounds",
-        ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    prediction < low80
-                    OR
-                    prediction < low95
-                    OR
-                    prediction > high80
-                    OR
-                    prediction > high95
-                )
-            """,
-            name="prediction_must_be_within_ci",
-        ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    low80 > high80
-                    OR
-                    low95 > high95
-                )
-            """,
-            name="ci_upper_bound_greater_than_lower_bound",
-        ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    low80 < low95
-                    OR
-                    high80 > high95
-                )
-            """,
-            name="ci95_must_be_wider_than_ci80",
-        ),
+        # -- Unique constraints --
         # There can be only one prediction per forecasting setting
         sa.UniqueConstraint(
             "pixel_id",
@@ -179,9 +102,123 @@ class Forecast(meta.Base):
             "train_horizon",
             "model",
         ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
+        sa.ForeignKeyConstraint(
+            ["pixel_id"],
+            ["pixels.id"],
+            onupdate="RESTRICT",
+            ondelete="RESTRICT",
+        ),
+        # -- Check constraints --
+        sa.CheckConstraint(
+            """
+            NOT (
+                EXTRACT(HOUR FROM start_at) < 11
+                OR
+                22 < EXTRACT(HOUR FROM start_at)
+            )
+            """,
+            name="start_at_must_be_within_operating_hours",
+        ),
+        sa.CheckConstraint(
+            "EXTRACT(MINUTE FROM start_at)::INTEGER % 15 = 0",
+            name="start_at_minutes_must_be_quarters_of_the_hour",
+        ),
+        sa.CheckConstraint(
+            "EXTRACT(SECOND FROM start_at) = 0",
+            name="start_at_allows_no_seconds",
+        ),
+        sa.CheckConstraint(
+            "EXTRACT(MICROSECONDS FROM start_at)::INTEGER % 1000000 = 0",
+            name="start_at_allows_no_microseconds",
+        ),
+        sa.CheckConstraint(
+            "0 < time_step",
+            name="time_step_must_be_positive",
+        ),
+        sa.CheckConstraint(
+            "0 < train_horizon",
+            name="training_horizon_must_be_positive",
+        ),
+        sa.CheckConstraint(
+            "0 <= actual",
+            name="actuals_must_be_non_negative",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                (
+                    low80 IS NULL
+                    AND
+                    high80 IS NOT NULL
+                )
+                OR
+                (
+                    low80 IS NOT NULL
+                    AND
+                    high80 IS NULL
+                )
+                OR
+                (
+                    low95 IS NULL
+                    AND
+                    high95 IS NOT NULL
+                )
+                OR
+                (
+                    low95 IS NOT NULL
+                    AND
+                    high95 IS NULL
+                )
+            )
+            """,
+            name="ci_upper_and_lower_bounds",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                prediction < low80
+                OR
+                prediction < low95
+                OR
+                high80 < prediction
+                OR
+                high95 < prediction
+            )
+            """,
+            name="prediction_must_be_within_ci",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                high80 < low80
+                OR
+                high95 < low95
+            )
+            """,
+            name="ci_lower_bound_not_above_upper_bound",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                low80 < low95
+                OR
+                high95 < high80
+            )
+            """,
+            name="ci95_not_narrower_than_ci80",
+        ),
+        # -- Indexes --
+        sa.Index(
+            "ix_forecasts_on_pixel_id",
+            "pixel_id",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     pixel: orm.Mapped[db.Pixel] = orm.relationship(
         "Pixel",
         back_populates="forecasts",
@@ -192,6 +229,8 @@ class Forecast(meta.Base):
         return (
             f"<{cls}: {self.prediction} for pixel #{self.pixel_id} at {self.start_at}>"
         )
+
+    # == Methods ==
 
     @classmethod
     def from_dataframe(

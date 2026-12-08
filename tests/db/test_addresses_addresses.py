@@ -73,7 +73,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_first_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_first_address",
         ):
             db_session.execute(stmt)
 
@@ -87,7 +87,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_second_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_second_address",
         ):
             db_session.execute(stmt)
 
@@ -108,7 +108,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="fk_addresses_addresses_to_addresses_via_first_address",  # shortened
+            match="fk_addresses_addresses_to_addresses_via_first_address",
         ):
             db_session.execute(stmt)
 
@@ -157,7 +157,7 @@ class TestConstraints:
 
     def test_air_distance_too_large(self, db_session, path):
         """Insert an instance with invalid data."""
-        path.air_distance = 20_000
+        path.air_distance = 20_001
         path.bicycle_distance = 21_000
         db_session.add(path)
 
@@ -166,7 +166,7 @@ class TestConstraints:
 
     def test_bicycle_distance_too_large(self, db_session, path):
         """Insert an instance with invalid data."""
-        path.bicycle_distance = 25_000
+        path.bicycle_distance = 25_001
         db_session.add(path)
 
         with pytest.raises(sa_exc.IntegrityError, match="realistic_bicycle_distance"):

@@ -138,7 +138,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -152,7 +152,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -171,7 +171,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -190,7 +190,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -230,7 +230,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -259,7 +259,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_must_be_at_quart",  # constraint name too long
+            match="scheduled_orders_at_quarters_of_an_hour",
         ):
             db_session.commit()
 
@@ -289,7 +289,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_must_be_at_quart",  # constraint name too long
+            match="scheduled_orders_at_quarters_of_an_hour",
         ):
             db_session.commit()
 
@@ -350,7 +350,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="either_cancelled_o",  # constraint name too long
+            match="cancelled_or_fully_simulated",
         ):
             db_session.commit()
 
@@ -414,7 +414,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="cancellations_may_only_occur_befo",  # constraint name too long
+            match="cancellations_only_before_pickup",
         ):
             db_session.commit()
 
@@ -431,7 +431,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="between_0",  # constraint name too long
+            match="estimated_prep_duration_from_0_to_3600",
         ):
             db_session.commit()
 
@@ -448,7 +448,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="must_be_w",  # constraint name too long
+            match="estimated_prep_duration_in_whole_minutes",
         ):
             db_session.commit()
 
@@ -460,31 +460,40 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="between_0_and_100",
+            match="utilization_from_0_to_100",
         ):
             db_session.commit()
 
     @pytest.mark.parametrize("column", ["restaurant_notified_at", "dispatch_at"])
     @pytest.mark.parametrize("hour", [0, 10])
-    def test_order_dispatched_in_non_business_hour(
+    def test_order_dispatched_in_non_operating_hour(
         self,
         db_session,
-        replayed_order,
+        make_replay_order,
         column,
         hour,
     ):
         """Insert an instance with invalid data."""
-        orig_timestamp = getattr(replayed_order, column)
-        new_timestamp = orig_timestamp.replace(hour=hour)
+        # Ad-hoc orders placed before 11 am would trigger another check
+        # => Use a scheduled order with all timestamps set explicitly
+        timestamps = {
+            "restaurant_notified_at": dt.datetime(*test_config.DATE, 11, 0),
+            "dispatch_at": dt.datetime(*test_config.DATE, 11, 0),
+        } | {column: dt.datetime(*test_config.DATE, hour, 1)}
+        replay_pre_order = make_replay_order(
+            scheduled=True,
+            placed_at=dt.datetime(*test_config.DATE, hour, 0),
+            scheduled_delivery_at=dt.datetime(*test_config.DATE, 12, 0),
+            restaurant_ready_at=dt.datetime(*test_config.DATE, 11, 30),
+            first_estimated_delivery_at=dt.datetime(*test_config.DATE, 12, 0),
+            **timestamps,
+        )
 
-        replayed_order.placed_at = new_timestamp - dt.timedelta(minutes=1)
-        setattr(replayed_order, column, new_timestamp)
-
-        db_session.add(replayed_order)
+        db_session.add(replay_pre_order)
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="business_hours",
+            match="orders_dispatched_in_operating_hours",
         ):
             db_session.commit()
 

@@ -14,114 +14,116 @@ class ReplayedOrder(meta.Base):
 
     __tablename__ = "replayed_orders"
 
-    # Generic columns
+    # == Columns ==
+
     simulation_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
-    )
-    actual_order_id: orm.Mapped[int] = orm.mapped_column(
-        sa.Integer,
-        primary_key=True,
     )
 
-    # `Order`-type related columns
+    actual_order_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+    )
+
     # `.ad_hoc` is part of a `ForeignKeyConstraint`
     # => The type (i.e., ad-hoc or scheduled) matches the `.actual` order's
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
     )
+
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
+
     # Depending on `.ad_hoc`, `.scheduled_delivery_at` is either filled in or not
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     # If an order is cancelled in a simulation,
     # some of the columns below do not apply anymore
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
-    # Restaurant-related columns
-    # Durations are measured in seconds
+    # -- Restaurant --
+
+    # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
-    )
-    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
-    )
-    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
-    )
-    restaurant_ready_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
     )
 
-    # Dispatch-related columns
+    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    restaurant_ready_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    # -- Dispatch --
+
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
-        index=True,
     )
+
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     # The utilization is measured in percent
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
     )
 
-    # Pickup-related columns
+    # -- Pickup --
+
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
 
-    # Delivery-related columns
+    # -- Delivery --
+
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
-    )
-    delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
     )
 
-    # Constraints
+    delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "simulation_id",
+            "actual_order_id",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["simulation_id"],
             ["replay_simulations.id"],
@@ -140,173 +142,184 @@ class ReplayedOrder(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # The check constraints model some of the assumptions made in the simulations
+        # -- Check constraints --
+        # They model some of the assumptions made in the simulations
+        #
+        # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
-            # `.scheduled_delivery_at` is set exactly for scheduled orders
             """
-                (
-                    ad_hoc IS TRUE
-                    AND
-                    scheduled_delivery_at IS NULL
-                )
-                OR
-                (
-                    ad_hoc IS FALSE
-                    AND
-                    scheduled_delivery_at IS NOT NULL
-                )
+            (
+                ad_hoc IS TRUE
+                AND
+                scheduled_delivery_at IS NULL
+            )
+            OR
+            (
+                ad_hoc IS FALSE
+                AND
+                scheduled_delivery_at IS NOT NULL
+            )
             """,
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS TRUE
-                    AND (
-                        EXTRACT(HOUR FROM placed_at) < 11
-                        OR
-                        EXTRACT(HOUR FROM placed_at) > 22
-                    )
-                )
-            """,
-            name="ad_hoc_orders_within_business_hours",
-        ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    ad_hoc IS FALSE
-                    AND (
-                        (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
-                            AND
-                            NOT (
-                                EXTRACT(HOUR FROM scheduled_delivery_at) = 11
-                                AND
-                                EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
-                            )
-                        )
-                        OR
-                        EXTRACT(HOUR FROM scheduled_delivery_at) > 22
-                    )
-                )
-            """,
-            name="scheduled_orders_within_business_hours",
-        ),
-        sa.CheckConstraint(
-            """
-                (
-                    EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
-                    % 15 = 0
-                )
+            NOT (
+                ad_hoc IS TRUE
                 AND
                 (
-                    EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
-                    = 0
+                    EXTRACT(HOUR FROM placed_at) < 11
+                    OR
+                    22 < EXTRACT(HOUR FROM placed_at)
                 )
+            )
             """,
-            name="scheduled_orders_must_be_at_quarters_of_an_hour",
+            name="ad_hoc_orders_within_operating_hours",
+        ),
+        # The first scheduled delivery is at 11:45 and the last one before 23:00
+        sa.CheckConstraint(
+            """
+            NOT (
+                ad_hoc IS FALSE
+                AND
+                (
+                    (
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        AND
+                        NOT (
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
+                            AND
+                            EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
+                        )
+                    )
+                    OR
+                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
+                )
+            )
+            """,
+            name="scheduled_orders_within_operating_hours",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
-                )
+            (
+                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER % 15 = 0
+            )
+            AND
+            (
+                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER = 0
+            )
+            """,
+            name="scheduled_orders_at_quarters_of_an_hour",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+            )
             """,
             name="scheduled_orders_not_within_30_minutes",
         ),
+        # Simulated orders must fill in all timing and dispatch columns
+        # => Cancelled orders are exempt as the optimized KPIs exclude them
         sa.CheckConstraint(
-            # Simulated orders must fill in all timing and dispatch columns
-            # => Cancelled orders are exempt as the optimized KPIs exclude them
             """
+            cancelled_at IS NOT NULL
+            OR
+            (
+                restaurant_notified_at IS NOT NULL
+                AND
+                restaurant_confirmed_at IS NOT NULL
+                AND
+                restaurant_ready_at IS NOT NULL
+                AND
+                dispatch_at IS NOT NULL
+                AND
+                courier_id IS NOT NULL
+                AND
+                courier_notified_at IS NOT NULL
+                AND
+                courier_accepted_at IS NOT NULL
+                AND
+                reached_pickup_at IS NOT NULL
+                AND
+                pickup_at IS NOT NULL
+                AND
+                left_pickup_at IS NOT NULL
+                AND
+                reached_delivery_at IS NOT NULL
+                AND
+                delivery_at IS NOT NULL
+            )
+            """,
+            name="cancelled_or_fully_simulated",
+        ),
+        # Simulations only allow cancellations before the pickup (simplification)
+        # => 685 of 23,487 actual cancellations after pickup count as delivered
+        sa.CheckConstraint(
+            """
+            NOT (  -- Only occurred in 528 of 660,608 orders in the actual data
                 cancelled_at IS NOT NULL
-                OR
-                (
-                    restaurant_notified_at IS NOT NULL
-                    AND
-                    restaurant_confirmed_at IS NOT NULL
-                    AND
-                    restaurant_ready_at IS NOT NULL
-                    AND
-                    dispatch_at IS NOT NULL
-                    AND
-                    courier_id IS NOT NULL
-                    AND
-                    courier_notified_at IS NOT NULL
-                    AND
-                    courier_accepted_at IS NOT NULL
-                    AND
-                    reached_pickup_at IS NOT NULL
-                    AND
-                    pickup_at IS NOT NULL
-                    AND
-                    left_pickup_at IS NOT NULL
-                    AND
-                    reached_delivery_at IS NOT NULL
-                    AND
-                    delivery_at IS NOT NULL
-                )
+                AND
+                pickup_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Only occurred in 176 of 660,608 orders in the actual data
+                cancelled_at IS NOT NULL
+                AND
+                left_pickup_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Never occurred in the actual data
+                cancelled_at IS NOT NULL
+                AND
+                reached_delivery_at IS NOT NULL
+            )
+            AND
+            NOT (  -- Never occurred in the actual data
+                cancelled_at IS NOT NULL
+                AND
+                delivery_at IS NOT NULL
+            )
             """,
-            name="orders_must_be_either_cancelled_or_fully_simulated",
+            name="cancellations_only_before_pickup",
         ),
+        # One value models the actual prep duration and buffer together
+        # => Their upper limits of 2700 and 900 add up to 3600
         sa.CheckConstraint(
-            # Simulations only allow cancellations before the pickup (simplification)
-            # => 685 of 23,487 actual cancellations after pickup count as delivered
             """
-                NOT (  -- Only occurred in 528 of 660,608 orders in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    pickup_at IS NOT NULL
-                )
-                AND
-                NOT (  -- Only occurred in 176 of 660,608 orders in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    left_pickup_at IS NOT NULL
-                )
-                AND
-                NOT (  -- Never occurred in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    reached_delivery_at IS NOT NULL
-                )
-                AND
-                NOT (  -- Never occurred in the actual data.
-                    cancelled_at IS NOT NULL
-                    AND
-                    delivery_at IS NOT NULL
-                )
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 3600
             """,
-            name="cancellations_may_only_occur_before_pickup",
+            name="estimated_prep_duration_from_0_to_3600",
         ),
+        # Prep time estimates are still rounded to whole minutes
+        # => Other estimates are unlikely to change the simulation results
         sa.CheckConstraint(
-            # One value models the actual prep duration and buffer together
-            # => Their upper limits of 2700 and 900 add up to 3600
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 3600",
-            name="estimated_prep_duration_between_0_and_3600",
-        ),
-        sa.CheckConstraint(
-            # Prep time estimates are still rounded to whole minutes
-            # => Other estimates are unlikely to change the simulation results
             "estimated_prep_duration % 60 = 0",
-            name="estimated_prep_duration_must_be_whole_minutes",
+            name="estimated_prep_duration_in_whole_minutes",
         ),
+        # A modeled `.utilization` must be realistic
+        # => It follows from the actual `.capacity` and `.utilization`
         sa.CheckConstraint(
-            # A modeled `.utilization` must be realistic
-            # => It follows from the actual `.capacity` and `.utilization`
-            "0 <= utilization AND utilization <= 100",
-            name="utilization_between_0_and_100",
-        ),
-        sa.CheckConstraint(
-            # The platform operates from 11 am to 11 pm
-            # => All orders are dispatched between 11 am and midnight
             """
-                NOT (
-                    EXTRACT(HOUR FROM restaurant_notified_at) < 11
-                    OR
-                    EXTRACT(HOUR FROM dispatch_at) < 11
-                )
+            0 <= utilization
+            AND
+            utilization <= 100
             """,
-            name="orders_dispatched_in_business_hours",
+            name="utilization_from_0_to_100",
+        ),
+        # The platform operates from 11 am to 11 pm
+        # => All orders are dispatched between 11 am and midnight
+        sa.CheckConstraint(
+            """
+            NOT (
+                EXTRACT(HOUR FROM restaurant_notified_at) < 11
+                OR
+                EXTRACT(HOUR FROM dispatch_at) < 11
+            )
+            """,
+            name="orders_dispatched_in_operating_hours",
         ),
         *(
             # The timestamps must be in the same order as in `Order`, extended by
@@ -331,13 +344,13 @@ class ReplayedOrder(meta.Base):
                     "placed_at < left_pickup_at",
                     "placed_at < reached_delivery_at",
                     "placed_at < delivery_at",
-                    "cancelled_at > restaurant_notified_at",
-                    "cancelled_at > restaurant_confirmed_at",
-                    "cancelled_at > restaurant_ready_at",
-                    "cancelled_at > dispatch_at",
-                    "cancelled_at > courier_notified_at",
-                    "cancelled_at > courier_accepted_at",
-                    "cancelled_at > reached_pickup_at",
+                    "restaurant_notified_at < cancelled_at",
+                    "restaurant_confirmed_at < cancelled_at",
+                    "restaurant_ready_at < cancelled_at",
+                    "dispatch_at < cancelled_at",
+                    "courier_notified_at < cancelled_at",
+                    "courier_accepted_at < cancelled_at",
+                    "reached_pickup_at < cancelled_at",
                     "restaurant_notified_at < restaurant_confirmed_at",
                     "restaurant_notified_at < restaurant_ready_at",
                     "restaurant_notified_at < pickup_at",
@@ -376,17 +389,26 @@ class ReplayedOrder(meta.Base):
                 ),
             )
         ),
+        # -- Indexes --
+        sa.Index(
+            "ix_replayed_orders_on_courier_id",
+            "courier_id",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     simulation: orm.Mapped[db.ReplaySimulation] = orm.relationship(
         "ReplaySimulation",
         back_populates="orders",
     )
+
     actual: orm.Mapped[db.Order] = orm.relationship(
         "Order",
         back_populates="replays",
     )
+
     # No `back_populates` => `Courier.orders` holds only actual `Order`s
     courier: orm.Mapped[db.Courier | None] = orm.relationship(
         "Courier",
@@ -395,7 +417,7 @@ class ReplayedOrder(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.actual_order_id})>"
 
-    # Convenience properties
+    # == Properties ==
 
     @property
     def customer(self) -> db.Customer:

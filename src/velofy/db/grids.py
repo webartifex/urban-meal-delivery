@@ -19,43 +19,56 @@ class Grid(meta.Base):
 
     __tablename__ = "grids"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
-    )
-    side_length: orm.Mapped[int] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=False,
     )
 
-    # Constraints
+    side_length: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+        # -- Unique constraints --
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => A `Grid` only holds `Address`es of its own `.city`
+        sa.UniqueConstraint(
+            "id",
+            "city_id",
+        ),
+        # A `.city` has at most one `Grid` per `.side_length`
+        sa.UniqueConstraint(
+            "city_id",
+            "side_length",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["city_id"],
             ["cities.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # A `.city` has at most one `Grid` per `.side_length`
-        sa.UniqueConstraint("city_id", "side_length"),
-        # The foreign key in `AddressPixelAssociation` refers to this pair
-        # => A `Grid` only holds `Address`es of its own `.city`
-        sa.UniqueConstraint("id", "city_id"),
     )
 
-    # Relationships
+    # == Relationships ==
+
     city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="grids",
     )
+
     pixels: orm.Mapped[list[db.Pixel]] = orm.relationship(
         "Pixel",
         back_populates="grid",
@@ -64,10 +77,19 @@ class Grid(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}: {self.pixel_area} sqr. km>"
 
+    # == Properties ==
+
     @property
     def pixel_area(self) -> float:
         """The area of a `Pixel` on the grid in square kilometers."""
         return round((self.side_length**2) / 1_000_000, 1)
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.city.map`."""
+        return self.city.map
+
+    # == Methods ==
 
     @classmethod
     def gridify(cls, city: db.City, side_length: int) -> t.Self:
@@ -123,11 +145,8 @@ class Grid(meta.Base):
 
             pixel = pixels[(n_x, n_y)]
 
-            # Only appending to `.addresses`
-            # cascades the `assoc`iation into the `session`
-            # => Passing `pixel=pixel` as well would add it to `.addresses` twice
-            assoc = db.AddressPixelAssociation(address=address)
-            pixel.addresses.append(assoc)
+            # The proxy creates the `AddressPixelAssociation`
+            pixel.addresses.append(address)
 
         return grid
 
@@ -141,11 +160,6 @@ class Grid(meta.Base):
         """
         self.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.city.map`."""
-        return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw all `Pixel`s in the grid.

@@ -19,60 +19,71 @@ class City(meta.Base):
 
     __tablename__ = "cities"
 
-    # Generic columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=10),
-        nullable=False,
     )
+
     kml: orm.Mapped[str] = orm.mapped_column(
         sa.UnicodeText,
-        nullable=False,
     )
 
-    # Google Maps related columns
+    # -- Viewport --
+
     center_latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    center_longitude: orm.Mapped[float] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    northeast_latitude: orm.Mapped[float] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    northeast_longitude: orm.Mapped[float] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    southwest_latitude: orm.Mapped[float] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    southwest_longitude: orm.Mapped[float] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=False,
-    )
-    initial_zoom: orm.Mapped[int] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=False,
     )
 
-    # Relationships
+    center_longitude: orm.Mapped[float] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    northeast_latitude: orm.Mapped[float] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    northeast_longitude: orm.Mapped[float] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    southwest_latitude: orm.Mapped[float] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    southwest_longitude: orm.Mapped[float] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    initial_zoom: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    # == Constraints ==
+
+    __table_args__ = (
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+    )
+
+    # == Relationships ==
+
     addresses: orm.Mapped[list[db.Address]] = orm.relationship(
         "Address",
         back_populates="city",
     )
+
     grids: orm.Mapped[list[db.Grid]] = orm.relationship(
         "Grid",
         back_populates="city",
     )
+
     replays: orm.Mapped[list[db.ReplaySimulation]] = orm.relationship(
         "ReplaySimulation",
         back_populates="city",
@@ -80,6 +91,8 @@ class City(meta.Base):
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.name})>"
+
+    # == Properties ==
 
     @functools.cached_property
     def center(self) -> utils.Location:
@@ -121,18 +134,6 @@ class City(meta.Base):
         """
         return self.northeast.northing - self.southwest.northing
 
-    def clear_map(self) -> t.Self:  # pragma: no cover
-        """Discard the `.map` such that the next access creates a new one.
-
-        Returns:
-            self: enabling method chaining
-        """
-        # `cached_property` keeps its value in the instance's `__dict__`
-        # => Removing it resets the cache
-        vars(self).pop("map", None)
-
-        return self
-
     @functools.cached_property  # pragma: no cover
     def map(self) -> folium.Map:
         """A `folium.Map` aligned with the city's viewport.
@@ -144,6 +145,20 @@ class City(meta.Base):
             location=[self.center_latitude, self.center_longitude],
             zoom_start=self.initial_zoom,
         )
+
+    # == Methods ==
+
+    def clear_map(self) -> t.Self:  # pragma: no cover
+        """Discard the `.map` such that the next access creates a new one.
+
+        Returns:
+            self: enabling method chaining
+        """
+        # `cached_property` keeps its value in the instance's `__dict__`
+        # => Removing it resets the cache
+        vars(self).pop("map", None)
+
+        return self
 
     def draw_restaurants(  # pragma: no cover
         self,
@@ -192,16 +207,7 @@ class City(meta.Base):
                     .join(db.Address, db.Order.pickup_address_id == db.Address.id)
                     .where(db.Address.primary_id == address.id),
                 ).scalar_one()
-                if n_orders >= 1000:
-                    radius = 20
-                elif n_orders >= 500:
-                    radius = 15
-                elif n_orders >= 100:
-                    radius = 10
-                elif n_orders >= 10:
-                    radius = 5
-                else:
-                    radius = 1
+                radius = utils.scale_radius(n_orders, utils.RADII_FOR_MANY_ORDERS)
 
                 tooltip += f" | n_orders={n_orders}"
 

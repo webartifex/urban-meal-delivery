@@ -8,6 +8,7 @@ import folium
 import sqlalchemy as sa
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
+from sqlalchemy.ext import associationproxy as sa_assoc
 from sqlalchemy.ext import hybrid as sa_hybrid
 
 from velofy import config as pkg_config
@@ -21,63 +22,70 @@ class Address(meta.Base):
 
     __tablename__ = "addresses"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     # Duplicate entries of a place point to the earliest one (see `.is_primary`)
     primary_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
+
     place_id: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=120),
-        nullable=False,
-        index=True,
     )
+
     latitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
+
     longitude: orm.Mapped[float] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
-        nullable=False,
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
-        index=True,
     )
+
     city_name: orm.Mapped[str] = orm.mapped_column(
         "city",  # because `.city` is the relationship to `City`
         sa.Unicode(length=25),
-        nullable=False,
-    )
-    zip_code: orm.Mapped[int] = orm.mapped_column(
-        sa.Integer,
-        nullable=False,
-        index=True,
-    )
-    street: orm.Mapped[str] = orm.mapped_column(
-        sa.Unicode(length=80),
-        nullable=False,
-    )
-    floor: orm.Mapped[int | None] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=True,
     )
 
-    # Constraints
+    zip_code: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+    )
+
+    street: orm.Mapped[str] = orm.mapped_column(
+        sa.Unicode(length=80),
+    )
+
+    floor: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+        # -- Unique constraints --
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => An `Address` can only be in `Pixel`s of its own `.city`
+        sa.UniqueConstraint(
+            "id",
+            "city_id",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["primary_id"],
             ["addresses.id"],
@@ -90,51 +98,105 @@ class Address(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
-            "-90 <= latitude AND latitude <= 90",
+            """
+            -90 <= latitude
+            AND
+            latitude <= 90
+            """,
             name="latitude_between_90_degrees",
         ),
         sa.CheckConstraint(
-            "-180 <= longitude AND longitude <= 180",
+            """
+            -180 <= longitude
+            AND
+            longitude <= 180
+            """,
             name="longitude_between_180_degrees",
         ),
-        # The foreign key in `AddressPixelAssociation` refers to this pair
-        # => An `Address` can only be in `Pixel`s of its own `.city`
-        sa.UniqueConstraint("id", "city_id"),
         # Covers the zip codes of the target cities Bordeaux, Lyon, and Paris
         sa.CheckConstraint(
-            "30000 <= zip_code AND zip_code <= 99999",
+            """
+            30000 <= zip_code
+            AND
+            zip_code <= 99999
+            """,
             name="valid_zip_code",
         ),
-        sa.CheckConstraint("0 <= floor AND floor <= 40", name="realistic_floor"),
+        sa.CheckConstraint(
+            """
+            0 <= floor
+            AND
+            floor <= 40
+            """,
+            name="realistic_floor",
+        ),
+        # -- Indexes --
+        sa.Index(
+            "ix_addresses_on_primary_id",
+            "primary_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_addresses_on_place_id",
+            "place_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_addresses_on_city_id",
+            "city_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_addresses_on_zip_code",
+            "zip_code",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     city: orm.Mapped[db.City] = orm.relationship(
         "City",
         back_populates="addresses",
     )
+
     restaurants: orm.Mapped[list[db.Restaurant]] = orm.relationship(
         "Restaurant",
         back_populates="address",
     )
+
     orders_picked_up: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="pickup_address",
         foreign_keys="[Order.pickup_address_id]",
     )
+
     orders_delivered: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="delivery_address",
         foreign_keys="[Order.delivery_address_id]",
     )
-    pixels: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
-        "AddressPixelAssociation",
-        back_populates="address",
+
+    address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
+        orm.relationship(
+            "AddressPixelAssociation",
+            back_populates="address",
+        )
+    )
+
+    # Shortcut through the `.address_pixel_associations` to the `Pixel`s
+    pixels: sa_assoc.AssociationProxy[list[db.Pixel]] = sa_assoc.association_proxy(
+        "address_pixel_associations",
+        "pixel",
+        creator=lambda pixel: db.AddressPixelAssociation(pixel=pixel),
     )
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.street} in {self.city_name})>"
+
+    # == Properties ==
 
     @sa_hybrid.hybrid_property
     def is_primary(self) -> bool:
@@ -181,6 +243,13 @@ class Address(meta.Base):
         """
         return self.location.y
 
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.city.map`."""
+        return self.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.city`.
 
@@ -191,11 +260,6 @@ class Address(meta.Base):
         """
         self.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.city.map`."""
-        return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw the address on the `.city.map`.

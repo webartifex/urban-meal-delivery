@@ -12,7 +12,7 @@ def show_version(
     value: bool,  # noqa: FBT001
 ) -> None:
     """Show the package's version."""
-    # Without --version / -V or during shell completion (= `resilient_parsing`),
+    # Without "--version" or "-V" or during shell completion (= `resilient_parsing`),
     # continue with the command
     if not value or ctx.resilient_parsing:
         return

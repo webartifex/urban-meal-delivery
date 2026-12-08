@@ -7,6 +7,7 @@ import folium
 import sqlalchemy as sa
 import utm
 from sqlalchemy import orm
+from sqlalchemy.ext import associationproxy as sa_assoc
 
 from velofy import config as pkg_config
 from velofy import db
@@ -25,56 +26,100 @@ class Pixel(meta.Base):
 
     __tablename__ = "pixels"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=True,  # because `velofy` creates the rows
     )
+
     grid_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
-        index=True,
-    )
-    n_x: orm.Mapped[int] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=False,
-        index=True,
-    )
-    n_y: orm.Mapped[int] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=False,
-        index=True,
     )
 
-    # Constraints
+    n_x: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    n_y: orm.Mapped[int] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+        # -- Unique constraints --
+        # The foreign key in `AddressPixelAssociation` refers to this pair
+        # => Its `.grid_id` always matches the `Pixel`'s `.grid`
+        sa.UniqueConstraint(
+            "id",
+            "grid_id",
+        ),
+        # A `.grid` has at most one `Pixel` per `.n_x`-`.n_y` coordinate
+        sa.UniqueConstraint(
+            "grid_id",
+            "n_x",
+            "n_y",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["grid_id"],
             ["grids.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        sa.CheckConstraint("0 <= n_x", name="n_x_is_positive"),
-        sa.CheckConstraint("0 <= n_y", name="n_y_is_positive"),
-        # The foreign key in `AddressPixelAssociation` refers to this pair
-        # => Its `.grid_id` always matches the `Pixel`'s `.grid`
-        sa.UniqueConstraint("id", "grid_id"),
-        # A `.grid` has at most one `Pixel` per `.n_x`-`.n_y` coordinate
-        sa.UniqueConstraint("grid_id", "n_x", "n_y"),
+        # -- Check constraints --
+        sa.CheckConstraint(
+            "0 <= n_x",
+            name="n_x_is_non_negative",
+        ),
+        sa.CheckConstraint(
+            "0 <= n_y",
+            name="n_y_is_non_negative",
+        ),
+        # -- Indexes --
+        sa.Index(
+            "ix_pixels_on_grid_id",
+            "grid_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_pixels_on_n_x",
+            "n_x",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_pixels_on_n_y",
+            "n_y",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     grid: orm.Mapped[db.Grid] = orm.relationship(
         "Grid",
         back_populates="pixels",
     )
-    addresses: orm.Mapped[list[db.AddressPixelAssociation]] = orm.relationship(
-        "AddressPixelAssociation",
-        back_populates="pixel",
+
+    address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
+        orm.relationship(
+            "AddressPixelAssociation",
+            back_populates="pixel",
+        )
     )
+
+    # Shortcut through the `.address_pixel_associations` to the `Address`es
+    addresses: sa_assoc.AssociationProxy[list[db.Address]] = sa_assoc.association_proxy(
+        "address_pixel_associations",
+        "address",
+        creator=lambda address: db.AddressPixelAssociation(address=address),
+    )
+
     forecasts: orm.Mapped[list[db.Forecast]] = orm.relationship(
         "Forecast",
         back_populates="pixel",
@@ -83,7 +128,7 @@ class Pixel(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}: ({self.n_x}|{self.n_y})>"
 
-    # Convenience properties
+    # == Properties ==
 
     @property
     def side_length(self) -> int:
@@ -154,6 +199,13 @@ class Pixel(meta.Base):
             ).all(),
         )
 
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.grid.city.map`."""
+        return self.grid.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.grid.city`.
 
@@ -164,11 +216,6 @@ class Pixel(meta.Base):
         """
         self.grid.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.grid.city.map`."""
-        return self.grid.city.map
 
     def draw(  # pragma: no cover
         self,
@@ -248,16 +295,7 @@ class Pixel(meta.Base):
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
                     # ... and size the dot on the `.map` accordingly
-                    if n_orders >= 1000:
-                        radius = 20
-                    elif n_orders >= 500:
-                        radius = 15
-                    elif n_orders >= 100:
-                        radius = 10
-                    elif n_orders >= 10:
-                        radius = 5
-                    else:
-                        radius = 1
+                    radius = utils.scale_radius(n_orders, utils.RADII_FOR_MANY_ORDERS)
 
                     tooltip += f" | n_orders={n_orders}"
 

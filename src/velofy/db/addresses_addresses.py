@@ -1,4 +1,4 @@
-"""Model for the `Path` relationship between two `Address`es."""
+"""Provide the ORM's `Path` model."""
 
 import functools
 import itertools
@@ -24,7 +24,7 @@ class Path(meta.Base):
     Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
 
-    As the couriers are on bicycles, we model the paths as
+    As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
 
     Implements an association pattern between `Address` and `Address`.
@@ -35,44 +35,50 @@ class Path(meta.Base):
 
     __tablename__ = "addresses_addresses"
 
-    # Columns
+    # == Columns ==
+
     first_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
+
     second_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
+
     city_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
-    # Distances are measured in meters
+
+    # The distance is measured in meters
     air_distance: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
     )
+
+    # The distance is measured in meters
     bicycle_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
     )
+
     # The duration is measured in seconds
     bicycle_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
     )
+
     # An array of latitude-longitude pairs approximating a courier's way
     _directions: orm.Mapped[list[list[float]] | None] = orm.mapped_column(
         "directions",
         psql.JSON,
-        nullable=True,
     )
 
-    # Constraints
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "first_address_id",
+            "second_address_id",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         #
         # The two `Address`es must be in the same `.city`
         sa.ForeignKeyConstraint(
@@ -80,48 +86,88 @@ class Path(meta.Base):
             ["addresses.id", "addresses.city_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
+            name="fk_addresses_addresses_to_addresses_via_first_address",
         ),
         sa.ForeignKeyConstraint(
             ["second_address_id", "city_id"],
             ["addresses.id", "addresses.city_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
+            name="fk_addresses_addresses_to_addresses_via_second_address",
         ),
-        # Each `Address`-`Address` pair only has one distance
-        sa.UniqueConstraint("first_address_id", "second_address_id"),
+        # -- Check constraints --
         sa.CheckConstraint(
             "first_address_id < second_address_id",
             name="distances_are_symmetric_for_bicycles",
         ),
         sa.CheckConstraint(
-            "0 <= air_distance AND air_distance < 20000",
+            """
+            0 <= air_distance
+            AND
+            air_distance <= 20000
+            """,
             name="realistic_air_distance",
-        ),
-        # No lower bound needed => `air_distance_is_shortest` implies it
-        sa.CheckConstraint(
-            "bicycle_distance < 25000",
-            name="realistic_bicycle_distance",
         ),
         sa.CheckConstraint(
             "air_distance <= bicycle_distance",
             name="air_distance_is_shortest",
         ),
+        # No lower bound needed => `air_distance_is_shortest` implies it
         sa.CheckConstraint(
-            "0 <= bicycle_duration AND bicycle_duration <= 3600",
+            "bicycle_distance <= 25000",
+            name="realistic_bicycle_distance",
+        ),
+        sa.CheckConstraint(
+            """
+            0 <= bicycle_duration
+            AND
+            bicycle_duration <= 3600
+            """,
             name="realistic_bicycle_travel_time",
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     first_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.first_address_id, Path.city_id]",
     )
+
     second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.second_address_id, Path.city_id]",
+        # Both relationships copy `Address.city_id` into `.city_id`
+        # => They always agree as both `Address`es are in the same `.city`
         overlaps="first_address",
     )
+
+    # == Properties ==
+
+    @functools.cached_property
+    def waypoints(self) -> list[utils.Location]:
+        """The couriers' route from `.first_address` to `.second_address`.
+
+        The returned `Location`s all relate to `.first_address.city.southwest`.
+
+        Cached because the underlying `._directions` never change.
+        """
+        if not self._directions:
+            msg = "`._directions` is not set"
+            raise RuntimeError(msg)
+
+        points = [utils.Location(*point) for point in self._directions]
+        for point in points:
+            point.relate_to(self.first_address.city.southwest)
+
+        return points
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.first_address.city.map`."""
+        return self.first_address.city.map
+
+    # == Methods ==
 
     @classmethod
     def from_addresses(
@@ -255,29 +301,6 @@ class Path(meta.Base):
 
         db.session.add(self)
         db.session.commit()
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.first_address.city.map`."""
-        return self.first_address.city.map
-
-    @functools.cached_property
-    def waypoints(self) -> list[utils.Location]:
-        """The couriers' route from `.first_address` to `.second_address`.
-
-        The returned `Location`s all relate to `.first_address.city.southwest`.
-
-        Cached because the underlying `._directions` never change.
-        """
-        if not self._directions:
-            msg = "`._directions` is not set"
-            raise RuntimeError(msg)
-
-        points = [utils.Location(*point) for point in self._directions]
-        for point in points:
-            point.relate_to(self.first_address.city.southwest)
-
-        return points
 
     def draw(  # noqa: PLR0913  # pragma: no cover
         self,

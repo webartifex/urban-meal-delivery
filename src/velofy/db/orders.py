@@ -17,256 +17,248 @@ class Order(meta.Base):
 
     __tablename__ = "orders"
 
-    # Generic columns
+    # == Columns ==
+
+    # Every `*_corrected` column tells whether the data cleaning
+    # changed or removed the value in the column before it
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     # Private because no code uses it
     _delivery_id: orm.Mapped[int | None] = orm.mapped_column(
         "delivery_id",
         sa.Integer,
-        nullable=True,
-        index=True,
-        unique=True,
     )
+
     customer_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     placed_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
-        index=True,
     )
+
     ad_hoc: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
     )
+
     scheduled_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
-        index=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     first_estimated_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     cancelled: orm.Mapped[bool] = orm.mapped_column(
         sa.Boolean,
-        nullable=False,
-        index=True,
     )
+
     cancelled_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
 
-    # Price-related columns, measured in cents
+    # -- Prices --
+
+    # Prices are measured in cents
+
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
     )
+
     delivery_fee: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
+
     total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
     )
 
-    # Restaurant-related columns
+    # -- Restaurant --
+
     restaurant_id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
-        index=True,
-    )
-    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
-    )
-    # Whether the data cleaning changed or removed the value in the column before it
-    restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
-        sa.Boolean,
-        nullable=True,
-        index=True,
-    )
-    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
-    )
-    # Whether the data cleaning changed or removed the value in the column before it
-    restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
-        sa.Boolean,
-        nullable=True,
-        index=True,
-    )
-    # Durations are measured in seconds
-    estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
-        sa.Integer,
-        nullable=True,
-        index=True,
-    )
-    # Whether the data cleaning changed or removed the value in the column before it;
-    # durations are measured in seconds
-    estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
-        sa.Boolean,
-        nullable=True,
-        index=True,
-    )
-    estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
-        sa.Integer,
-        nullable=False,
-        index=True,
     )
 
-    # Dispatch-related columns
+    restaurant_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+    )
+
+    restaurant_confirmed_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+    )
+
+    # The duration is measured in seconds
+    estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
+        sa.Integer,
+    )
+
+    estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+    )
+
+    # The buffer is measured in seconds
+    estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+    )
+
+    # -- Dispatch --
+
     courier_id: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
-        nullable=True,
-        index=True,
     )
+
     dispatch_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     courier_notified_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     courier_accepted_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     # The utilization is measured in percent
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
-    # Pickup-related columns
+    # -- Pickup --
+
     pickup_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     reached_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     # The original data logged an issue with the courier's confirmation
     # => `.pickup_at` tends to be late
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-    )
-    left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
-        sa.DateTime,
-        nullable=True,
-    )
-    # Whether the data cleaning changed or removed the value in the column before it
-    left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
-        sa.Boolean,
-        nullable=True,
-        index=True,
     )
 
-    # Delivery-related columns
+    left_pickup_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
+    )
+
+    left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
+        sa.Boolean,
+    )
+
+    # -- Delivery --
+
     delivery_address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     reached_delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
+
     delivery_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
         sa.DateTime,
-        nullable=True,
     )
-    # Whether the data cleaning changed or removed the value in the column before it
+
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
-        index=True,
     )
+
     # The original data logged an issue with the courier's confirmation
     # => `.delivery_at` tends to be late
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
-        nullable=True,
     )
+
     _courier_waited_at_delivery: orm.Mapped[bool | None] = orm.mapped_column(
         "courier_waited_at_delivery",
         sa.Boolean,
-        nullable=True,
     )
 
-    # Statistical columns, with distances in meters and speeds in km/h
+    # -- Statistics --
+
+    # Distances are measured in meters and speeds in km/h
+
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=True,
-    )
-    logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
-        psql.DOUBLE_PRECISION,
-        nullable=True,
-    )
-    logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
-        sa.SmallInteger,
-        nullable=True,
     )
 
-    # Constraints
+    logged_avg_speed: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    logged_avg_speed_distance: orm.Mapped[int | None] = orm.mapped_column(
+        sa.SmallInteger,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+        # -- Unique constraints --
+        # The foreign key in `ReplayedOrder` refers to this pair
+        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
+        sa.UniqueConstraint(
+            "id",
+            "ad_hoc",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["customer_id"],
             ["customers.id"],
+            onupdate="RESTRICT",
+            ondelete="RESTRICT",
+        ),
+        # This foreign key ensures that there is only
+        # one `.pickup_address` per `.restaurant`
+        sa.ForeignKeyConstraint(
+            ["restaurant_id", "pickup_address_id"],
+            ["restaurants.id", "restaurants.address_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
@@ -282,135 +274,161 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # This foreign key ensures that there is only
-        # one `.pickup_address` per `.restaurant`
-        sa.ForeignKeyConstraint(
-            ["restaurant_id", "pickup_address_id"],
-            ["restaurants.id", "restaurants.address_id"],
-            onupdate="RESTRICT",
-            ondelete="RESTRICT",
-        ),
         sa.ForeignKeyConstraint(
             ["delivery_address_id"],
             ["addresses.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # The foreign key in `ReplayedOrder` refers to this pair
-        # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
-        sa.UniqueConstraint("id", "ad_hoc"),
+        # -- Check constraints --
+        # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
             """
-                (ad_hoc IS TRUE AND scheduled_delivery_at IS NULL)
-                OR
-                (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)
+            (
+                ad_hoc IS TRUE
+                AND
+                scheduled_delivery_at IS NULL
+            )
+            OR
+            (
+                ad_hoc IS FALSE
+                AND
+                scheduled_delivery_at IS NOT NULL
+            )
             """,
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    ad_hoc IS TRUE
-                    AND (
-                        EXTRACT(HOUR FROM placed_at) < 11
-                        OR
-                        EXTRACT(HOUR FROM placed_at) > 22
-                    )
-                )
-            """,
-            name="ad_hoc_orders_within_business_hours",
-        ),
-        sa.CheckConstraint(
-            """
-                NOT (
-                    ad_hoc IS FALSE
-                    AND (
-                        (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
-                            AND
-                            NOT (
-                                EXTRACT(HOUR FROM scheduled_delivery_at) = 11
-                                AND
-                                EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
-                            )
-                        )
-                        OR
-                        EXTRACT(HOUR FROM scheduled_delivery_at) > 22
-                    )
-                )
-            """,
-            name="scheduled_orders_within_business_hours",
-        ),
-        sa.CheckConstraint(
-            """
-                (
-                    EXTRACT(MINUTES FROM scheduled_delivery_at)::INTEGER
-                    % 15 = 0
-                )
+            NOT (
+                ad_hoc IS TRUE
                 AND
                 (
-                    EXTRACT(SECONDS FROM scheduled_delivery_at)::INTEGER
-                    = 0
+                    EXTRACT(HOUR FROM placed_at) < 11
+                    OR
+                    22 < EXTRACT(HOUR FROM placed_at)
                 )
+            )
             """,
-            name="scheduled_orders_must_be_at_quarters_of_an_hour",
+            name="ad_hoc_orders_within_operating_hours",
+        ),
+        # The first scheduled delivery is at 11:45 and the last one before 23:00
+        sa.CheckConstraint(
+            """
+            NOT (
+                ad_hoc IS FALSE
+                AND
+                (
+                    (
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        AND
+                        NOT (
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
+                            AND
+                            EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
+                        )
+                    )
+                    OR
+                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
+                )
+            )
+            """,
+            name="scheduled_orders_within_operating_hours",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
-                )
+            (
+                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER % 15 = 0
+            )
+            AND
+            (
+                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER = 0
+            )
+            """,
+            name="scheduled_orders_at_quarters_of_an_hour",
+        ),
+        sa.CheckConstraint(
+            """
+            NOT (
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+            )
             """,
             name="scheduled_orders_not_within_30_minutes",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    cancelled IS FALSE
-                    AND
-                    cancelled_at IS NOT NULL
-                )
+            NOT (
+                cancelled IS FALSE
+                AND
+                cancelled_at IS NOT NULL
+            )
             """,
             name="only_cancelled_orders_may_have_cancelled_at",
         ),
         sa.CheckConstraint(
             """
-                NOT (
-                    cancelled IS TRUE
-                    AND
-                    delivery_at IS NOT NULL
-                )
+            NOT (
+                cancelled IS TRUE
+                AND
+                delivery_at IS NOT NULL
+            )
             """,
             name="cancelled_orders_must_not_be_delivered",
         ),
         sa.CheckConstraint(
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 2700",
-            name="estimated_prep_duration_between_0_and_2700",
+            """
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 2700
+            """,
+            name="estimated_prep_duration_from_0_to_2700",
         ),
         sa.CheckConstraint(
             "estimated_prep_duration % 60 = 0",
-            name="estimated_prep_duration_must_be_whole_minutes",
+            name="estimated_prep_duration_in_whole_minutes",
         ),
         sa.CheckConstraint(
-            "0 <= estimated_prep_buffer AND estimated_prep_buffer <= 900",
-            name="estimated_prep_buffer_between_0_and_900",
+            """
+            0 <= estimated_prep_buffer
+            AND
+            estimated_prep_buffer <= 900
+            """,
+            name="estimated_prep_buffer_from_0_to_900",
         ),
         sa.CheckConstraint(
             "estimated_prep_buffer % 60 = 0",
-            name="estimated_prep_buffer_must_be_whole_minutes",
+            name="estimated_prep_buffer_in_whole_minutes",
         ),
         sa.CheckConstraint(
-            "0 <= utilization AND utilization <= 100",
-            name="utilization_between_0_and_100",
+            """
+            0 <= utilization
+            AND
+            utilization <= 100
+            """,
+            name="utilization_from_0_to_100",
         ),
+        # A set value always has its `*_corrected` flag
+        # => A missing value may only be flagged as corrected
         *(
             sa.CheckConstraint(
                 f"""
-                    ({column} IS NULL AND {column}_corrected IS NULL)
-                    OR
-                    ({column} IS NULL AND {column}_corrected IS TRUE)
-                    OR
-                    ({column} IS NOT NULL AND {column}_corrected IS NOT NULL)
+                (
+                    {column} IS NULL
+                    AND
+                    {column}_corrected IS NULL
+                )
+                OR
+                (
+                    {column} IS NULL
+                    AND
+                    {column}_corrected IS TRUE
+                )
+                OR
+                (
+                    {column} IS NOT NULL
+                    AND
+                    {column}_corrected IS NOT NULL
+                )
                 """,
                 name=f"corrections_only_for_set_value_{index}",
             )
@@ -433,9 +451,17 @@ class Order(meta.Base):
         *(
             sa.CheckConstraint(
                 f"""
-                    ({event}_at IS NULL AND {event}_not_confirmed IS NULL)
-                    OR
-                    ({event}_at IS NOT NULL AND {event}_not_confirmed IS NOT NULL)
+                (
+                    {event}_at IS NULL
+                    AND
+                    {event}_not_confirmed IS NULL
+                )
+                OR
+                (
+                    {event}_at IS NOT NULL
+                    AND
+                    {event}_not_confirmed IS NOT NULL
+                )
                 """,
                 name=f"{event}_not_confirmed_only_if_{event}",
             )
@@ -443,9 +469,17 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-               (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
-               OR
-               (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
+            (
+                delivery_at IS NULL
+                AND
+                courier_waited_at_delivery IS NULL
+            )
+            OR
+            (
+                delivery_at IS NOT NULL
+                AND
+                courier_waited_at_delivery IS NOT NULL
+            )
             """,
             name="courier_waited_at_delivery_only_if_delivery",
         ),
@@ -469,15 +503,15 @@ class Order(meta.Base):
                     "placed_at < left_pickup_at",
                     "placed_at < reached_delivery_at",
                     "placed_at < delivery_at",
-                    "cancelled_at > restaurant_notified_at",
-                    "cancelled_at > restaurant_confirmed_at",
-                    "cancelled_at > dispatch_at",
-                    "cancelled_at > courier_notified_at",
-                    "cancelled_at > courier_accepted_at",
-                    "cancelled_at > reached_pickup_at",
-                    "cancelled_at > pickup_at",
-                    "cancelled_at > left_pickup_at",
-                    "cancelled_at > reached_delivery_at",
+                    "restaurant_notified_at < cancelled_at",
+                    "restaurant_confirmed_at < cancelled_at",
+                    "dispatch_at < cancelled_at",
+                    "courier_notified_at < cancelled_at",
+                    "courier_accepted_at < cancelled_at",
+                    "reached_pickup_at < cancelled_at",
+                    "pickup_at < cancelled_at",
+                    "left_pickup_at < cancelled_at",
+                    "reached_delivery_at < cancelled_at",
                     "restaurant_notified_at < restaurant_confirmed_at",
                     "restaurant_notified_at < pickup_at",
                     "restaurant_confirmed_at < pickup_at",
@@ -512,32 +546,152 @@ class Order(meta.Base):
                 ),
             )
         ),
+        # -- Indexes --
+        sa.Index(
+            "ix_orders_on_delivery_id",
+            "delivery_id",
+            unique=True,
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_customer_id",
+            "customer_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_placed_at",
+            "placed_at",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_scheduled_delivery_at",
+            "scheduled_delivery_at",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_scheduled_delivery_at_corrected",
+            "scheduled_delivery_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_cancelled",
+            "cancelled",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_cancelled_at_corrected",
+            "cancelled_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_id",
+            "restaurant_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_notified_at_corrected",
+            "restaurant_notified_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_restaurant_confirmed_at_corrected",
+            "restaurant_confirmed_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_duration",
+            "estimated_prep_duration",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_duration_corrected",
+            "estimated_prep_duration_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_estimated_prep_buffer",
+            "estimated_prep_buffer",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_id",
+            "courier_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_dispatch_at_corrected",
+            "dispatch_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_notified_at_corrected",
+            "courier_notified_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_courier_accepted_at_corrected",
+            "courier_accepted_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_pickup_address_id",
+            "pickup_address_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_pickup_at_corrected",
+            "pickup_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_left_pickup_at_corrected",
+            "left_pickup_at_corrected",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_delivery_address_id",
+            "delivery_address_id",
+            postgresql_using="btree",
+        ),
+        sa.Index(
+            "ix_orders_on_delivery_at_corrected",
+            "delivery_at_corrected",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     customer: orm.Mapped[db.Customer] = orm.relationship(
         "Customer",
         back_populates="orders",
     )
+
     restaurant: orm.Mapped[db.Restaurant] = orm.relationship(
         "Restaurant",
         back_populates="orders",
+        # Join on the `.id` only, like `Restaurant.orders`
+        # => The composite foreign key with the `.pickup_address` is a sanity check
         primaryjoin="Restaurant.id == Order.restaurant_id",
     )
+
     courier: orm.Mapped[db.Courier | None] = orm.relationship(
         "Courier",
         back_populates="orders",
     )
+
     pickup_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="orders_picked_up",
         foreign_keys="[Order.pickup_address_id]",
     )
+
     delivery_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="orders_delivered",
         foreign_keys="[Order.delivery_address_id]",
     )
+
     replays: orm.Mapped[list[db.ReplayedOrder]] = orm.relationship(
         "ReplayedOrder",
         back_populates="actual",
@@ -546,7 +700,9 @@ class Order(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.id})>"
 
-    # Convenience properties
+    # == Properties ==
+
+    # -- Convenience --
 
     @property
     def scheduled(self) -> bool:
@@ -574,7 +730,7 @@ class Order(meta.Base):
             or self.delivery_at_corrected,
         )
 
-    # Timing-related properties
+    # -- Timing --
 
     @property
     def time_to_accept(self) -> dt.timedelta:
@@ -794,7 +950,7 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
-    # Other methods
+    # == Methods ==
 
     def draw(self) -> folium.Map:  # pragma: no cover
         """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.

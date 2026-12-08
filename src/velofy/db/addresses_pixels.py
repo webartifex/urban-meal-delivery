@@ -1,4 +1,4 @@
-"""Model for the many-to-many relationship between `Address`es and `Pixel`s."""
+"""Provide the ORM's `AddressPixelAssociation` model."""
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -21,34 +21,45 @@ class AddressPixelAssociation(meta.Base):
 
     __tablename__ = "addresses_pixels"
 
-    # Columns
+    # == Columns ==
+
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        primary_key=True,
     )
+
     # `sqlalchemy` copies it from the `.address`
     # => Read-only `.city_id` below
     _city_id: orm.Mapped[int] = orm.mapped_column(
         "city_id",
         sa.SmallInteger,
-        nullable=False,
     )
+
     # `sqlalchemy` copies it from the `.pixel`
     # => Read-only `.grid_id` below
     _grid_id: orm.Mapped[int] = orm.mapped_column(
         "grid_id",
         sa.SmallInteger,
-        nullable=False,
-    )
-    pixel_id: orm.Mapped[int] = orm.mapped_column(
-        sa.Integer,
-        primary_key=True,
     )
 
-    # Constraints
+    pixel_id: orm.Mapped[int] = orm.mapped_column(
+        sa.Integer,
+    )
+
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "address_id",
+            "pixel_id",
+        ),
+        # -- Unique constraints --
+        # Each `Address` can only be on a `Grid` once
+        sa.UniqueConstraint(
+            "address_id",
+            "grid_id",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         #
         # An `Address` can only be on a `Grid` ...
         sa.ForeignKeyConstraint(
@@ -64,8 +75,6 @@ class AddressPixelAssociation(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        # Each `Address` can only be on a `Grid` once
-        sa.UniqueConstraint("address_id", "grid_id"),
         # An association must reference an existing `Grid`-`Pixel` pair
         sa.ForeignKeyConstraint(
             ["pixel_id", "grid_id"],
@@ -75,15 +84,19 @@ class AddressPixelAssociation(meta.Base):
         ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        back_populates="pixels",
+        back_populates="address_pixel_associations",
     )
+
     pixel: orm.Mapped[db.Pixel] = orm.relationship(
         "Pixel",
-        back_populates="addresses",
+        back_populates="address_pixel_associations",
     )
+
+    # == Properties ==
 
     @sa_hybrid.hybrid_property
     def city_id(self) -> int:

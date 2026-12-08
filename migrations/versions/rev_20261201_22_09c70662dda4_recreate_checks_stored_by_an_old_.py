@@ -18,8 +18,6 @@ from velofy import config as pkg_config
 
 revision = "09c70662dda4"
 down_revision = "87412e235878"
-branch_labels = None
-depends_on = None
 
 
 # (table, constraint, new expression, old expression)

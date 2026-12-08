@@ -19,8 +19,6 @@ from velofy import config as pkg_config
 
 revision = "87412e235878"
 down_revision = "6cb552f31132"
-branch_labels = None
-depends_on = None
 
 
 # The order matters: the "ordered_timestamps_N" constraints are shifted

@@ -10,6 +10,7 @@ from sqlalchemy import orm
 from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
+from velofy.db import utils
 
 
 class Restaurant(meta.Base):
@@ -22,65 +23,94 @@ class Restaurant(meta.Base):
 
     __tablename__ = "restaurants"
 
-    # Columns
+    # == Columns ==
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        primary_key=True,
         autoincrement=False,  # because the IDs come from the original data
     )
+
     created_at: orm.Mapped[dt.datetime] = orm.mapped_column(
         sa.DateTime,
-        nullable=False,
     )
+
     name: orm.Mapped[str] = orm.mapped_column(
         sa.Unicode(length=45),
-        nullable=False,
     )
+
     address_id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
-        nullable=False,
-        index=True,
     )
+
     # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
-        nullable=False,
     )
 
-    # Constraints
+    # == Constraints ==
+
     __table_args__ = (
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        sa.PrimaryKeyConstraint(
+            "id",
+        ),
+        # -- Unique constraints --
+        # The foreign key in `Order` refers to this pair
+        # => An `Order` is picked up at its `.restaurant`'s `.address`
+        sa.UniqueConstraint(
+            "id",
+            "address_id",
+        ),
+        # -- Foreign keys --
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["address_id"],
             ["addresses.id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
-            "0 <= estimated_prep_duration AND estimated_prep_duration <= 2400",
+            """
+            0 <= estimated_prep_duration
+            AND
+            estimated_prep_duration <= 2400
+            """,
             name="realistic_estimated_prep_duration",
         ),
-        # The foreign key in `Order` refers to this pair
-        # => An `Order` is picked up at its `.restaurant`'s `.address`
-        sa.UniqueConstraint("id", "address_id"),
+        # -- Indexes --
+        sa.Index(
+            "ix_restaurants_on_address_id",
+            "address_id",
+            postgresql_using="btree",
+        ),
     )
 
-    # Relationships
+    # == Relationships ==
+
     address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         back_populates="restaurants",
     )
+
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",
-        # Like `Address.orders_picked_up`, this sets `Order.pickup_address_id`
-        # => Silence the warning about the overlapping relationships
-        overlaps="orders_picked_up,pickup_address",
+        # Join on the `.id` only, like `Order.restaurant`
+        # => The composite foreign key with the `Order.pickup_address` is a sanity check
+        primaryjoin="Restaurant.id == Order.restaurant_id",
     )
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.name})>"
+
+    # == Properties ==
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.address.city.map`."""
+        return self.address.city.map
+
+    # == Methods ==
 
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.address.city`.
@@ -92,11 +122,6 @@ class Restaurant(meta.Base):
         """
         self.address.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.address.city.map`."""
-        return self.address.city.map
 
     def draw(  # pragma: no cover
         self,
@@ -145,16 +170,7 @@ class Restaurant(meta.Base):
                         .where(db.Order.restaurant_id == self.id)
                         .where(db.Address.primary_id == address.id),
                     ).scalar_one()
-                    if n_orders >= 25:
-                        radius = 20
-                    elif n_orders >= 10:
-                        radius = 15
-                    elif n_orders >= 5:
-                        radius = 10
-                    elif n_orders > 1:
-                        radius = 5
-                    else:
-                        radius = 1
+                    radius = utils.scale_radius(n_orders, utils.RADII_FOR_FEW_ORDERS)
 
                     address.draw(
                         radius=radius,
