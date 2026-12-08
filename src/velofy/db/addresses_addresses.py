@@ -137,6 +137,8 @@ class Path(meta.Base):
     second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.second_address_id, Path.city_id]",
+        # Both relationships copy `Address.city_id` into `.city_id`
+        # => They always agree as both `Address`es are in the same `.city`
         overlaps="first_address",
     )
 
