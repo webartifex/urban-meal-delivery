@@ -136,18 +136,22 @@ class Address(meta.Base):
         sa.Index(
             "ix_addresses_on_primary_id",
             "primary_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_addresses_on_place_id",
             "place_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_addresses_on_city_id",
             "city_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_addresses_on_zip_code",
             "zip_code",
+            postgresql_using="btree",
         ),
     )
 

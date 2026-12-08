@@ -551,90 +551,112 @@ class Order(meta.Base):
             "ix_orders_on_delivery_id",
             "delivery_id",
             unique=True,
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_customer_id",
             "customer_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_placed_at",
             "placed_at",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_scheduled_delivery_at",
             "scheduled_delivery_at",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_scheduled_delivery_at_corrected",
             "scheduled_delivery_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_cancelled",
             "cancelled",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_cancelled_at_corrected",
             "cancelled_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_restaurant_id",
             "restaurant_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_restaurant_notified_at_corrected",
             "restaurant_notified_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_restaurant_confirmed_at_corrected",
             "restaurant_confirmed_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_estimated_prep_duration",
             "estimated_prep_duration",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_estimated_prep_duration_corrected",
             "estimated_prep_duration_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_estimated_prep_buffer",
             "estimated_prep_buffer",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_courier_id",
             "courier_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_dispatch_at_corrected",
             "dispatch_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_courier_notified_at_corrected",
             "courier_notified_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_courier_accepted_at_corrected",
             "courier_accepted_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_pickup_address_id",
             "pickup_address_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_pickup_at_corrected",
             "pickup_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_left_pickup_at_corrected",
             "left_pickup_at_corrected",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_delivery_address_id",
             "delivery_address_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_orders_on_delivery_at_corrected",
             "delivery_at_corrected",
+            postgresql_using="btree",
         ),
     )
 

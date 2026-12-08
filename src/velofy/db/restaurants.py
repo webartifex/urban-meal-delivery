@@ -80,6 +80,7 @@ class Restaurant(meta.Base):
         sa.Index(
             "ix_restaurants_on_address_id",
             "address_id",
+            postgresql_using="btree",
         ),
     )
 

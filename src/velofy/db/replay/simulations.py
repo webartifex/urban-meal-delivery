@@ -65,10 +65,12 @@ class ReplaySimulation(meta.Base):
         sa.Index(
             "ix_replay_simulations_on_city_id",
             "city_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_replay_simulations_on_strategy",
             "strategy",
+            postgresql_using="btree",
         ),
     )
 

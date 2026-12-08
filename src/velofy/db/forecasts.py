@@ -213,6 +213,7 @@ class Forecast(meta.Base):
         sa.Index(
             "ix_forecasts_on_pixel_id",
             "pixel_id",
+            postgresql_using="btree",
         ),
     )
 

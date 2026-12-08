@@ -393,6 +393,7 @@ class ReplayedOrder(meta.Base):
         sa.Index(
             "ix_replayed_orders_on_courier_id",
             "courier_id",
+            postgresql_using="btree",
         ),
     )
 

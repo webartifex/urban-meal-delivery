@@ -85,14 +85,17 @@ class Pixel(meta.Base):
         sa.Index(
             "ix_pixels_on_grid_id",
             "grid_id",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_pixels_on_n_x",
             "n_x",
+            postgresql_using="btree",
         ),
         sa.Index(
             "ix_pixels_on_n_y",
             "n_y",
+            postgresql_using="btree",
         ),
     )
 
