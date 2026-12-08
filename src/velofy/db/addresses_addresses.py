@@ -49,11 +49,12 @@ class Path(meta.Base):
         sa.SmallInteger,
     )
 
-    # Distances are measured in meters
+    # The distance is measured in meters
     air_distance: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
 
+    # The distance is measured in meters
     bicycle_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )

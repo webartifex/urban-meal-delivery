@@ -71,6 +71,7 @@ class Order(meta.Base):
     # -- Prices --
 
     # Prices are measured in cents
+
     sub_total: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -107,17 +108,17 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # Durations are measured in seconds
+    # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.Integer,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it;
-    # durations are measured in seconds
+    # Whether the data cleaning changed or removed the value in the column before it
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
 
+    # The buffer is measured in seconds
     estimated_prep_buffer: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
     )
@@ -227,6 +228,7 @@ class Order(meta.Base):
     # -- Statistics --
 
     # Distances are measured in meters and speeds in km/h
+
     logged_delivery_distance: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )

@@ -38,6 +38,8 @@ The `__table_args__` follow these rules:
 Comments:
 
 - Go above what they describe
+- On a whole group, stand between its title and its first item,
+  with empty lines around them
 - An empty `#` line separates a group's comment from its first item's
 
 Methods that several models have keep the same order:

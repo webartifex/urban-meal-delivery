@@ -66,8 +66,11 @@ class Forecast(meta.Base):
         psql.DOUBLE_PRECISION,
     )
 
-    # The confidence intervals are treated like the `.prediction`s
+    # -- Confidence intervals --
+
+    # They are treated like the `.prediction`s
     # but are `NULL` if a method does not calculate them
+
     low80: orm.Mapped[float | None] = orm.mapped_column(
         psql.DOUBLE_PRECISION,
     )

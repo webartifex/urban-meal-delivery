@@ -47,7 +47,7 @@ class ReplayedOrder(meta.Base):
 
     # -- Restaurant --
 
-    # Durations are measured in seconds
+    # The duration is measured in seconds
     estimated_prep_duration: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )
