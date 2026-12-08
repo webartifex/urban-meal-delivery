@@ -186,6 +186,8 @@ class Address(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.street} in {self.city_name})>"
 
+    # == Properties ==
+
     @sa_hybrid.hybrid_property
     def is_primary(self) -> bool:
         """Whether the `Address` is the earliest one entered at its place.
@@ -231,6 +233,13 @@ class Address(meta.Base):
         """
         return self.location.y
 
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.city.map`."""
+        return self.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.city`.
 
@@ -241,11 +250,6 @@ class Address(meta.Base):
         """
         self.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.city.map`."""
-        return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw the address on the `.city.map`.

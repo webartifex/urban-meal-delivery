@@ -228,6 +228,8 @@ class Forecast(meta.Base):
             f"<{cls}: {self.prediction} for pixel #{self.pixel_id} at {self.start_at}>"
         )
 
+    # == Methods ==
+
     @classmethod
     def from_dataframe(
         cls,

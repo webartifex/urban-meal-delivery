@@ -413,7 +413,7 @@ class ReplayedOrder(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.actual_order_id})>"
 
-    # Convenience properties
+    # == Properties ==
 
     @property
     def customer(self) -> db.Customer:

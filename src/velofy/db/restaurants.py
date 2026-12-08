@@ -99,6 +99,15 @@ class Restaurant(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.name})>"
 
+    # == Properties ==
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.address.city.map`."""
+        return self.address.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.address.city`.
 
@@ -109,11 +118,6 @@ class Restaurant(meta.Base):
         """
         self.address.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.address.city.map`."""
-        return self.address.city.map
 
     def draw(  # pragma: no cover
         self,

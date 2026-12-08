@@ -39,6 +39,15 @@ class Customer(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.id})>"
 
+    # == Properties ==
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `City.map` for the city where the customer is."""
+        return self.orders[0].pickup_address.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the city where the customer is.
 
@@ -49,11 +58,6 @@ class Customer(meta.Base):
         """
         self.orders[0].pickup_address.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `City.map` for the city where the customer is."""
-        return self.orders[0].pickup_address.city.map
 
     def draw(  # noqa: C901,PLR0912  # pragma: no cover
         self,

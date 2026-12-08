@@ -121,7 +121,7 @@ class Pixel(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}: ({self.n_x}|{self.n_y})>"
 
-    # Convenience properties
+    # == Properties ==
 
     @property
     def side_length(self) -> int:
@@ -192,6 +192,13 @@ class Pixel(meta.Base):
             ).all(),
         )
 
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.grid.city.map`."""
+        return self.grid.city.map
+
+    # == Methods ==
+
     def clear_map(self) -> t.Self:  # pragma: no cover
         """Discard the map of the `.grid.city`.
 
@@ -202,11 +209,6 @@ class Pixel(meta.Base):
         """
         self.grid.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.grid.city.map`."""
-        return self.grid.city.map
 
     def draw(  # pragma: no cover
         self,

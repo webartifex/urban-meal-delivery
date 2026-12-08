@@ -94,6 +94,8 @@ class AddressPixelAssociation(meta.Base):
         back_populates="address_pixel_associations",
     )
 
+    # == Properties ==
+
     @sa_hybrid.hybrid_property
     def city_id(self) -> int:
         """The ID of the `.address`'s `City`."""

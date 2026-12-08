@@ -75,10 +75,19 @@ class Grid(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}: {self.pixel_area} sqr. km>"
 
+    # == Properties ==
+
     @property
     def pixel_area(self) -> float:
         """The area of a `Pixel` on the grid in square kilometers."""
         return round((self.side_length**2) / 1_000_000, 1)
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.city.map`."""
+        return self.city.map
+
+    # == Methods ==
 
     @classmethod
     def gridify(cls, city: db.City, side_length: int) -> t.Self:
@@ -149,11 +158,6 @@ class Grid(meta.Base):
         """
         self.city.clear_map()
         return self
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.city.map`."""
-        return self.city.map
 
     def draw(self, **kwargs: t.Any) -> folium.Map:  # pragma: no cover
         """Draw all `Pixel`s in the grid.

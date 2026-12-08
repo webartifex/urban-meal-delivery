@@ -88,6 +88,8 @@ class City(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.name})>"
 
+    # == Properties ==
+
     @functools.cached_property
     def center(self) -> utils.Location:
         """Location of the city's center.
@@ -128,18 +130,6 @@ class City(meta.Base):
         """
         return self.northeast.northing - self.southwest.northing
 
-    def clear_map(self) -> t.Self:  # pragma: no cover
-        """Discard the `.map` such that the next access creates a new one.
-
-        Returns:
-            self: enabling method chaining
-        """
-        # `cached_property` keeps its value in the instance's `__dict__`
-        # => Removing it resets the cache
-        vars(self).pop("map", None)
-
-        return self
-
     @functools.cached_property  # pragma: no cover
     def map(self) -> folium.Map:
         """A `folium.Map` aligned with the city's viewport.
@@ -151,6 +141,20 @@ class City(meta.Base):
             location=[self.center_latitude, self.center_longitude],
             zoom_start=self.initial_zoom,
         )
+
+    # == Methods ==
+
+    def clear_map(self) -> t.Self:  # pragma: no cover
+        """Discard the `.map` such that the next access creates a new one.
+
+        Returns:
+            self: enabling method chaining
+        """
+        # `cached_property` keeps its value in the instance's `__dict__`
+        # => Removing it resets the cache
+        vars(self).pop("map", None)
+
+        return self
 
     def draw_restaurants(  # pragma: no cover
         self,

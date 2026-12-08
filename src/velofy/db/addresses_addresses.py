@@ -138,6 +138,33 @@ class Path(meta.Base):
         overlaps="first_address",
     )
 
+    # == Properties ==
+
+    @functools.cached_property
+    def waypoints(self) -> list[utils.Location]:
+        """The couriers' route from `.first_address` to `.second_address`.
+
+        The returned `Location`s all relate to `.first_address.city.southwest`.
+
+        Cached because the underlying `._directions` never change.
+        """
+        if not self._directions:
+            msg = "`._directions` is not set"
+            raise RuntimeError(msg)
+
+        points = [utils.Location(*point) for point in self._directions]
+        for point in points:
+            point.relate_to(self.first_address.city.southwest)
+
+        return points
+
+    @property  # pragma: no cover
+    def map(self) -> folium.Map:
+        """Alias of `.first_address.city.map`."""
+        return self.first_address.city.map
+
+    # == Methods ==
+
     @classmethod
     def from_addresses(
         cls,
@@ -270,29 +297,6 @@ class Path(meta.Base):
 
         db.session.add(self)
         db.session.commit()
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.first_address.city.map`."""
-        return self.first_address.city.map
-
-    @functools.cached_property
-    def waypoints(self) -> list[utils.Location]:
-        """The couriers' route from `.first_address` to `.second_address`.
-
-        The returned `Location`s all relate to `.first_address.city.southwest`.
-
-        Cached because the underlying `._directions` never change.
-        """
-        if not self._directions:
-            msg = "`._directions` is not set"
-            raise RuntimeError(msg)
-
-        points = [utils.Location(*point) for point in self._directions]
-        for point in points:
-            point.relate_to(self.first_address.city.southwest)
-
-        return points
 
     def draw(  # noqa: PLR0913  # pragma: no cover
         self,

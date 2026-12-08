@@ -680,7 +680,9 @@ class Order(meta.Base):
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}(#{self.id})>"
 
-    # Convenience properties
+    # == Properties ==
+
+    # -- Convenience --
 
     @property
     def scheduled(self) -> bool:
@@ -708,7 +710,7 @@ class Order(meta.Base):
             or self.delivery_at_corrected,
         )
 
-    # Timing-related properties
+    # -- Timing --
 
     @property
     def time_to_accept(self) -> dt.timedelta:
@@ -928,7 +930,7 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
-    # Other methods
+    # == Methods ==
 
     def draw(self) -> folium.Map:  # pragma: no cover
         """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.
