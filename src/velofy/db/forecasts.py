@@ -102,7 +102,7 @@ class Forecast(meta.Base):
             name="start_at_must_be_within_operating_hours",
         ),
         sa.CheckConstraint(
-            "CAST(EXTRACT(MINUTE FROM start_at) AS INTEGER) % 15 = 0",
+            "EXTRACT(MINUTE FROM start_at)::INTEGER % 15 = 0",
             name="start_at_minutes_must_be_quarters_of_the_hour",
         ),
         sa.CheckConstraint(
@@ -110,7 +110,7 @@ class Forecast(meta.Base):
             name="start_at_allows_no_seconds",
         ),
         sa.CheckConstraint(
-            "CAST(EXTRACT(MICROSECONDS FROM start_at) AS INTEGER) % 1000000 = 0",
+            "EXTRACT(MICROSECONDS FROM start_at)::INTEGER % 1000000 = 0",
             name="start_at_allows_no_microseconds",
         ),
         sa.CheckConstraint(
@@ -128,13 +128,29 @@ class Forecast(meta.Base):
         sa.CheckConstraint(
             """
             NOT (
-                low80 IS NULL AND high80 IS NOT NULL
+                (
+                    low80 IS NULL
+                    AND
+                    high80 IS NOT NULL
+                )
                 OR
-                low80 IS NOT NULL AND high80 IS NULL
+                (
+                    low80 IS NOT NULL
+                    AND
+                    high80 IS NULL
+                )
                 OR
-                low95 IS NULL AND high95 IS NOT NULL
+                (
+                    low95 IS NULL
+                    AND
+                    high95 IS NOT NULL
+                )
                 OR
-                low95 IS NOT NULL AND high95 IS NULL
+                (
+                    low95 IS NOT NULL
+                    AND
+                    high95 IS NULL
+                )
             )
             """,
             name="ci_upper_and_lower_bounds",

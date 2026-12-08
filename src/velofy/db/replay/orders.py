@@ -144,7 +144,8 @@ class ReplayedOrder(meta.Base):
             """
             NOT (
                 ad_hoc IS TRUE
-                AND (
+                AND
+                (
                     EXTRACT(HOUR FROM placed_at) < 11
                     OR
                     22 < EXTRACT(HOUR FROM placed_at)
@@ -157,7 +158,8 @@ class ReplayedOrder(meta.Base):
             """
             NOT (
                 ad_hoc IS FALSE
-                AND (
+                AND
+                (
                     (
                         EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
                         AND
@@ -177,13 +179,11 @@ class ReplayedOrder(meta.Base):
         sa.CheckConstraint(
             """
             (
-                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER
-                % 15 = 0
+                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER % 15 = 0
             )
             AND
             (
-                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER
-                = 0
+                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER = 0
             )
             """,
             name="scheduled_orders_must_be_at_quarters_of_an_hour",
@@ -234,25 +234,25 @@ class ReplayedOrder(meta.Base):
             # Simulations only allow cancellations before the pickup (simplification)
             # => 685 of 23,487 actual cancellations after pickup count as delivered
             """
-            NOT (  -- Only occurred in 528 of 660,608 orders in the actual data.
+            NOT (  -- Only occurred in 528 of 660,608 orders in the actual data
                 cancelled_at IS NOT NULL
                 AND
                 pickup_at IS NOT NULL
             )
             AND
-            NOT (  -- Only occurred in 176 of 660,608 orders in the actual data.
+            NOT (  -- Only occurred in 176 of 660,608 orders in the actual data
                 cancelled_at IS NOT NULL
                 AND
                 left_pickup_at IS NOT NULL
             )
             AND
-            NOT (  -- Never occurred in the actual data.
+            NOT (  -- Never occurred in the actual data
                 cancelled_at IS NOT NULL
                 AND
                 reached_delivery_at IS NOT NULL
             )
             AND
-            NOT (  -- Never occurred in the actual data.
+            NOT (  -- Never occurred in the actual data
                 cancelled_at IS NOT NULL
                 AND
                 delivery_at IS NOT NULL

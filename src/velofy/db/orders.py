@@ -236,9 +236,17 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-            (ad_hoc IS TRUE AND scheduled_delivery_at IS NULL)
+            (
+                ad_hoc IS TRUE
+                AND
+                scheduled_delivery_at IS NULL
+            )
             OR
-            (ad_hoc IS FALSE AND scheduled_delivery_at IS NOT NULL)
+            (
+                ad_hoc IS FALSE
+                AND
+                scheduled_delivery_at IS NOT NULL
+            )
             """,
             name="either_ad_hoc_or_scheduled_order",
         ),
@@ -246,7 +254,8 @@ class Order(meta.Base):
             """
             NOT (
                 ad_hoc IS TRUE
-                AND (
+                AND
+                (
                     EXTRACT(HOUR FROM placed_at) < 11
                     OR
                     22 < EXTRACT(HOUR FROM placed_at)
@@ -259,7 +268,8 @@ class Order(meta.Base):
             """
             NOT (
                 ad_hoc IS FALSE
-                AND (
+                AND
+                (
                     (
                         EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
                         AND
@@ -279,13 +289,11 @@ class Order(meta.Base):
         sa.CheckConstraint(
             """
             (
-                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER
-                % 15 = 0
+                EXTRACT(MINUTE FROM scheduled_delivery_at)::INTEGER % 15 = 0
             )
             AND
             (
-                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER
-                = 0
+                EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER = 0
             )
             """,
             name="scheduled_orders_must_be_at_quarters_of_an_hour",
@@ -353,11 +361,23 @@ class Order(meta.Base):
         *(
             sa.CheckConstraint(
                 f"""
-                ({column} IS NULL AND {column}_corrected IS NULL)
+                (
+                    {column} IS NULL
+                    AND
+                    {column}_corrected IS NULL
+                )
                 OR
-                ({column} IS NULL AND {column}_corrected IS TRUE)
+                (
+                    {column} IS NULL
+                    AND
+                    {column}_corrected IS TRUE
+                )
                 OR
-                ({column} IS NOT NULL AND {column}_corrected IS NOT NULL)
+                (
+                    {column} IS NOT NULL
+                    AND
+                    {column}_corrected IS NOT NULL
+                )
                 """,
                 name=f"corrections_only_for_set_value_{index}",
             )
@@ -380,9 +400,17 @@ class Order(meta.Base):
         *(
             sa.CheckConstraint(
                 f"""
-                ({event}_at IS NULL AND {event}_not_confirmed IS NULL)
+                (
+                    {event}_at IS NULL
+                    AND
+                    {event}_not_confirmed IS NULL
+                )
                 OR
-                ({event}_at IS NOT NULL AND {event}_not_confirmed IS NOT NULL)
+                (
+                    {event}_at IS NOT NULL
+                    AND
+                    {event}_not_confirmed IS NOT NULL
+                )
                 """,
                 name=f"{event}_not_confirmed_only_if_{event}",
             )
@@ -390,9 +418,17 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-            (delivery_at IS NULL AND courier_waited_at_delivery IS NULL)
+            (
+                delivery_at IS NULL
+                AND
+                courier_waited_at_delivery IS NULL
+            )
             OR
-            (delivery_at IS NOT NULL AND courier_waited_at_delivery IS NOT NULL)
+            (
+                delivery_at IS NOT NULL
+                AND
+                courier_waited_at_delivery IS NOT NULL
+            )
             """,
             name="courier_waited_at_delivery_only_if_delivery",
         ),

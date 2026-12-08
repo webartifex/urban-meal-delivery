@@ -49,7 +49,12 @@ class Courier(meta.Base):
     # Constraints
     __table_args__ = (
         sa.CheckConstraint(
-            "vehicle IN ('bicycle', 'motorcycle')",
+            """
+            vehicle IN (
+                'bicycle',
+                'motorcycle'
+            )
+            """,
             name="available_vehicle_types",
         ),
         sa.CheckConstraint(
