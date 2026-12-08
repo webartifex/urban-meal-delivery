@@ -75,12 +75,14 @@ class Address(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Unique constraints --
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => An `Address` can only be in `Pixel`s of its own `.city`
         sa.UniqueConstraint(
             "id",
             "city_id",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -95,6 +97,7 @@ class Address(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             """
             -90 <= latitude
@@ -128,6 +131,7 @@ class Address(meta.Base):
             """,
             name="realistic_floor",
         ),
+        # -- Indexes --
         sa.Index(
             "ix_addresses_on_primary_id",
             "primary_id",

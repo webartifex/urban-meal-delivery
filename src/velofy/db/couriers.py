@@ -56,6 +56,7 @@ class Courier(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             """
             vehicle IN (

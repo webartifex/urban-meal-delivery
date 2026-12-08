@@ -75,6 +75,7 @@ class Path(meta.Base):
             "first_address_id",
             "second_address_id",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         #
@@ -93,6 +94,7 @@ class Path(meta.Base):
             ondelete="RESTRICT",
             name="fk_addresses_addresses_to_addresses_via_second_address",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             "first_address_id < second_address_id",
             name="distances_are_symmetric_for_bicycles",

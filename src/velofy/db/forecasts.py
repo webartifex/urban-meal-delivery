@@ -91,6 +91,7 @@ class Forecast(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Unique constraints --
         # There can be only one prediction per forecasting setting
         sa.UniqueConstraint(
             "pixel_id",
@@ -99,6 +100,7 @@ class Forecast(meta.Base):
             "train_horizon",
             "model",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -107,6 +109,7 @@ class Forecast(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             """
             NOT (
@@ -205,6 +208,7 @@ class Forecast(meta.Base):
             """,
             name="ci95_must_be_wider_than_ci80",
         ),
+        # -- Indexes --
         sa.Index(
             "ix_forecasts_on_pixel_id",
             "pixel_id",

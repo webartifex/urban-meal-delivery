@@ -245,12 +245,14 @@ class Order(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Unique constraints --
         # The foreign key in `ReplayedOrder` refers to this pair
         # => A `ReplayedOrder` is as `.ad_hoc` as its `.actual` order
         sa.UniqueConstraint(
             "id",
             "ad_hoc",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -285,6 +287,7 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
             """
@@ -550,6 +553,7 @@ class Order(meta.Base):
                 ),
             )
         ),
+        # -- Indexes --
         sa.Index(
             "ix_orders_on_delivery_id",
             "delivery_id",

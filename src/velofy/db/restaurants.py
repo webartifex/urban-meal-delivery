@@ -50,12 +50,14 @@ class Restaurant(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Unique constraints --
         # The foreign key in `Order` refers to this pair
         # => An `Order` is picked up at its `.restaurant`'s `.address`
         sa.UniqueConstraint(
             "id",
             "address_id",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -64,6 +66,7 @@ class Restaurant(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             """
             0 <= estimated_prep_duration
@@ -72,6 +75,7 @@ class Restaurant(meta.Base):
             """,
             name="realistic_estimated_prep_duration",
         ),
+        # -- Indexes --
         sa.Index(
             "ix_restaurants_on_address_id",
             "address_id",

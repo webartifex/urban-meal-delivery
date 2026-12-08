@@ -120,6 +120,7 @@ class ReplayedOrder(meta.Base):
             "simulation_id",
             "actual_order_id",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -140,7 +141,9 @@ class ReplayedOrder(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         # The check constraints model some of the assumptions made in the simulations
+        #
         # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
             """
@@ -385,6 +388,7 @@ class ReplayedOrder(meta.Base):
                 ),
             )
         ),
+        # -- Indexes --
         sa.Index(
             "ix_replayed_orders_on_courier_id",
             "courier_id",

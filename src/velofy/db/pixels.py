@@ -49,6 +49,7 @@ class Pixel(meta.Base):
         sa.PrimaryKeyConstraint(
             "id",
         ),
+        # -- Unique constraints --
         # The foreign key in `AddressPixelAssociation` refers to this pair
         # => Its `.grid_id` always matches the `Pixel`'s `.grid`
         sa.UniqueConstraint(
@@ -61,6 +62,7 @@ class Pixel(meta.Base):
             "n_x",
             "n_y",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
@@ -69,6 +71,7 @@ class Pixel(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # -- Check constraints --
         sa.CheckConstraint(
             "0 <= n_x",
             name="n_x_is_non_negative",
@@ -77,6 +80,7 @@ class Pixel(meta.Base):
             "0 <= n_y",
             name="n_y_is_non_negative",
         ),
+        # -- Indexes --
         sa.Index(
             "ix_pixels_on_grid_id",
             "grid_id",

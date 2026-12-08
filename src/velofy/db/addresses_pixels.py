@@ -50,11 +50,13 @@ class AddressPixelAssociation(meta.Base):
             "address_id",
             "pixel_id",
         ),
+        # -- Unique constraints --
         # Each `Address` can only be on a `Grid` once
         sa.UniqueConstraint(
             "address_id",
             "grid_id",
         ),
+        # -- Foreign keys --
         # All foreign keys `RESTRICT`
         # because data of finished stages must never change through cascades
         #
