@@ -87,6 +87,8 @@ class Forecast(meta.Base):
         psql.DOUBLE_PRECISION,
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",

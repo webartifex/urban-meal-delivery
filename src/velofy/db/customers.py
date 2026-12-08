@@ -23,6 +23,8 @@ class Customer(meta.Base):
         autoincrement=False,  # because the IDs come from the original data
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",

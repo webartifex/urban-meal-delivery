@@ -70,6 +70,8 @@ class Path(meta.Base):
         psql.JSON,
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "first_address_id",

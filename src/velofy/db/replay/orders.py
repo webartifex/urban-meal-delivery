@@ -115,6 +115,8 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "simulation_id",

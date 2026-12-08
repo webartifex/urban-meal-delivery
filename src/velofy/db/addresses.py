@@ -71,6 +71,8 @@ class Address(meta.Base):
         sa.SmallInteger,
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "id",

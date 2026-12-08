@@ -45,6 +45,8 @@ class AddressPixelAssociation(meta.Base):
         sa.Integer,
     )
 
+    # == Constraints ==
+
     __table_args__ = (
         sa.PrimaryKeyConstraint(
             "address_id",
