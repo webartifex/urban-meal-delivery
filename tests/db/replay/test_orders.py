@@ -259,7 +259,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_must_be_at_quart_c770",
+            match="scheduled_orders_at_quarters_of_an_hour",
         ):
             db_session.commit()
 
@@ -289,7 +289,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_must_be_at_quart_c770",
+            match="scheduled_orders_at_quarters_of_an_hour",
         ):
             db_session.commit()
 
@@ -350,7 +350,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="orders_must_be_either_cancelled_o_360b",
+            match="cancelled_or_fully_simulated",
         ):
             db_session.commit()
 
@@ -414,7 +414,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="cancellations_may_only_occur_befo_e482",
+            match="cancellations_only_before_pickup",
         ):
             db_session.commit()
 
@@ -431,7 +431,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="estimated_prep_duration_between_0_d15f",
+            match="estimated_prep_duration_from_0_to_3600",
         ):
             db_session.commit()
 
@@ -448,7 +448,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="estimated_prep_duration_must_be_w_7021",
+            match="estimated_prep_duration_in_whole_minutes",
         ):
             db_session.commit()
 
@@ -460,7 +460,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="utilization_between_0_and_100",
+            match="utilization_from_0_to_100",
         ):
             db_session.commit()
 

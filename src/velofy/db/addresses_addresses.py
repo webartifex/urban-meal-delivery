@@ -77,12 +77,14 @@ class Path(meta.Base):
             ["addresses.id", "addresses.city_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
+            name="fk_addresses_addresses_to_addresses_via_first_address",
         ),
         sa.ForeignKeyConstraint(
             ["second_address_id", "city_id"],
             ["addresses.id", "addresses.city_id"],
             onupdate="RESTRICT",
             ondelete="RESTRICT",
+            name="fk_addresses_addresses_to_addresses_via_second_address",
         ),
         sa.CheckConstraint(
             "first_address_id < second_address_id",

@@ -298,7 +298,7 @@ class Order(meta.Base):
                 EXTRACT(SECOND FROM scheduled_delivery_at)::INTEGER = 0
             )
             """,
-            name="scheduled_orders_must_be_at_quarters_of_an_hour",
+            name="scheduled_orders_at_quarters_of_an_hour",
         ),
         sa.CheckConstraint(
             """
@@ -334,11 +334,11 @@ class Order(meta.Base):
             AND
             estimated_prep_duration <= 2700
             """,
-            name="estimated_prep_duration_between_0_and_2700",
+            name="estimated_prep_duration_from_0_to_2700",
         ),
         sa.CheckConstraint(
             "estimated_prep_duration % 60 = 0",
-            name="estimated_prep_duration_must_be_whole_minutes",
+            name="estimated_prep_duration_in_whole_minutes",
         ),
         sa.CheckConstraint(
             """
@@ -346,11 +346,11 @@ class Order(meta.Base):
             AND
             estimated_prep_buffer <= 900
             """,
-            name="estimated_prep_buffer_between_0_and_900",
+            name="estimated_prep_buffer_from_0_to_900",
         ),
         sa.CheckConstraint(
             "estimated_prep_buffer % 60 = 0",
-            name="estimated_prep_buffer_must_be_whole_minutes",
+            name="estimated_prep_buffer_in_whole_minutes",
         ),
         sa.CheckConstraint(
             """
@@ -358,7 +358,7 @@ class Order(meta.Base):
             AND
             utilization <= 100
             """,
-            name="utilization_between_0_and_100",
+            name="utilization_from_0_to_100",
         ),
         # A set value always has its `*_corrected` flag
         # => A missing value may only be flagged as corrected
