@@ -19,6 +19,9 @@ class Order(meta.Base):
 
     # == Columns ==
 
+    # Every `*_corrected` column tells whether the data cleaning
+    # changed or removed the value in the column before it
+
     id: orm.Mapped[int] = orm.mapped_column(
         sa.Integer,
         autoincrement=False,  # because the IDs come from the original data
@@ -46,7 +49,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     scheduled_delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -63,7 +65,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     cancelled_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -94,7 +95,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -103,7 +103,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     restaurant_confirmed_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -113,7 +112,6 @@ class Order(meta.Base):
         sa.Integer,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     estimated_prep_duration_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -133,7 +131,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     dispatch_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -142,7 +139,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     courier_notified_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -151,7 +147,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     courier_accepted_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -175,7 +170,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -190,7 +184,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     left_pickup_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -209,7 +202,6 @@ class Order(meta.Base):
         sa.DateTime,
     )
 
-    # Whether the data cleaning changed or removed the value in the column before it
     delivery_at_corrected: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
