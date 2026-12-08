@@ -157,26 +157,31 @@ class Address(meta.Base):
         "City",
         back_populates="addresses",
     )
+
     restaurants: orm.Mapped[list[db.Restaurant]] = orm.relationship(
         "Restaurant",
         back_populates="address",
     )
+
     orders_picked_up: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="pickup_address",
         foreign_keys="[Order.pickup_address_id]",
     )
+
     orders_delivered: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="delivery_address",
         foreign_keys="[Order.delivery_address_id]",
     )
+
     address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
         orm.relationship(
             "AddressPixelAssociation",
             back_populates="address",
         )
     )
+
     # Shortcut through the `.address_pixel_associations` to the `Pixel`s
     pixels: sa_assoc.AssociationProxy[list[db.Pixel]] = sa_assoc.association_proxy(
         "address_pixel_associations",

@@ -89,6 +89,7 @@ class Restaurant(meta.Base):
         "Address",
         back_populates="restaurants",
     )
+
     orders: orm.Mapped[list[db.Order]] = orm.relationship(
         "Order",
         back_populates="restaurant",

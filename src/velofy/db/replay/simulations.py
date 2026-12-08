@@ -78,6 +78,7 @@ class ReplaySimulation(meta.Base):
         "City",
         back_populates="replays",
     )
+
     orders: orm.Mapped[list[db.ReplayedOrder]] = orm.relationship(
         "ReplayedOrder",
         back_populates="simulation",

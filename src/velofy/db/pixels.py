@@ -102,18 +102,21 @@ class Pixel(meta.Base):
         "Grid",
         back_populates="pixels",
     )
+
     address_pixel_associations: orm.Mapped[list[db.AddressPixelAssociation]] = (
         orm.relationship(
             "AddressPixelAssociation",
             back_populates="pixel",
         )
     )
+
     # Shortcut through the `.address_pixel_associations` to the `Address`es
     addresses: sa_assoc.AssociationProxy[list[db.Address]] = sa_assoc.association_proxy(
         "address_pixel_associations",
         "address",
         creator=lambda address: db.AddressPixelAssociation(address=address),
     )
+
     forecasts: orm.Mapped[list[db.Forecast]] = orm.relationship(
         "Forecast",
         back_populates="pixel",

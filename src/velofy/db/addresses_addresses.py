@@ -133,6 +133,7 @@ class Path(meta.Base):
         "Address",
         foreign_keys="[Path.first_address_id, Path.city_id]",
     )
+
     second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
         foreign_keys="[Path.second_address_id, Path.city_id]",
