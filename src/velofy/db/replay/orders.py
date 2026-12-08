@@ -121,8 +121,7 @@ class ReplayedOrder(meta.Base):
             "actual_order_id",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["simulation_id"],
             ["replay_simulations.id"],
@@ -142,7 +141,7 @@ class ReplayedOrder(meta.Base):
             ondelete="RESTRICT",
         ),
         # -- Check constraints --
-        # The check constraints model some of the assumptions made in the simulations
+        # They model some of the assumptions made in the simulations
         #
         # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(

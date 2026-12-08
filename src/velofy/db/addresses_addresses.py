@@ -1,4 +1,4 @@
-"""Model for the `Path` relationship between two `Address`es."""
+"""Provide the ORM's `Path` model."""
 
 import functools
 import itertools
@@ -24,7 +24,7 @@ class Path(meta.Base):
     Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
 
-    As the couriers are on bicycles, we model the paths as
+    As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
 
     Implements an association pattern between `Address` and `Address`.
@@ -76,8 +76,7 @@ class Path(meta.Base):
             "second_address_id",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         #
         # The two `Address`es must be in the same `.city`
         sa.ForeignKeyConstraint(

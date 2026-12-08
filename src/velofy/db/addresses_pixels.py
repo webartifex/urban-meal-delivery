@@ -1,4 +1,4 @@
-"""Model for the many-to-many relationship between `Address`es and `Pixel`s."""
+"""Provide the ORM's `AddressPixelAssociation` model."""
 
 import sqlalchemy as sa
 from sqlalchemy import orm
@@ -57,8 +57,7 @@ class AddressPixelAssociation(meta.Base):
             "grid_id",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         #
         # An `Address` can only be on a `Grid` ...
         sa.ForeignKeyConstraint(

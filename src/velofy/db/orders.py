@@ -253,8 +253,7 @@ class Order(meta.Base):
             "ad_hoc",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["customer_id"],
             ["customers.id"],

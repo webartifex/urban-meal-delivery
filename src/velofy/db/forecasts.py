@@ -101,8 +101,7 @@ class Forecast(meta.Base):
             "model",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["pixel_id"],
             ["pixels.id"],

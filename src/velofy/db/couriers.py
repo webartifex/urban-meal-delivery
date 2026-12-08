@@ -37,17 +37,17 @@ class Courier(meta.Base):
         psql.DOUBLE_PRECISION,
     )
 
-    # The `capacity` of the courier's bag is measured in liters
+    # The capacity of the courier's bag is measured in liters
     capacity: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
 
-    # The `pay` is measured in cents
+    # The pay is measured in cents
     pay_per_hour: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
 
-    # The `pay` is measured in cents
+    # The pay is measured in cents
     pay_per_order: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )

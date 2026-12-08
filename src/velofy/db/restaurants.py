@@ -58,8 +58,7 @@ class Restaurant(meta.Base):
             "address_id",
         ),
         # -- Foreign keys --
-        # All foreign keys `RESTRICT`
-        # because data of finished stages must never change through cascades
+        # All `RESTRICT` as data of finished stages must never change through cascades
         sa.ForeignKeyConstraint(
             ["address_id"],
             ["addresses.id"],
