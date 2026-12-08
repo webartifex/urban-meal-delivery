@@ -154,6 +154,7 @@ class ReplayedOrder(meta.Base):
             """,
             name="ad_hoc_orders_within_business_hours",
         ),
+        # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
             """
             NOT (

@@ -234,6 +234,7 @@ class Order(meta.Base):
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
+        # `.scheduled_delivery_at` is set exactly for scheduled orders
         sa.CheckConstraint(
             """
             (
@@ -264,6 +265,7 @@ class Order(meta.Base):
             """,
             name="ad_hoc_orders_within_business_hours",
         ),
+        # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
             """
             NOT (
@@ -358,6 +360,8 @@ class Order(meta.Base):
             """,
             name="utilization_between_0_and_100",
         ),
+        # A set value always has its `*_corrected` flag
+        # => A missing value may only be flagged as corrected
         *(
             sa.CheckConstraint(
                 f"""
