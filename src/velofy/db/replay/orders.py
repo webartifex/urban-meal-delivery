@@ -174,7 +174,7 @@ class ReplayedOrder(meta.Base):
                 )
             )
             """,
-            name="ad_hoc_orders_within_business_hours",
+            name="ad_hoc_orders_within_operating_hours",
         ),
         # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
@@ -197,7 +197,7 @@ class ReplayedOrder(meta.Base):
                 )
             )
             """,
-            name="scheduled_orders_within_business_hours",
+            name="scheduled_orders_within_operating_hours",
         ),
         sa.CheckConstraint(
             """
@@ -319,7 +319,7 @@ class ReplayedOrder(meta.Base):
                 EXTRACT(HOUR FROM dispatch_at) < 11
             )
             """,
-            name="orders_dispatched_in_business_hours",
+            name="orders_dispatched_in_operating_hours",
         ),
         *(
             # The timestamps must be in the same order as in `Order`, extended by

@@ -138,7 +138,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -152,7 +152,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -171,7 +171,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -190,7 +190,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -230,7 +230,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -466,7 +466,7 @@ class TestConstraints:
 
     @pytest.mark.parametrize("column", ["restaurant_notified_at", "dispatch_at"])
     @pytest.mark.parametrize("hour", [0, 10])
-    def test_order_dispatched_in_non_business_hour(
+    def test_order_dispatched_in_non_operating_hour(
         self,
         db_session,
         make_replay_order,
@@ -493,7 +493,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="orders_dispatched_in_business_hours",
+            match="orders_dispatched_in_operating_hours",
         ):
             db_session.commit()
 

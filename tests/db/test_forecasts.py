@@ -376,7 +376,7 @@ class TestConstraints:
         assert forecast.low80 is not None
         assert forecast.high80 is not None
 
-        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint
+        # Do not trigger the "ci95_not_narrower_than_ci80" constraint
         forecast.low95 = None
         forecast.high95 = None
 
@@ -389,7 +389,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ci_upper_bound_greater_than_lower_bound",
+            match="ci_lower_bound_not_above_upper_bound",
         ):
             db_session.commit()
 
@@ -398,7 +398,7 @@ class TestConstraints:
         assert forecast.low95 is not None
         assert forecast.high95 is not None
 
-        # Do not trigger the "ci95_must_be_wider_than_ci80" constraint
+        # Do not trigger the "ci95_not_narrower_than_ci80" constraint
         forecast.low80 = None
         forecast.high80 = None
 
@@ -411,7 +411,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ci_upper_bound_greater_than_lower_bound",
+            match="ci_lower_bound_not_above_upper_bound",
         ):
             db_session.commit()
 
@@ -426,7 +426,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ci95_must_be_wider_than_ci80",
+            match="ci95_not_narrower_than_ci80",
         ):
             db_session.commit()
 
@@ -444,7 +444,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ci95_must_be_wider_than_ci80",
+            match="ci95_not_narrower_than_ci80",
         ):
             db_session.commit()
 

@@ -197,7 +197,7 @@ class Forecast(meta.Base):
                 high95 < low95
             )
             """,
-            name="ci_upper_bound_greater_than_lower_bound",
+            name="ci_lower_bound_not_above_upper_bound",
         ),
         sa.CheckConstraint(
             """
@@ -207,7 +207,7 @@ class Forecast(meta.Base):
                 high95 < high80
             )
             """,
-            name="ci95_must_be_wider_than_ci80",
+            name="ci95_not_narrower_than_ci80",
         ),
         # -- Indexes --
         sa.Index(

@@ -152,7 +152,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -164,7 +164,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="ad_hoc_orders_within_business_hours",
+            match="ad_hoc_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -179,7 +179,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -194,7 +194,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
@@ -226,7 +226,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="scheduled_orders_within_business_hours",
+            match="scheduled_orders_within_operating_hours",
         ):
             db_session.commit()
 
