@@ -99,6 +99,10 @@ class TestingConfig(Config):
 
     DATABASE_URI = os.getenv("DATABASE_URI_TESTING") or Config.DATABASE_URI
 
+    # Tests must never call Google Maps with the real key
+    # => A dummy that passes the format check in `googlemaps.Client`
+    GOOGLE_MAPS_API_KEY = "AIza-dummy-key-for-testing"
+
     # Fall back to a random schema per test run
     # => Test runs cannot collide in a shared database
     CLEAN_SCHEMA = os.getenv("CLEAN_SCHEMA_TESTING") or random_schema_name()
