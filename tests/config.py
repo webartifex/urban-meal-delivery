@@ -7,6 +7,7 @@ from velofy import config as pkg_config
 
 # The day on which most test cases take place
 YEAR, MONTH, DAY = 2016, 7, 1
+
 # Same day as a `tuple`
 DATE = (YEAR, MONTH, DAY)
 
@@ -23,6 +24,7 @@ END = dt.datetime(_end.year, _end.month, _end.day, pkg_config.SERVICE_END, 0)
 LONG_TIME_STEP = 60
 SHORT_TIME_STEP = 30
 TIME_STEPS = (SHORT_TIME_STEP, LONG_TIME_STEP)
+
 # Vertical `frequency`s are 7 days times the time steps per day (12 operating hours)
 # => 84 and 168 for the `LONG_TIME_STEP` and `SHORT_TIME_STEP`
 VERTICAL_FREQUENCY_LONG = 7 * 12

@@ -1,10 +1,13 @@
 """Test the `OrderHistory.aggregate_orders()` method."""
 
 import datetime as dt
+import random
 
 import pytest
 
 from tests import config as test_config
+from tests.db.fake_data import factories
+from velofy import config as pkg_config
 from velofy import db
 from velofy.forecasts import timify
 
@@ -20,10 +23,10 @@ class TestAggregateOrders:
     def addresses_mock(self, db_session, mocker, monkeypatch):
         """A `Mock` whose `.return_value` are to be set ...
 
-        ... to the addresses that are gridified. The addresses are
-        all considered `Order.pickup_address` attributes for some orders.
+        ... to the `Address`es that are gridified. The `Address`es are
+        all considered `Order.pickup_address`es for some `Order`s.
 
-        Note: This fixture also exists in `tests.db.test_grids`.
+        This fixture also exists in `tests.db.test_grids`.
         """
         mock = mocker.Mock()
         query = mock.scalars.return_value.unique.return_value.all
@@ -43,6 +46,7 @@ class TestAggregateOrders:
         # `+1` as otherwise there would be a second pixel in one direction
         side_length = max(city.total_x, city.total_y) + 1
         grid = db.Grid.gridify(city=city, side_length=side_length)
+
         db_session.add(grid)
 
         assert len(grid.pixels) == 1  # sanity check
@@ -52,6 +56,7 @@ class TestAggregateOrders:
     def test_no_orders(self, db_session, one_pixel_grid, restaurant):
         """Edge case that does not occur for real-life data."""
         db_session.commit()
+
         assert len(restaurant.orders) == 0  # sanity check
 
         oh = timify.OrderHistory(
@@ -72,11 +77,18 @@ class TestAggregateOrders:
     ):
         """12 ad-hoc orders, one per operating hour."""
         # Create one order per hour and 12 orders in total
-        for hour in range(11, 23):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -106,11 +118,18 @@ class TestAggregateOrders:
     ):
         """10 ad-hoc orders, one per hour, no orders after 21."""
         # Create one order per hour and 10 orders in total
-        for hour in range(11, 21):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END - 2,  # = 9 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -141,11 +160,19 @@ class TestAggregateOrders:
     ):
         """6 ad-hoc orders, one every other hour."""
         # Create one order every other hour
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -180,15 +207,35 @@ class TestAggregateOrders:
         ad_hoc_order = make_order(
             scheduled=False,
             restaurant=restaurant,
-            placed_at=dt.datetime(*test_config.DATE, 11, 11),
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                random.randint(  # hour
+                    pkg_config.SERVICE_START,
+                    pkg_config.SERVICE_END - 1,
+                ),
+                random.randint(0, 59),  # minute
+            ),
         )
         db_session.add(ad_hoc_order)
+
+        scheduled_hour = random.randint(
+            pkg_config.SERVICE_START,
+            pkg_config.SERVICE_END - 1,
+        )
 
         pre_order = make_order(
             scheduled=True,
             restaurant=restaurant,
-            placed_at=dt.datetime(*test_config.DATE, 9, 0),
-            scheduled_delivery_at=dt.datetime(*test_config.DATE, 12, 0),
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                scheduled_hour - 2,
+                random.randint(0, 59),  # minute
+            ),
+            scheduled_delivery_at=dt.datetime(
+                *test_config.DATE,
+                scheduled_hour,
+                15 * random.randint(0, 3),  # quarter of the hour
+            ),
         )
         db_session.add(pre_order)
 
@@ -220,12 +267,19 @@ class TestAggregateOrders:
 
         In half the time steps, there is no demand.
         """
-        # Create one order per hour and 10 orders in total
-        for hour in range(11, 23):
+        # Create one order in the first half of every hour and 12 orders in total
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, test_config.SHORT_TIME_STEP - 1),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -260,16 +314,27 @@ class TestAggregateOrders:
         In total, there are 18 orders.
         """
         # Create one order per hour and 12 orders in total
-        for hour in range(11, 23):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
         # Create one order every other hour and 6 orders in total
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
@@ -278,7 +343,7 @@ class TestAggregateOrders:
                     test_config.MONTH,
                     test_config.DAY + 1,
                     hour,
-                    11,
+                    random.randint(0, 59),  # minute
                 ),
             )
             db_session.add(order)
@@ -348,41 +413,38 @@ class TestAggregateOrders:
         restaurant1, restaurant2 = address1.restaurants[0], address2.restaurants[0]
 
         # Create one order every other hour for `restaurant1`
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant1,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
         # Create two orders per hour for `restaurant2`
-        for hour in range(11, 23):
-            order = make_order(
-                scheduled=False,
-                restaurant=restaurant2,
-                placed_at=dt.datetime(
-                    test_config.YEAR,
-                    test_config.MONTH,
-                    test_config.DAY,
-                    hour,
-                    13,
-                ),
-            )
-            db_session.add(order)
-
-            order = make_order(
-                scheduled=False,
-                restaurant=restaurant2,
-                placed_at=dt.datetime(
-                    test_config.YEAR,
-                    test_config.MONTH,
-                    test_config.DAY,
-                    hour,
-                    14,
-                ),
-            )
-            db_session.add(order)
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
+            for _ in range(2):
+                order = make_order(
+                    scheduled=False,
+                    restaurant=restaurant2,
+                    placed_at=dt.datetime(
+                        *test_config.DATE,
+                        hour,
+                        random.randint(0, 59),  # minute
+                    ),
+                )
+                db_session.add(order)
 
         db_session.commit()
 
@@ -402,3 +464,138 @@ class TestAggregateOrders:
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 2
         assert result["n_orders"].sum() == 30
+
+    def test_orders_at_the_edges_of_half_hour_time_steps(
+        self,
+        db_session,
+        one_pixel_grid,
+        restaurant,
+        make_order,
+    ):
+        """4 ad-hoc orders, at the first and last second of 2 time steps."""
+        hour = random.randint(
+            pkg_config.SERVICE_START,
+            pkg_config.SERVICE_END - 1,
+        )
+
+        for minute, second in ((0, 0), (29, 59), (30, 0), (59, 59)):
+            order = make_order(
+                scheduled=False,
+                restaurant=restaurant,
+                placed_at=dt.datetime(*test_config.DATE, hour, minute, second),
+            )
+            db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.SHORT_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Each order lands in the time step it was placed in
+        pixel_id = one_pixel_grid.pixels[0].id
+        first_step = dt.datetime(*test_config.DATE, hour, 0)
+        second_step = dt.datetime(*test_config.DATE, hour, 30)
+        assert result.loc[(pixel_id, first_step), "n_orders"] == 2
+        assert result.loc[(pixel_id, second_step), "n_orders"] == 2
+        assert result["n_orders"].sum() == 4
+
+    def test_another_grid_in_the_same_city(
+        self,
+        db_session,
+        city,
+        one_pixel_grid,
+        restaurant,
+        make_order,
+    ):
+        """1 ad-hoc order whose address is also in another grid."""
+        # Another `side_length` => Another grid with the same address
+        other_grid = db.Grid.gridify(
+            city=city,
+            side_length=one_pixel_grid.side_length + 1,
+        )
+        db_session.add(other_grid)
+
+        order = make_order(
+            scheduled=False,
+            restaurant=restaurant,
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                random.randint(  # hour
+                    pkg_config.SERVICE_START,
+                    pkg_config.SERVICE_END - 1,
+                ),
+                random.randint(0, 59),  # minute
+            ),
+        )
+        db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.LONG_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Only the pixel of the `one_pixel_grid` shows up
+        pixel_ids = result.index.get_level_values("pixel_id").unique()
+        assert pixel_ids.tolist() == [one_pixel_grid.pixels[0].id]
+        assert result["n_orders"].sum() == 1
+
+    def test_another_city(
+        self,
+        db_session,
+        city_data,
+        one_pixel_grid,
+        restaurant,
+        make_restaurant,
+        make_order,
+        addresses_mock,
+    ):
+        """2 ad-hoc orders, one in the `city` and one in another city."""
+        # Same bounds as the `city` => Same coordinates in `Grid.gridify()`
+        other_city = db.City(**{**city_data, "id": 2, "name": "Lyon"})
+        other_address = factories.AddressFactory.build()
+        other_city.addresses.append(other_address)
+        other_restaurant = make_restaurant(address=other_address)
+
+        addresses_mock.return_value = [other_address]
+        other_grid = db.Grid.gridify(
+            city=other_city,
+            side_length=one_pixel_grid.side_length,
+        )
+        db_session.add(other_grid)
+
+        for restaurant_ in (restaurant, other_restaurant):
+            order = make_order(
+                scheduled=False,
+                restaurant=restaurant_,
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    random.randint(  # hour
+                        pkg_config.SERVICE_START,
+                        pkg_config.SERVICE_END - 1,
+                    ),
+                    random.randint(0, 59),  # minute
+                ),
+            )
+            db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.LONG_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Only the order in the `city` shows up
+        pixel_ids = result.index.get_level_values("pixel_id").unique()
+        assert pixel_ids.tolist() == [one_pixel_grid.pixels[0].id]
+        assert result["n_orders"].sum() == 1

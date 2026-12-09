@@ -67,80 +67,46 @@ class OrderHistory:
 
     def aggregate_orders(self) -> pd.DataFrame:  # pragma: no cover
         """Generate and load all order totals from the database."""
-        # Without any demand in a `time_step`, `data` lacks
-        # the corresponding "pixel_id"-"start_at" pair
+        placed_at = db.Order.placed_at
+
+        # Floor `placed_at` to the start of its `time_step`
+        _a_minute = sa.literal(dt.timedelta(minutes=1))
+        _minute_part = sa.cast(sa.extract("minute", placed_at), sa.Integer)
+        _minutes_into_step = (_minute_part % self._time_step) * _a_minute
+        _placed_at_without_seconds = sa.func.date_trunc("minute", placed_at)
+        start_at = _placed_at_without_seconds - _minutes_into_step
+
+        orders = (
+            sa.select(
+                db.AddressPixelAssociation.pixel_id,
+                start_at.label("start_at"),
+            )
+            .select_from(db.Order)
+            .join(
+                db.AddressPixelAssociation,
+                db.AddressPixelAssociation.address_id == db.Order.pickup_address_id,
+            )
+            # The composite foreign keys of the `AddressPixelAssociation`
+            # => Its `.grid_id` implies the `.city_id`
+            .where(
+                db.Order.ad_hoc.is_(True),
+                db.AddressPixelAssociation.grid_id == self._grid.id,
+            )
+            # Grouping in this query would repeat the `start_at` formula
+            # => PostgreSQL cannot tell the two copies are equal
+            .subquery()
+        )
+
+        # Without any demand in a `time_step`,
+        # the `data` lack the corresponding "pixel_id"-"start_at" pair
         data = pd.read_sql_query(
-            sa.text(
-                f"""
-                SELECT
-                    pixel_id,
-                    start_at,
-                    COUNT(*) AS n_orders
-                FROM (
-                    SELECT
-                        pixel_id,
-                        placed_at_without_seconds - minutes_to_be_cut AS start_at
-                    FROM (
-                        SELECT
-                            pixels.pixel_id,
-                            DATE_TRUNC('MINUTE', orders.placed_at)
-                                AS placed_at_without_seconds,
-                            (
-                                (
-                                    (
-                                        EXTRACT(MINUTES FROM orders.placed_at)::INTEGER
-                                            % {self._time_step}
-                                    )::TEXT
-                                    ||
-                                    ' MINUTES'
-                                )::INTERVAL
-                            ) AS minutes_to_be_cut
-                        FROM (
-                            SELECT
-                                {pkg_config.CLEAN_SCHEMA}.orders.id,
-                                {pkg_config.CLEAN_SCHEMA}.orders.placed_at,
-                                {pkg_config.CLEAN_SCHEMA}.orders.pickup_address_id
-                            FROM
-                                {pkg_config.CLEAN_SCHEMA}.orders
-                            INNER JOIN (
-                                SELECT
-                                    {pkg_config.CLEAN_SCHEMA}.addresses.id AS address_id
-                                FROM
-                                    {pkg_config.CLEAN_SCHEMA}.addresses
-                                WHERE
-                                    {pkg_config.CLEAN_SCHEMA}.addresses.city_id
-                                        = {self._grid.city.id}
-                            ) AS in_city
-                                ON {pkg_config.CLEAN_SCHEMA}.orders.pickup_address_id
-                                    = in_city.address_id
-                            WHERE
-                                {pkg_config.CLEAN_SCHEMA}.orders.ad_hoc IS TRUE
-                        ) AS
-                            orders
-                        INNER JOIN (
-                            SELECT
-                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.address_id,
-                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.pixel_id
-                            FROM
-                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels
-                            WHERE
-                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.grid_id
-                                    = {self._grid.id}
-                                AND
-                                {pkg_config.CLEAN_SCHEMA}.addresses_pixels.city_id
-                                    = {self._grid.city.id} -- -> sanity check
-                        ) AS pixels
-                            ON orders.pickup_address_id = pixels.address_id
-                    ) AS placed_at_aggregated_into_start_at
-                ) AS pixel_start_at_combinations
-                GROUP BY
-                    pixel_id,
-                    start_at
-                ORDER BY
-                    pixel_id,
-                    start_at;
-                """,  # noqa: S608
-            ),
+            sa.select(
+                orders.c.pixel_id,
+                orders.c.start_at,
+                sa.func.count().label("n_orders"),
+            )
+            .group_by(orders.c.pixel_id, orders.c.start_at)
+            .order_by(orders.c.pixel_id, orders.c.start_at),
             con=db.session.connection(),
             index_col=["pixel_id", "start_at"],
         )
@@ -148,14 +114,22 @@ class OrderHistory:
         if data.empty:
             return data
 
-        # The `index` holds the "pixel_id" and "start_at" levels
+        # Tell the type checker
+        # that the `index` holds the "pixel_id" and "start_at" levels
         index = t.cast(pd.MultiIndex, data.index)
 
         # Calculate the first and last "start_at" value ...
         start_day = index.levels[1].min().date()
-        start = dt.datetime.combine(start_day, dt.time(pkg_config.SERVICE_START))
+        start = dt.datetime.combine(
+            start_day,
+            dt.time(pkg_config.SERVICE_START),
+        )
         end_day = index.levels[1].max().date()
-        end = dt.datetime.combine(end_day, dt.time(pkg_config.SERVICE_END))
+        end = dt.datetime.combine(
+            end_day,
+            dt.time(pkg_config.SERVICE_END),
+        )
+
         # ... and all "pixel_id"-"start_at" pairs within the operating hours
         gen = (
             (pixel_id, start_at)
@@ -164,7 +138,7 @@ class OrderHistory:
             if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
         )
 
-        # Re-index `data` filling in `0`s where there is no demand
+        # Re-index the `data` filling in `0`s where there is no demand
         index = pd.MultiIndex.from_tuples(gen)
         index.names = ["pixel_id", "start_at"]
 
