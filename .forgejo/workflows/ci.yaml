@@ -22,7 +22,7 @@ env:
 
 jobs:
 
-  lint:
+  checks:
     name: Check the code and docs
     runs-on: debian-13
 
@@ -138,7 +138,7 @@ jobs:
       matrix:
         session: ${{ fromJSON(needs.sessions.outputs.sessions) }}
 
-    # Same database as in the "lint" job
+    # Same database as in the "checks" job
     services: *database
 
     steps:
