@@ -1,7 +1,6 @@
 """Forecast by linear extrapolation of a seasonal component."""
 
 import pandas as pd
-from statsmodels.tsa import api as tsa
 
 
 def predict(
@@ -36,6 +35,9 @@ def predict(
         ValueError: if `training_ts` contains `NaN` values or some predictions
             could not be made for time steps in the `forecast_interval`
     """
+    # Importing `statsmodels` is heavy => Only when the method runs
+    from statsmodels.tsa import api as tsa
+
     if training_ts.isna().any():
         msg = "`training_ts` must not contain `NaN` values"
         raise ValueError(msg)

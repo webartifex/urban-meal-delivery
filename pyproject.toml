@@ -811,6 +811,7 @@ banned-from = [
 # => This also exempts them from "PLC0415" (`import` outside the top level)
 banned-module-level-imports = [
     "rpy2",  # Starts R
+    "statsmodels",
 ]
 
 
