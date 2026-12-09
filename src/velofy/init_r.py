@@ -9,9 +9,6 @@ to install all R dependencies on a Debian based system.
 
 import functools
 
-from rpy2.rinterface_lib import callbacks as r_callbacks
-from rpy2.robjects import packages as r_packages
-
 
 def _silence(*_args: object, **_kwargs: object) -> None:  # pragma: no cover
     """Swallow a message from R's console."""
@@ -24,6 +21,11 @@ def load_r_packages() -> None:
     Raises:
         r_packages.PackageNotInstalledError: if an R package is not installed
     """
+    # Importing `rpy2.robjects` starts R and is heavy
+    # => Only when a method runs
+    from rpy2.rinterface_lib import callbacks as r_callbacks
+    from rpy2.robjects import packages as r_packages
+
     # R's console messages would clutter the output => Suppress them
     # See: https://stackoverflow.com/a/63220287
     r_callbacks.consolewrite_print = _silence

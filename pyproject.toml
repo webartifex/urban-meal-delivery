@@ -635,7 +635,9 @@ select = [
     "T10",
     # flake8-todos => Unify TODOs
     "TD",
-    # flake8-tidy-imports ("I25") => No relative imports
+    # flake8-tidy-imports ("I25")
+    # => - No relative imports
+    #    - No heavy libraries at module level (see [tool.ruff.lint.flake8-tidy-imports])
     "TID",
     # tryceratops => Clean exception handling
     "TRY",
@@ -800,6 +802,17 @@ banned-from = [
 "tests.config" = "test_config"
 "typing" = "t"
 "velofy.config" = "pkg_config"
+
+
+[tool.ruff.lint.flake8-tidy-imports]
+
+# Heavy libraries slow down `import velofy`
+# => Import them where they are used instead
+# => This also exempts them from "PLC0415" (`import` outside the top level)
+banned-module-level-imports = [
+    "rpy2",  # Starts R
+    "statsmodels",
+]
 
 
 [tool.ruff.lint.isort]  # aligned with [tool.isort] above

@@ -7,8 +7,6 @@ using the `rpy2` library.
 import math
 
 import pandas as pd
-from rpy2 import robjects
-from rpy2.robjects import pandas2ri
 
 from velofy import init_r
 
@@ -162,6 +160,11 @@ def stl(  # noqa: C901,PLR0912,PLR0913,PLR0915
         msg = "`no` must be non-negative"
         raise ValueError(msg)
     robust = no > 0
+
+    # Importing `rpy2.robjects` starts R and is heavy
+    # => Only when a method runs
+    from rpy2 import robjects
+    from rpy2.robjects import pandas2ri
 
     # Load the R packages on first use
     # => Code and tests not using them do not need them
