@@ -15,7 +15,6 @@ defaults:
 # Same variables as in `.env` on `nehemiah`, the main development machine
 env:
   DATABASE_URI: postgresql://user:password@postgres:5432/db
-  GOOGLE_MAPS_API_KEY: AIzaDummyKeyForTests  # Fake key to mock the Google API
   R_LIBS: /usr/lib/R/site-library
   UV_NO_SYNC: "1"  # Keep `uv run` from installing all groups (see the setup action)
   UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
