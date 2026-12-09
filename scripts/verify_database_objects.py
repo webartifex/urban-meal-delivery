@@ -63,6 +63,8 @@ def main() -> int:
     print(f'Creating the objects in schema {schema!r} in the "orm" database')
     with orm_engine.begin() as conn:
         conn.execute(sa.schema.CreateSchema(schema))
+        # The exclusion constraint on `Forecast.actual` needs `=` in GiST indexes
+        conn.execute(sa.text("CREATE EXTENSION IF NOT EXISTS btree_gist;"))
     # The first connection found no default schema as the `schema` did not exist yet
     # => A fresh connection picks it up from the `search_path`
     orm_engine.dispose()

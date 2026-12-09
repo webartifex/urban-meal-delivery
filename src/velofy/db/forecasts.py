@@ -55,7 +55,7 @@ class Forecast(meta.Base):
     )
 
     # The actual order counts are stored redundantly for convenient retrieval
-    # => Nothing keeps them consistent across the `.model`s
+    # => An exclusion constraint keeps them consistent across the models
     actual: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
@@ -101,6 +101,17 @@ class Forecast(meta.Base):
             "time_step",
             "train_horizon",
             "model",
+        ),
+        # -- Exclusion constraints --
+        # A model is a `.model` with its `.train_horizon`
+        # => The `.actual` order count must not depend on it
+        psql.ExcludeConstraint(
+            ("pixel_id", "="),
+            ("start_at", "="),
+            ("time_step", "="),
+            ("actual", "<>"),
+            using="gist",
+            name="actuals_agree_across_models",
         ),
         # -- Foreign keys --
         # All `RESTRICT` as data of finished stages must never change through cascades

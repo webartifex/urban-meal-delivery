@@ -471,6 +471,76 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="duplicate key value"):
             db_session.commit()
 
+    @pytest.mark.parametrize(
+        ["attribute", "value"],
+        [("model", "other"), ("train_horizon", 1)],
+    )
+    def test_different_actuals_across_models(
+        self,
+        db_session,
+        forecast,
+        attribute,
+        value,
+    ):
+        """Insert a record that violates the exclusion constraint."""
+        db_session.add(forecast)
+        db_session.commit()
+
+        another_forecast = db.Forecast(
+            pixel=forecast.pixel,
+            start_at=forecast.start_at,
+            time_step=forecast.time_step,
+            train_horizon=forecast.train_horizon,
+            model=forecast.model,
+            actual=forecast.actual + 1,
+            prediction=2,
+            low80=1,
+            high80=3,
+            low95=0,
+            high95=4,
+        )
+        setattr(another_forecast, attribute, value)
+        db_session.add(another_forecast)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="actuals_agree_across_models",
+        ):
+            db_session.commit()
+
+    @pytest.mark.parametrize(
+        ["attribute", "value"],
+        [("model", "other"), ("train_horizon", 1)],
+    )
+    def test_same_actuals_across_models(
+        self,
+        db_session,
+        forecast,
+        attribute,
+        value,
+    ):
+        """Insert a record that agrees with the actual of another model."""
+        db_session.add(forecast)
+        db_session.commit()
+
+        another_forecast = db.Forecast(
+            pixel=forecast.pixel,
+            start_at=forecast.start_at,
+            time_step=forecast.time_step,
+            train_horizon=forecast.train_horizon,
+            model=forecast.model,
+            actual=forecast.actual,
+            prediction=2,
+            low80=1,
+            high80=3,
+            low95=0,
+            high95=4,
+        )
+        setattr(another_forecast, attribute, value)
+        db_session.add(another_forecast)
+
+        db_session.commit()
+
 
 class TestFromDataFrameConstructor:
     """Test the alternative `Forecast.from_dataframe()` constructor."""
