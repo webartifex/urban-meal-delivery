@@ -1,6 +1,7 @@
 """Forecast by linear extrapolation of a seasonal component."""
 
 import pandas as pd
+from statsmodels.tsa import tsatools
 
 
 def predict(
@@ -35,9 +36,6 @@ def predict(
         ValueError: if `training_ts` contains `NaN` values or some predictions
             could not be made for time steps in the `forecast_interval`
     """
-    # Importing `statsmodels` is heavy => Only when the method runs
-    from statsmodels.tsa import api as tsa
-
     if training_ts.isna().any():
         msg = "`training_ts` must not contain `NaN` values"
         raise ValueError(msg)
@@ -49,7 +47,7 @@ def predict(
         # Obtain all `observations` of the same seasonal lag
         # and fit a straight line through them (= `trend`)
         observations = training_ts.iloc[lag::frequency]
-        trend = observations - tsa.detrend(observations)
+        trend = observations - tsatools.detrend(observations)
 
         # Create a point forecast by linear extrapolation
         # for one or even more time steps ahead
