@@ -86,7 +86,8 @@ class ReplayedOrder(meta.Base):
         sa.DateTime,
     )
 
-    # The utilization is measured in percent
+    # The original data do not document the meaning of the `utilization`
+    # => A per-order percentage from 1 to 100, independent of the courier's bag
     utilization: orm.Mapped[int | None] = orm.mapped_column(
         sa.SmallInteger,
     )
@@ -299,8 +300,7 @@ class ReplayedOrder(meta.Base):
             "estimated_prep_duration % 60 = 0",
             name="estimated_prep_duration_in_whole_minutes",
         ),
-        # A modeled `.utilization` must be realistic
-        # => It follows from the actual `.capacity` and `.utilization`
+        # Same range as the `Order.utilization`
         sa.CheckConstraint(
             """
             0 <= utilization

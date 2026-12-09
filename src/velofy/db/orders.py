@@ -151,7 +151,8 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # The utilization is measured in percent
+    # The original data do not document the meaning of the `utilization`
+    # => A per-order percentage from 1 to 100, independent of the courier's bag
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
@@ -175,7 +176,8 @@ class Order(meta.Base):
     )
 
     # The original data logged an issue with the courier's confirmation
-    # => `.pickup_at` tends to be late
+    # => `.pickup_at` tends to be late, unless `.pickup_at_corrected`
+    # => Fits for the simulations must exclude it, unless corrected
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -207,7 +209,8 @@ class Order(meta.Base):
     )
 
     # The original data logged an issue with the courier's confirmation
-    # => `.delivery_at` tends to be late
+    # => `.delivery_at` tends to be late, unless `.delivery_at_corrected`
+    # => Fits for the simulations must exclude it, unless corrected
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
