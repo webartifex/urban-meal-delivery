@@ -5,3 +5,11 @@ requirements.txt linguist-generated=true
 
 # `uv` writes it
 uv.lock linguist-generated=true
+
+
+# Research and setup instructions, not code that the package runs
+# => Forgejo leaves them out of the language statistics
+research/** linguist-documentation
+
+# The notebooks export these maps
+research/visualizations/*.html linguist-generated=true
