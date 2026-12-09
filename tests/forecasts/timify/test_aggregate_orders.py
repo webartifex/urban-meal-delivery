@@ -1,10 +1,13 @@
 """Test the `OrderHistory.aggregate_orders()` method."""
 
 import datetime as dt
+import random
 
 import pytest
 
 from tests import config as test_config
+from tests.db.fake_data import factories
+from velofy import config as pkg_config
 from velofy import db
 from velofy.forecasts import timify
 
@@ -402,3 +405,138 @@ class TestAggregateOrders:
         assert result["n_orders"].min() == 0
         assert result["n_orders"].max() == 2
         assert result["n_orders"].sum() == 30
+
+    def test_orders_at_the_edges_of_half_hour_time_steps(
+        self,
+        db_session,
+        one_pixel_grid,
+        restaurant,
+        make_order,
+    ):
+        """4 ad-hoc orders, at the first and last second of 2 time steps."""
+        hour = random.randint(
+            pkg_config.SERVICE_START,
+            pkg_config.SERVICE_END - 1,
+        )
+
+        for minute, second in ((0, 0), (29, 59), (30, 0), (59, 59)):
+            order = make_order(
+                scheduled=False,
+                restaurant=restaurant,
+                placed_at=dt.datetime(*test_config.DATE, hour, minute, second),
+            )
+            db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.SHORT_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Each order lands in the time step it was placed in
+        pixel_id = one_pixel_grid.pixels[0].id
+        first_step = dt.datetime(*test_config.DATE, hour, 0)
+        second_step = dt.datetime(*test_config.DATE, hour, 30)
+        assert result.loc[(pixel_id, first_step), "n_orders"] == 2
+        assert result.loc[(pixel_id, second_step), "n_orders"] == 2
+        assert result["n_orders"].sum() == 4
+
+    def test_another_grid_in_the_same_city(
+        self,
+        db_session,
+        city,
+        one_pixel_grid,
+        restaurant,
+        make_order,
+    ):
+        """1 ad-hoc order whose address is also in another grid."""
+        # Another `side_length` => Another grid with the same address
+        other_grid = db.Grid.gridify(
+            city=city,
+            side_length=one_pixel_grid.side_length + 1,
+        )
+        db_session.add(other_grid)
+
+        order = make_order(
+            scheduled=False,
+            restaurant=restaurant,
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                random.randint(  # hour
+                    pkg_config.SERVICE_START,
+                    pkg_config.SERVICE_END - 1,
+                ),
+                random.randint(0, 59),  # minute
+            ),
+        )
+        db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.LONG_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Only the pixel of the `one_pixel_grid` shows up
+        pixel_ids = result.index.get_level_values("pixel_id").unique()
+        assert pixel_ids.tolist() == [one_pixel_grid.pixels[0].id]
+        assert result["n_orders"].sum() == 1
+
+    def test_another_city(
+        self,
+        db_session,
+        city_data,
+        one_pixel_grid,
+        restaurant,
+        make_restaurant,
+        make_order,
+        addresses_mock,
+    ):
+        """2 ad-hoc orders, one in the `city` and one in another city."""
+        # Same bounds as the `city` => Same coordinates in `Grid.gridify()`
+        other_city = db.City(**{**city_data, "id": 2, "name": "Lyon"})
+        other_address = factories.AddressFactory.build()
+        other_city.addresses.append(other_address)
+        other_restaurant = make_restaurant(address=other_address)
+
+        addresses_mock.return_value = [other_address]
+        other_grid = db.Grid.gridify(
+            city=other_city,
+            side_length=one_pixel_grid.side_length,
+        )
+        db_session.add(other_grid)
+
+        for restaurant_ in (restaurant, other_restaurant):
+            order = make_order(
+                scheduled=False,
+                restaurant=restaurant_,
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    random.randint(  # hour
+                        pkg_config.SERVICE_START,
+                        pkg_config.SERVICE_END - 1,
+                    ),
+                    random.randint(0, 59),  # minute
+                ),
+            )
+            db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=test_config.LONG_TIME_STEP,
+        )
+
+        result = oh.aggregate_orders()
+
+        # Only the order in the `city` shows up
+        pixel_ids = result.index.get_level_values("pixel_id").unique()
+        assert pixel_ids.tolist() == [one_pixel_grid.pixels[0].id]
+        assert result["n_orders"].sum() == 1
