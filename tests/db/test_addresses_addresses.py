@@ -632,7 +632,7 @@ class TestSyncWithGoogleMaps:
 
         monkeypatch.setattr(gm.Client, "directions", directions)
 
-    def test_sync_instances_with_google_maps(self, path):
+    def test_sync_instances_with_google_maps(self, path, api_response):
         """Call the method for a `Path` without Google data."""
         path.bicycle_distance = None
         path.bicycle_duration = None
@@ -642,7 +642,31 @@ class TestSyncWithGoogleMaps:
 
         assert path.bicycle_distance == 9_999
         assert path.bicycle_duration == 596
-        assert path._directions is not None
+        # The first step's start plus every step's end
+        steps = api_response[0]["legs"][0]["steps"]
+        assert len(path._directions) == len(steps) + 1
+        assert path._directions[0] == [
+            steps[0]["start_location"]["lat"],
+            steps[0]["start_location"]["lng"],
+        ]
+
+    def test_steps_not_connected(self, path, api_response):
+        """A step does not start where the previous one ended."""
+        path.bicycle_distance = None
+        steps = api_response[0]["legs"][0]["steps"]
+        steps[1]["start_location"] = {"lat": 0.0, "lng": 0.0}
+
+        with pytest.raises(RuntimeError, match="does not start where"):
+            path.sync_with_google_maps()
+
+    def test_route_with_a_cycle(self, path, api_response):
+        """The route returns to its first point."""
+        path.bicycle_distance = None
+        steps = api_response[0]["legs"][0]["steps"]
+        steps[-1]["end_location"] = dict(steps[0]["start_location"])
+
+        with pytest.raises(RuntimeError, match="passes a point twice"):
+            path.sync_with_google_maps()
 
     def test_repeated_sync_instances_with_google_maps(self, path):
         """Call the method for a `Path` with Google data.
