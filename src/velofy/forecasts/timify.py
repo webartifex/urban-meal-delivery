@@ -119,14 +119,22 @@ class OrderHistory:
         if data.empty:
             return data
 
-        # The `index` holds the "pixel_id" and "start_at" levels
+        # Tell the type checker
+        # that the `index` holds the "pixel_id" and "start_at" levels
         index = t.cast(pd.MultiIndex, data.index)
 
         # Calculate the first and last "start_at" value ...
         start_day = index.levels[1].min().date()
-        start = dt.datetime.combine(start_day, dt.time(pkg_config.SERVICE_START))
+        start = dt.datetime.combine(
+            start_day,
+            dt.time(pkg_config.SERVICE_START),
+        )
         end_day = index.levels[1].max().date()
-        end = dt.datetime.combine(end_day, dt.time(pkg_config.SERVICE_END))
+        end = dt.datetime.combine(
+            end_day,
+            dt.time(pkg_config.SERVICE_END),
+        )
+
         # ... and all "pixel_id"-"start_at" pairs within the operating hours
         gen = (
             (pixel_id, start_at)
@@ -135,7 +143,7 @@ class OrderHistory:
             if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
         )
 
-        # Re-index `data` filling in `0`s where there is no demand
+        # Re-index the `data` filling in `0`s where there is no demand
         index = pd.MultiIndex.from_tuples(gen)
         index.names = ["pixel_id", "start_at"]
 
