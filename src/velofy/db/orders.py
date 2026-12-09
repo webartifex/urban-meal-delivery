@@ -177,6 +177,7 @@ class Order(meta.Base):
 
     # The original data logged an issue with the courier's confirmation
     # => `.pickup_at` tends to be late, unless `.pickup_at_corrected`
+    # => Fits for the simulations must exclude it, unless corrected
     pickup_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
@@ -209,6 +210,7 @@ class Order(meta.Base):
 
     # The original data logged an issue with the courier's confirmation
     # => `.delivery_at` tends to be late, unless `.delivery_at_corrected`
+    # => Fits for the simulations must exclude it, unless corrected
     delivery_not_confirmed: orm.Mapped[bool | None] = orm.mapped_column(
         sa.Boolean,
     )
