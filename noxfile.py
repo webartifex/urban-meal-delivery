@@ -591,7 +591,7 @@ def clean_cwd(session: nox.Session) -> None:
     """Remove (almost) all glob patterns listed in git's ignore file.
 
     Compared to `git clean -X`, never remove local environment variables
-    in the ".env" and ".envrc" files, the ".python-version" file,
+    in the ".env" file, the ".python-version" file,
     and the local develop environment in ".venv".
 
     An existing ".cache/" folder is always deleted first.
@@ -600,7 +600,6 @@ def clean_cwd(session: nox.Session) -> None:
 
     do_not_remove = {
         ".env",
-        ".envrc",
         ".python-version",
         ".venv",
     }
