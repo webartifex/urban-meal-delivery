@@ -65,6 +65,9 @@ jobs:
       - name: Test the code snippets in the docstrings with `xdoctest`
         run: uv run nox -s test-docstrings
 
+      - name: Build the documentation with `sphinx`
+        run: uv run nox -s docs
+
       - name: Run the `pre-commit` hooks not covered by `nox`
         run: uv run pre-commit run --all-files --show-diff-on-failure
         env:
