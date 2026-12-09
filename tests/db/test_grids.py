@@ -98,8 +98,10 @@ class TestGridification:
     def addresses_mock(self, mocker, monkeypatch):
         """A `Mock` whose `.return_value` are to be set ...
 
-        ... to the addresses that are gridified. The addresses are
-        all considered `Order.pickup_address` attributes for some orders.
+        ... to the `Address`es that are gridified. The `Address`es are
+        all considered `Order.pickup_address`es for some orders.
+
+        This fixture also exists in `tests.forecasts.timify.test_aggregate_orders`.
         """
         mock = mocker.Mock()
         query = mock.scalars.return_value.unique.return_value.all
