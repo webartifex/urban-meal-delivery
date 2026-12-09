@@ -46,6 +46,7 @@ class TestAggregateOrders:
         # `+1` as otherwise there would be a second pixel in one direction
         side_length = max(city.total_x, city.total_y) + 1
         grid = db.Grid.gridify(city=city, side_length=side_length)
+
         db_session.add(grid)
 
         assert len(grid.pixels) == 1  # sanity check
@@ -55,6 +56,7 @@ class TestAggregateOrders:
     def test_no_orders(self, db_session, one_pixel_grid, restaurant):
         """Edge case that does not occur for real-life data."""
         db_session.commit()
+
         assert len(restaurant.orders) == 0  # sanity check
 
         oh = timify.OrderHistory(
