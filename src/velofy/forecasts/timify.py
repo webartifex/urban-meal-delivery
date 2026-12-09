@@ -83,19 +83,14 @@ class OrderHistory:
             )
             .select_from(db.Order)
             .join(
-                db.Address,
-                db.Address.id == db.Order.pickup_address_id,
-            )
-            .join(
                 db.AddressPixelAssociation,
                 db.AddressPixelAssociation.address_id == db.Order.pickup_address_id,
             )
+            # The composite foreign keys of the `AddressPixelAssociation`
+            # => Its `.grid_id` implies the `.city_id`
             .where(
                 db.Order.ad_hoc.is_(True),
-                db.Address.city_id == self._grid.city.id,
                 db.AddressPixelAssociation.grid_id == self._grid.id,
-                # Sanity check
-                db.AddressPixelAssociation.city_id == self._grid.city.id,
             )
             # Grouping in this query would repeat the `start_at` formula
             # => PostgreSQL cannot tell the two copies are equal
