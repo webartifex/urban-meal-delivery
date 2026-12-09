@@ -6,7 +6,6 @@ import typing as t
 
 import folium
 import googlemaps as gm
-import ordered_set
 import sqlalchemy as sa
 from geopy import distance as geo_distance
 from sqlalchemy import orm
@@ -16,6 +15,14 @@ from velofy import config as pkg_config
 from velofy import db
 from velofy.db import meta
 from velofy.db import utils
+
+
+def _round_location(location: dict[str, float]) -> tuple[float, float]:
+    """Round a Google Maps location to 7 decimals (= about 1 cm).
+
+    Google's coordinates have 7 decimals plus some `float` noise.
+    """
+    return round(location["lat"], 7), round(location["lng"], 7)
 
 
 class Path(meta.Base):
@@ -255,26 +262,33 @@ class Path(meta.Base):
 
         Fills in `.bicycle_distance`, `.bicycle_duration`, and `._directions`.
 
-        `._directions` will not contain the coordinates
-        of `.first_address` and `.second_address`.
+        `._directions` starts and ends at Google's points on the road,
+        usually a few meters from `.first_address` and `.second_address`.
 
         This uses the Google Maps Directions API.
 
         See:
             https://developers.google.com/maps/documentation/directions
+
+        Raises:
+            RuntimeError: if the route's steps do not connect or form a cycle
         """
         # Data from Google Maps may already be stored
-        # => Save costs and make no API call then
+        # => Save costs and keep the stored route
+        # => Make no API call then
+        # Note: `is not None` because a distance of `0` is valid, too
         if self.bicycle_distance is not None:
             return
 
         client = gm.Client(pkg_config.GOOGLE_MAPS_API_KEY)
+
         response = client.directions(
             origin=self.first_address.location.lat_lng,
             destination=self.second_address.location.lat_lng,
             mode="bicycling",
             alternatives=False,
         )
+
         # Without "alternatives" and "waypoints",
         # the `response` has exactly one "route" with exactly one "leg"
         # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa: E501
@@ -283,21 +297,24 @@ class Path(meta.Base):
         self.bicycle_distance = route["distance"]["value"]
         self.bicycle_duration = route["duration"]["value"]
 
-        # A step's "start_location" may equal the previous step's "end_location"
-        # => `OrderedSet` keeps only the unique points, in order
-        steps: ordered_set.OrderedSet[tuple[float, float]] = ordered_set.OrderedSet([])
-        for step in route["steps"]:
-            steps.add(
-                (step["start_location"]["lat"], step["start_location"]["lng"]),
-            )
-            steps.add(
-                (step["end_location"]["lat"], step["end_location"]["lng"]),
-            )
+        # Each step starts where the previous one ended
+        # => The points are the first step's start plus every step's end
+        steps = route["steps"]
+        points = [_round_location(steps[0]["start_location"])]
 
-        steps.discard(self.first_address.location.lat_lng)
-        steps.discard(self.second_address.location.lat_lng)
+        for step in steps:
+            if _round_location(step["start_location"]) != points[-1]:
+                msg = "a step does not start where the previous one ended"
+                raise RuntimeError(msg)
 
-        self._directions = [list(step) for step in steps]
+            points.append(_round_location(step["end_location"]))
+
+        # Assumption: A route optimized for travel time never runs in a cycle
+        if len(set(points)) < len(points):
+            msg = "the route passes a point twice"
+            raise RuntimeError(msg)
+
+        self._directions = [list(point) for point in points]
 
         db.session.add(self)
         db.session.commit()
