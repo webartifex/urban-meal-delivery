@@ -23,7 +23,7 @@ env:
 jobs:
 
   lint:
-    name: Lint
+    name: Check the code and docs
     runs-on: debian-13
 
     # Stop hanging jobs (e.g., a test waiting for a database lock)
@@ -46,7 +46,8 @@ jobs:
 
     steps:
 
-      - uses: actions/checkout@v6
+      - name: Check out the repository
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0  # Fetch all branches with their history for the next step
 
@@ -54,7 +55,8 @@ jobs:
         if: forgejo.ref_name != 'develop' && forgejo.ref_name != 'main'
         run: "! git rev-list --merges origin/develop..HEAD | grep ."
 
-      - uses: ./.forgejo/actions/setup
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
 
       - name: Ensure `nox -s format` changes nothing
         run: uv run nox -s format && git diff --exit-code
@@ -90,7 +92,7 @@ jobs:
 
 
   sessions:
-    name: Collect the test sessions
+    name: List the test sessions
     runs-on: debian-13
 
     # The "tests" job runs one parallel job per session listed here
@@ -99,7 +101,8 @@ jobs:
 
     steps:
 
-      - uses: actions/checkout@v6
+      - name: Check out the repository
+        uses: actions/checkout@v6
 
       # Listing the sessions only needs `nox` and the noxfile's imports
       # => No full setup with R and the develop environment
@@ -121,7 +124,8 @@ jobs:
 
 
   tests:
-    name: Tests (${{ matrix.session }})
+    # Forgejo appends the matrix values in parentheses to the name
+    name: Run the tests
     runs-on: debian-13
     needs: sessions
 
@@ -139,9 +143,11 @@ jobs:
 
     steps:
 
-      - uses: actions/checkout@v6
+      - name: Check out the repository
+        uses: actions/checkout@v6
 
-      - uses: ./.forgejo/actions/setup
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
 
       - name: Run the `nox` session
         run: uv run nox -s ${{ matrix.session }}
