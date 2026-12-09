@@ -1,0 +1,7 @@
+# Generated files => Forgejo collapses their diffs
+
+# The `uv-export` hook writes it
+requirements.txt linguist-generated=true
+
+# `uv` writes it
+uv.lock linguist-generated=true

@@ -144,7 +144,7 @@ class OrderHistory:
 
         return data.reindex(index, fill_value=0)
 
-    def _start_ats_with_orders(self, pixel_id: int) -> pd.Index:
+    def _start_ats_with_orders(self, pixel_id: int) -> pd.DatetimeIndex:
         """Get the time steps with orders in a pixel.
 
         The public methods using it document its exceptions
@@ -166,7 +166,7 @@ class OrderHistory:
             msg = "the `pixel_id` is not in the `grid`"
             raise LookupError(msg) from None
 
-        start_ats = intra_pixel[intra_pixel["n_orders"] > 0].index
+        start_ats = pd.DatetimeIndex(intra_pixel[intra_pixel["n_orders"] > 0].index)
 
         # Sanity check: Without an `Order`, the `Pixel` should not exist
         if start_ats.empty:  # pragma: no cover
@@ -188,7 +188,7 @@ class OrderHistory:
             LookupError: if `pixel_id` is not in the grid
             RuntimeError: if the pixel has no orders
         """
-        return pd.Timestamp(self._start_ats_with_orders(pixel_id).min()).to_pydatetime()
+        return self._start_ats_with_orders(pixel_id).min().to_pydatetime()
 
     def last_order_at(self, pixel_id: int) -> dt.datetime:  # noqa: DOC502
         """Get the time step with the last order in a pixel.
@@ -203,7 +203,7 @@ class OrderHistory:
             LookupError: if `pixel_id` is not in the grid
             RuntimeError: if the pixel has no orders
         """
-        return pd.Timestamp(self._start_ats_with_orders(pixel_id).max()).to_pydatetime()
+        return self._start_ats_with_orders(pixel_id).max().to_pydatetime()
 
     def make_horizontal_ts(
         self,
