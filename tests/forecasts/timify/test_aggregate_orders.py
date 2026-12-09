@@ -77,11 +77,18 @@ class TestAggregateOrders:
     ):
         """12 ad-hoc orders, one per operating hour."""
         # Create one order per hour and 12 orders in total
-        for hour in range(11, 23):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -111,11 +118,18 @@ class TestAggregateOrders:
     ):
         """10 ad-hoc orders, one per hour, no orders after 21."""
         # Create one order per hour and 10 orders in total
-        for hour in range(11, 21):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END - 2,  # = 9 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -146,11 +160,19 @@ class TestAggregateOrders:
     ):
         """6 ad-hoc orders, one every other hour."""
         # Create one order every other hour
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -185,15 +207,35 @@ class TestAggregateOrders:
         ad_hoc_order = make_order(
             scheduled=False,
             restaurant=restaurant,
-            placed_at=dt.datetime(*test_config.DATE, 11, 11),
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                random.randint(  # hour
+                    pkg_config.SERVICE_START,
+                    pkg_config.SERVICE_END - 1,
+                ),
+                random.randint(0, 59),  # minute
+            ),
         )
         db_session.add(ad_hoc_order)
+
+        scheduled_hour = random.randint(
+            pkg_config.SERVICE_START,
+            pkg_config.SERVICE_END - 1,
+        )
 
         pre_order = make_order(
             scheduled=True,
             restaurant=restaurant,
-            placed_at=dt.datetime(*test_config.DATE, 9, 0),
-            scheduled_delivery_at=dt.datetime(*test_config.DATE, 12, 0),
+            placed_at=dt.datetime(
+                *test_config.DATE,
+                scheduled_hour - 2,
+                random.randint(0, 59),  # minute
+            ),
+            scheduled_delivery_at=dt.datetime(
+                *test_config.DATE,
+                scheduled_hour,
+                15 * random.randint(0, 3),  # quarter of the hour
+            ),
         )
         db_session.add(pre_order)
 
@@ -225,12 +267,19 @@ class TestAggregateOrders:
 
         In half the time steps, there is no demand.
         """
-        # Create one order per hour and 10 orders in total
-        for hour in range(11, 23):
+        # Create one order in the first half of every hour and 12 orders in total
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, test_config.SHORT_TIME_STEP - 1),  # minute
+                ),
             )
             db_session.add(order)
 
@@ -265,16 +314,27 @@ class TestAggregateOrders:
         In total, there are 18 orders.
         """
         # Create one order per hour and 12 orders in total
-        for hour in range(11, 23):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
         # Create one order every other hour and 6 orders in total
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant,
@@ -283,7 +343,7 @@ class TestAggregateOrders:
                     test_config.MONTH,
                     test_config.DAY + 1,
                     hour,
-                    11,
+                    random.randint(0, 59),  # minute
                 ),
             )
             db_session.add(order)
@@ -353,41 +413,38 @@ class TestAggregateOrders:
         restaurant1, restaurant2 = address1.restaurants[0], address2.restaurants[0]
 
         # Create one order every other hour for `restaurant1`
-        for hour in range(11, 23, 2):
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+            2,
+        ):
             order = make_order(
                 scheduled=False,
                 restaurant=restaurant1,
-                placed_at=dt.datetime(*test_config.DATE, hour, 11),
+                placed_at=dt.datetime(
+                    *test_config.DATE,
+                    hour,
+                    random.randint(0, 59),  # minute
+                ),
             )
             db_session.add(order)
 
         # Create two orders per hour for `restaurant2`
-        for hour in range(11, 23):
-            order = make_order(
-                scheduled=False,
-                restaurant=restaurant2,
-                placed_at=dt.datetime(
-                    test_config.YEAR,
-                    test_config.MONTH,
-                    test_config.DAY,
-                    hour,
-                    13,
-                ),
-            )
-            db_session.add(order)
-
-            order = make_order(
-                scheduled=False,
-                restaurant=restaurant2,
-                placed_at=dt.datetime(
-                    test_config.YEAR,
-                    test_config.MONTH,
-                    test_config.DAY,
-                    hour,
-                    14,
-                ),
-            )
-            db_session.add(order)
+        for hour in range(
+            pkg_config.SERVICE_START,  # = 11 am
+            pkg_config.SERVICE_END,  # = 11 pm
+        ):
+            for _ in range(2):
+                order = make_order(
+                    scheduled=False,
+                    restaurant=restaurant2,
+                    placed_at=dt.datetime(
+                        *test_config.DATE,
+                        hour,
+                        random.randint(0, 59),  # minute
+                    ),
+                )
+                db_session.add(order)
 
         db_session.commit()
 
