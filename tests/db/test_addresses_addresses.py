@@ -426,7 +426,7 @@ class TestSyncWithGoogleMaps:
                                 "polyline": {
                                     "points": "a|spGndnBEYEQKi@Mi@Is@CYCOE]CQIq@ ...",
                                 },
-                                "start_location": {"lat": 44.8353651, "lng": -0.56919},
+                                "start_location": {"lat": 44.8353651, "lng": -0.569199},
                                 "travel_mode": "BICYCLING",
                             },
                             {
@@ -491,7 +491,7 @@ class TestSyncWithGoogleMaps:
                                 "end_location": {"lat": 44.841079, "lng": -0.5691835},
                                 "html_instructions": "Continue onto <b>Quai de la ...",
                                 "polyline": {"points": "_ztpG`anBUNQLULUJOHMFKDWN"},
-                                "start_location": {"lat": 44.840163, "lng": -0.56865},
+                                "start_location": {"lat": 44.840163, "lng": -0.5686525},
                                 "travel_mode": "BICYCLING",
                             },
                             {
@@ -502,7 +502,7 @@ class TestSyncWithGoogleMaps:
                                 "polyline": {
                                     "points": "w_upGjdnBeBl@sBn@gA^[JIBc@Nk@Nk@L",
                                 },
-                                "start_location": {"lat": 44.841079, "lng": -0.56915},
+                                "start_location": {"lat": 44.841079, "lng": -0.5691835},
                                 "travel_mode": "BICYCLING",
                             },
                             {
