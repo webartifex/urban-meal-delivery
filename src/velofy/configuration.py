@@ -13,6 +13,13 @@ import random
 import string
 import warnings
 
+import dotenv
+
+
+# Variables already set in the environment take precedence
+# => The ".env" file only fills in the missing ones
+dotenv.load_dotenv()
+
 
 def random_schema_name() -> str:
     """Generate a random PostgreSQL schema name for testing."""
