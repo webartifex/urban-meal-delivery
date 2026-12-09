@@ -151,7 +151,8 @@ class Order(meta.Base):
         sa.Boolean,
     )
 
-    # The utilization is measured in percent
+    # The original data do not document the meaning of the `utilization`
+    # => A per-order percentage from 1 to 100, independent of the courier's bag
     utilization: orm.Mapped[int] = orm.mapped_column(
         sa.SmallInteger,
     )
