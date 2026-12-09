@@ -63,6 +63,8 @@ def db_connection(request):
     if request.param == "all_at_once":
         with connection.begin():
             connection.execute(sa.text(f"CREATE SCHEMA {pkg_config.CLEAN_SCHEMA};"))
+            # The exclusion constraint on `Forecast.actual` needs `=` in GiST indexes
+            connection.execute(sa.text("CREATE EXTENSION IF NOT EXISTS btree_gist;"))
             db.Base.metadata.create_all(connection)
     else:
         cfg = alembic_config.Config("alembic.ini")
