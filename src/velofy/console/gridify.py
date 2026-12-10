@@ -27,17 +27,20 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
     for city in cities:
         click.echo(f"\nCreating grids for {city.name}")
 
+        grids = []
+
         for side_length in pkg_config.GRID_SIDE_LENGTHS:
             click.echo(f"Creating grid with a side length of {side_length} meters")
 
             grid = db.Grid.gridify(city=city, side_length=side_length)
             db.session.add(grid)
+            grids.append(grid)
 
             click.echo(f" -> created {len(grid.pixels)} pixels")
 
         # The number of assigned addresses is the same for all `side_length`s
-        # => Counting them for the last `grid` suffices
-        last_grid_id = grid.id  # type: ignore[possibly-undefined]
+        # => Counting them for the last grid suffices
+        last_grid_id = grids[-1].id
         n_assigned = db.session.execute(
             sa.select(sa.func.count())
             .select_from(db.AddressPixelAssociation)
