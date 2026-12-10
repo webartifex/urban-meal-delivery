@@ -42,7 +42,6 @@ dependencies = [
     "click (>=8.5.1,<9.0.0)",
     "folium (>=1.0.0,<2.0.0)",
     "geopy (>=2.5.0,<3.0.0)",
-    "googlemaps (>=4.10.0,<5.0.0)",
     "matplotlib (>=3.11.2,<4.0.0)",
     "pandas (>=3.1.1,<4.0.0)",
     "psycopg[binary] (>=3.3.9,<4.0.0)",  # Adapter for PostgreSQL
@@ -440,7 +439,6 @@ banned-from = [
 "click.testing" = "cli_testing"
 "collections.abc" = "cabc"
 "geopy.distance" = "geo_distance"
-"googlemaps" = "gm"
 "logging.config" = "log_config"
 "packaging.version" = "pkg_version"
 "rpy2.rinterface_lib.callbacks" = "r_callbacks"
@@ -499,7 +497,6 @@ python-version = "3.14"
 # Libraries that create their API at runtime are typed as `Any`
 # because `ty` cannot infer their types from the source code
 replace-imports-with-any = [
-    "googlemaps.**",
     "rpy2.**",
 ]
 
