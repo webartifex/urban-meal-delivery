@@ -405,12 +405,9 @@ quote-style = "double"
 skip-magic-trailing-comma = false
 
 
-[tool.ruff.lint]  # aligned with [tool.flake8] above
+[tool.ruff.lint]
 
 select = [
-    # ===================================
-    # Violations also covered by `flake8`
-    # ===================================
     # flake8-builtins => No shadowing of builtins
     "A",
     # flake8-annotations => Enforce type checking for functions
@@ -419,61 +416,28 @@ select = [
     "ARG",
     # flake8-bugbear => Opinionated bugs and design flaws
     "B",
+    # flake8-blind-except => No blind `except Exception:`
+    "BLE",
     # flake8-comprehensions => Better comprehensions
     "C4",
     # mccabe => Cyclomatic complexity
     "C90",
     # flake8-commas ("C8") => Better comma placements
     "COM",
+    # flake8-docstrings => PEP257 compliance
+    "D",
     # pycodestyle => PEP8 compliance
     "E", "W",
     # flake8-errmsg => Shorter tracebacks
     "EM",
+    # eradicate => No commented-out code
+    "ERA",
     # flake8-executable => Consistent shebangs and executable bits
     "EXE",
     # pyflakes => Basic errors
     "F",
     # flake8-boolean-trap => Keyword-only flags
     "FBT",
-    # flake8-implicit-str-concat => Unified string concatenation
-    "ISC",
-    # flake8-logging => Correct use of `logging`
-    "LOG",
-    # pep8-naming => PEP8 naming conventions
-    "N",
-    # pandas-vet => Idiomatic `pandas`
-    "PD",
-    # flake8-pytest-style => Enforce a consistent style with pytest
-    "PT",
-    # flake8-quotes => Use double quotes everywhere
-    "Q",
-    # flake8-raise ("R1") => No parentheses for exceptions without arguments
-    "RSE",
-    # flake8-bandit => Common security issues
-    "S",
-    # flake8-simplify => Simpler code
-    "SIM",
-    # flake8-debugger => No debugger usage
-    "T10",
-    # flake8-todos => Unify TODOs
-    "TD",
-    # flake8-tidy-imports ("I25")
-    # => - No relative imports
-    #    - No heavy libraries at module level (see [tool.ruff.lint.flake8-tidy-imports])
-    "TID",
-    # tryceratops => Clean exception handling
-    "TRY",
-    # flake8-2020 => Correct `sys.version` checks
-    "YTT",
-    # =======================================
-    # Violations not covered by `flake8` above
-    # =======================================
-    # flake8-blind-except => No blind `except Exception:`
-    "BLE",
-    # flake8-docstrings => PEP257 compliance
-    "D",
-    # eradicate => No commented-out code
-    "ERA",
     # flynt => F-strings instead of `str.join()`
     "FLY",
     # refurb => Modern idioms
@@ -482,8 +446,16 @@ select = [
     "I",
     # flake8-import-conventions => Unified import aliases
     "ICN",
+    # flake8-implicit-str-concat => Unified string concatenation
+    "ISC",
+    # flake8-logging => Correct use of `logging`
+    "LOG",
+    # pep8-naming => PEP8 naming conventions
+    "N",
     # NumPy-specific rules => Modern `numpy` APIs
     "NPY",
+    # pandas-vet => Idiomatic `pandas`
+    "PD",
     # Perflint => No performance anti-patterns
     "PERF",
     # pygrep-hooks => Specific "# noqa" and "# type: ignore" comments
@@ -492,31 +464,42 @@ select = [
     "PIE",
     # Pylint => Fewer bugs and simpler code
     "PL",
+    # flake8-pytest-style => Enforce a consistent style with pytest
+    "PT",
     # flake8-use-pathlib => `pathlib` instead of `os` functions
     "PTH",
     # flake8-pyi (only two codes) => `t.Self` instead of the class name
     "PYI019", "PYI034",
+    # flake8-quotes => Use double quotes everywhere
+    "Q",
     # flake8-return => Consistent return statements
     "RET",
+    # flake8-raise ("R1") => No parentheses for exceptions without arguments
+    "RSE",
     # Ruff-specific rules => Fewer bugs and cleaner code
     "RUF",
+    # flake8-bandit => Common security issues
+    "S",
+    # flake8-simplify => Simpler code
+    "SIM",
     # flake8-self => No access to private members from outside
     "SLF",
+    # flake8-debugger => No debugger usage
+    "T10",
     # flake8-print => No `print()`
     "T20",
+    # flake8-todos => Unify TODOs
+    "TD",
+    # flake8-tidy-imports ("I25")
+    # => - No relative imports
+    #    - No heavy libraries at module level (see [tool.ruff.lint.flake8-tidy-imports])
+    "TID",
+    # tryceratops => Clean exception handling
+    "TRY",
     # pyupgrade => Modern syntax for the targeted Python version
     "UP",
-    # =====================================
-    # `flake8` only (no `ruff` counterpart)
-    # =====================================
-    # flake8-black => Complain if black would make changes
-    # "BLK",
-    # pydoclint => Docstring matches implementation
-    # "DOC",
-    # flake8-broken-line => No \ to end a line
-    # "N400",
-    # flake8-sfs => Use f-strings as the only type of string formatting
-    # "SFS",
+    # flake8-2020 => Correct `sys.version` checks
+    "YTT",
 ]
 
 extend-ignore = [
@@ -588,7 +571,7 @@ external = [
 ]
 
 
-[tool.ruff.lint.flake8-pytest-style]  # aligned with [tool.flake8] above
+[tool.ruff.lint.flake8-pytest-style]
 
 fixture-parentheses = false
 parametrize-names-type = "list"
