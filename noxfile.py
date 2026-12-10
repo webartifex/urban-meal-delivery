@@ -17,7 +17,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-check-uv-versions": Ensure all places specify the same `uv` version
-- "ci-install-pythons": Install all supported Python versions with `uv`
+- "ci-install-pythons": Install all supported Pythons and pin the main one
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
 - "deps-lock": Lock dependencies after manual changes in pyproject.toml
@@ -561,10 +561,14 @@ def check_uv_versions(session: nox.Session) -> None:
 
 @nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
 def install_supported_pythons(session: nox.Session) -> None:
-    """Install all `SUPPORTED_PYTHONS` for CI with `uv`."""
+    """Install all `SUPPORTED_PYTHONS` and pin the `MAIN_PYTHON` with `uv`."""
     do_not_accept_arguments(session)
 
     session.run("uv", "python", "install", *SUPPORTED_PYTHONS, external=True)
+
+    # Without a ".python-version" file, `uv` picks the newest installed Python
+    # => The develop environment would not use the `MAIN_PYTHON`
+    session.run("uv", "python", "pin", MAIN_PYTHON, external=True)
 
 
 @nox.session(name="ci-test-matrix", python=MAIN_PYTHON, venv_backend="none")
