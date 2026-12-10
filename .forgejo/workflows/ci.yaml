@@ -94,15 +94,15 @@ jobs:
       # Only this job saves the `uv` cache that ./.forgejo/actions/setup restores
       # => Keep only what is expensive to rebuild, not wheels that are cheap to download
       - name: Shrink the `uv` cache
-        if: env.UV_CACHE_HIT != 'true'
+        if: env.CACHE_HIT != 'true'
         run: uv cache prune --ci
 
-      - name: Save the `uv` cache
-        if: env.UV_CACHE_HIT != 'true'
+      - name: Save the cache
+        if: env.CACHE_HIT != 'true'
         uses: actions/cache/save@v5
         with:
-          path: ${{ env.UV_CACHE_PATHS }}
-          key: ${{ env.UV_CACHE_KEY }}
+          path: ${{ env.CACHE_PATHS }}
+          key: ${{ env.CACHE_KEY }}
 
 
   sessions:

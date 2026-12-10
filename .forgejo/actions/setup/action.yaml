@@ -21,11 +21,11 @@ runs:
 
     # The only definition of the cached paths
     # => The "checks" job in ci.yaml saves the cache with the same ones
-    - name: Remember the `uv` cache paths
+    - name: Remember the cache paths
       shell: bash
       run: |
         cat >> "$FORGEJO_ENV" <<'END'
-        UV_CACHE_PATHS<<EOF
+        CACHE_PATHS<<EOF
         ~/.cache/uv
         ~/.local/share/uv/python
         EOF
@@ -33,23 +33,23 @@ runs:
 
     # Built wheels (e.g., `rpy2`) and Python versions, keyed by their pins
     # => Only the "checks" job in ci.yaml saves the cache
-    - name: Restore the `uv` cache
-      id: uv-cache
+    - name: Restore the cache
+      id: cache
       uses: actions/cache/restore@v5
       with:
-        path: ${{ env.UV_CACHE_PATHS }}
+        path: ${{ env.CACHE_PATHS }}
         key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', 'pyproject.toml') }}
         restore-keys: uv-${{ runner.os }}-
 
     # Tell the "checks" job in ci.yaml the key and if it must save the cache
-    - name: Remember the `uv` cache key and if it was restored exactly
+    - name: Remember the cache key and if it was restored exactly
       shell: bash
       env:
-        KEY: ${{ steps.uv-cache.outputs.cache-primary-key }}
-        HIT: ${{ steps.uv-cache.outputs.cache-hit }}
+        KEY: ${{ steps.cache.outputs.cache-primary-key }}
+        HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
-        echo "UV_CACHE_KEY=$KEY" >> "$FORGEJO_ENV"
-        echo "UV_CACHE_HIT=$HIT" >> "$FORGEJO_ENV"
+        echo "CACHE_KEY=$KEY" >> "$FORGEJO_ENV"
+        echo "CACHE_HIT=$HIT" >> "$FORGEJO_ENV"
 
     - name: Install `uv`
       uses: ./.forgejo/actions/uv
