@@ -1,0 +1,24 @@
+# Style rules for the YAML files
+# => Checked by the "yamllint" hook in .pre-commit-config.yaml
+
+# All rules not listed below come from yamllint's "default" set
+# See: https://yamllint.readthedocs.io/en/stable/conf.html#default-configuration
+extends: default
+
+
+rules:
+
+  # The workflow files start without `---`
+  document-start: disable
+
+  # 2 spaces in all YAML files, not just consistent within each file
+  indentation:
+    spaces: 2
+
+  # Same limit as for the Python code (see pyproject.toml)
+  line-length:
+    max: 88
+
+  # `on:` in workflows is a key, not a boolean
+  truthy:
+    check-keys: false

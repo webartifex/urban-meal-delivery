@@ -107,3 +107,11 @@ repos:
         args: [--branch, main]
 
       - id: trailing-whitespace
+
+  # Check the style of the YAML files (see .yamllint.yaml)
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+
+      - id: yamllint
+        args: [--strict]
