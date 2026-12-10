@@ -60,7 +60,7 @@ jobs:
         uses: ./.forgejo/actions/setup
 
       - name: Ensure `nox -s format` changes nothing
-        run: uv run nox -s format && git diff --exit-code
+        run: uv run nox -s ci-check-format
 
       - name: Lint the source files
         run: uv run nox -s lint
