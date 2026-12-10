@@ -451,7 +451,10 @@ def create_develop_environment(session: nox.Session) -> None:
 
 @nox.session(name="ci-test-matrix", python=MAIN_PYTHON, venv_backend="none")
 def list_ci_test_matrix(session: nox.Session) -> None:
-    """List the test sessions for the CI matrix as JSON."""
+    """List the test sessions for the CI matrix as JSON.
+
+    Used in the .forgejo/workflows/ci.yaml configuration.
+    """
     do_not_accept_arguments(session)
 
     ci_test_sessions = (

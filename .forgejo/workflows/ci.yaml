@@ -110,16 +110,7 @@ jobs:
         id: list
         run: |
           curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
-          sessions=$(
-              # Without `-k`, the list holds only the sessions that run by default
-              "$HOME/.local/bin/uvx" --with packaging nox --list --json -k test \
-              | "$HOME/.local/bin/uv" run --no-project python -c '
-          import json, sys
-          names = [s["session"] for s in json.load(sys.stdin)]
-          tests = ["test", "test-types"]
-          print(json.dumps([n for n in names if n in tests or n.startswith("test-with-")]))
-          '
-          )
+          sessions=$("$HOME/.local/bin/uvx" --with packaging nox -s ci-test-matrix)
           echo "sessions=$sessions" >> "$FORGEJO_OUTPUT"
 
 
