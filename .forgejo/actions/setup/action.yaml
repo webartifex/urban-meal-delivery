@@ -9,6 +9,8 @@ runs:
 
     - name: Install R via system packages
       shell: bash
+      env:
+        DEBIAN_FRONTEND: noninteractive  # No terminal to ask setup questions in
       run: |
         apt-get update
         apt-get install --no-install-recommends \
