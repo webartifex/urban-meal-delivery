@@ -248,47 +248,33 @@ def lint_code(session: nox.Session) -> None:
     """
     start(session)
 
+    # `flake8` only checks the codes `ruff` lacks
+    # => Its "select" must equal `ruff`'s "external" codes for consistency
+    pyproject = load_pyproject_toml()
+    flake8_selected = pyproject["tool"]["flake8"]["select"]
+    ruff_external = pyproject["tool"]["ruff"]["lint"]["external"]
+    if flake8_selected != ruff_external:
+        session.error('the "select" for `flake8` must equal the "external" for `ruff`')
+
     install_pinned(
         session,
         # `mypy` needs the dependencies of `velofy` installed
         # because otherwise it treats missing packages as `Any`
         ".",
+        # `flake8` only checks what `ruff` lacks (see [tool.flake8] in pyproject.toml)
         "flake8",
-        "flake8-2020",
-        "flake8-annotations",
-        "flake8-bandit",
-        "flake8-black",
-        "flake8-boolean-trap",
         "flake8-broken-line",
         "flake8-bugbear",
-        "flake8-builtins",
-        "flake8-commas",
-        "flake8-comprehensions",
-        "flake8-debugger",
-        "flake8-errmsg",
-        "flake8-executable",
-        "flake8-implicit-str-concat",
-        "flake8-logging",
         "flake8-pyproject",
-        "flake8-pytest-style",
-        "flake8-quotes",
-        "flake8-raise",
         "flake8-sfs",
-        "flake8-simplify",
-        "flake8-tidy-imports",
-        "flake8-todos",
-        "flake8-unused-arguments",
         "isort",
         "mypy",
         "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
-        "pandas-vet",
-        "pep8-naming",
         "pydoclint[flake8]",
         "pyright[nodejs]",
         "ruff",
         "sqlalchemy-diff",
-        "tryceratops",
     )
 
     # Interpret extra arguments as `locations` of source files
