@@ -14,6 +14,11 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
+- "ci-check-format": Ensure the "format" session changes nothing
+- "ci-check-history": Ensure a feature branch contains no merge commits
+- "ci-check-uv-versions": Ensure all places specify the same `uv` version
+- "ci-install-pythons": Install all supported Pythons and pin the main one
+- "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
 - "deps-lock": Lock dependencies after manual changes in pyproject.toml
 - "deps-upgrade": Upgrade dependencies within their allowed ranges
@@ -30,9 +35,11 @@ import collections
 import collections.abc as cabc
 import contextlib
 import itertools
+import json
 import os
 import pathlib
 import random
+import re
 import shutil
 import subprocess  # noqa: S404
 import tempfile
@@ -40,6 +47,7 @@ import typing as t
 import urllib.parse
 
 import nox
+from packaging import specifiers as pkg_specifiers
 from packaging import version as pkg_version
 
 
@@ -150,6 +158,10 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 # Must be listed in the "classifiers", which is checked at the bottom
 # of this file, and satisfy "requires-python" in pyproject.toml
 MAIN_PYTHON = "3.14"
+
+# All `SUPPORTED_VERSIONS` except the `MAIN_PYTHON`
+# => One "test-with" session each, also used in the "ci-test-matrix" session
+NON_MAIN_PYTHONS = tuple(py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
 
 
 nox.options.default_venv_backend = "uv"
@@ -383,10 +395,7 @@ def test_types(session: nox.Session) -> None:
 
 # This is a separate session on purpose
 # => The "test" session keeps its name and does not become "test-{MAIN_PYTHON}"
-@nox.session(
-    name="test-with",
-    python=[py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON],
-)
+@nox.session(name="test-with", python=NON_MAIN_PYTHONS)
 def test_code_with_non_main_python(session: nox.Session) -> None:
     """Run the test suite with non-main Python versions."""
     test_code(session)
@@ -444,6 +453,140 @@ def create_develop_environment(session: nox.Session) -> None:
         env={"UV_PROJECT_ENVIRONMENT": location},
         external=True,
     )
+
+
+@nox.session(name="ci-check-format", python=MAIN_PYTHON, venv_backend="none")
+def check_format(session: nox.Session) -> None:
+    """Ensure that the "format" session changes no files.
+
+    Uncommitted changes from before do not count.
+    """
+    do_not_accept_arguments(session)
+
+    before = session.run("git", "diff", silent=True, external=True)
+
+    # The "format" session installs its tools in its own environment
+    # => Run it as a nested `nox` call
+    session.run("nox", "-s", "format", external=True)
+
+    after = session.run("git", "diff", silent=True, external=True)
+
+    if before != after:
+        session.error('the "format" session changed some files')
+
+
+@nox.session(name="ci-check-history", python=MAIN_PYTHON, venv_backend="none")
+def check_history(session: nox.Session) -> None:
+    """Ensure that a feature branch contains no merge commits.
+
+    Feature branches are rebased onto "develop" instead of merging it in.
+    """
+    do_not_accept_arguments(session)
+
+    # CI passes the pushed branch whereas locally the current branch counts
+    branch = (
+        os.environ.get("FORGEJO_REF_NAME")
+        or session.run("git", "branch", "--show-current", silent=True, external=True)
+        or ""
+    ).strip()
+
+    if branch in {"develop", "main"}:
+        session.skip(f"the {branch!r} branch may contain merge commits")
+
+    merges = (
+        session.run(
+            "git",
+            "rev-list",
+            "--merges",  # => Keep only commits with two or more parents
+            "origin/develop..HEAD",  # => The branch's own commits
+            silent=True,
+            external=True,
+        )
+        or ""
+    ).strip()
+
+    if merges:
+        session.error("the branch contains merge commits => rebase it onto `develop`")
+
+
+@nox.session(name="ci-check-uv-versions", python=MAIN_PYTHON, venv_backend="none")
+def check_uv_versions(session: nox.Session) -> None:
+    """Ensure that all places specify the same `uv` version.
+
+    TOML and YAML cannot share a value across files.
+
+    So, compare them here:
+     - "uv_build" allows the same range as "required-version" in pyproject.toml
+     - CI and the `pre-commit` hooks pin the same version within that range
+    """
+    do_not_accept_arguments(session)
+
+    pyproject = load_pyproject_toml()
+
+    build = next(
+        requirement
+        for requirement in pyproject["build-system"]["requires"]
+        if requirement.startswith("uv_build")
+    )
+
+    required = pyproject["tool"]["uv"]["required-version"]
+
+    if build != f"uv_build ({required})":
+        session.error(f'{build!r} does not match "required-version" {required!r}')
+
+    # `venv_backend="none"` => No YAML parser available, but one value needs none
+
+    action = pathlib.Path(".forgejo/actions/uv/action.yaml").read_text()
+    in_ci = re.search(r"astral\.sh/uv/([\d.]+)/install\.sh", action)
+
+    hooks = pathlib.Path(".pre-commit-config.yaml").read_text()
+    in_hooks = re.search(r"uv-pre-commit\n\s+rev: ([\d.]+)", hooks)
+
+    if in_ci is None or in_hooks is None:
+        session.error("cannot find the pinned `uv` versions")
+
+    pinned_in_ci = in_ci.group(1)
+    pinned_in_hooks = in_hooks.group(1)
+
+    if pinned_in_ci != pinned_in_hooks:
+        session.error(
+            f"`uv` is v{pinned_in_ci} in CI but v{pinned_in_hooks} in the hooks",
+        )
+
+    # Within the range, not at its lower bound
+    # => A patch upgrade of `uv` only changes the two pins
+    if not pkg_specifiers.SpecifierSet(required).contains(pinned_in_ci):
+        session.error(f"the pinned `uv` v{pinned_in_ci} is outside {required}")
+
+
+@nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
+def install_supported_pythons(session: nox.Session) -> None:
+    """Install all `SUPPORTED_PYTHONS` and pin the `MAIN_PYTHON` with `uv`."""
+    do_not_accept_arguments(session)
+
+    session.run("uv", "python", "install", *SUPPORTED_PYTHONS, external=True)
+
+    # Without a ".python-version" file, `uv` picks the newest installed Python
+    # => The develop environment would not use the `MAIN_PYTHON`
+    session.run("uv", "python", "pin", MAIN_PYTHON, external=True)
+
+
+@nox.session(name="ci-test-matrix", python=MAIN_PYTHON, venv_backend="none")
+def list_ci_test_matrix(session: nox.Session) -> None:
+    """List the test sessions for the CI matrix as JSON.
+
+    Used in the .forgejo/workflows/ci.yaml configuration.
+    """
+    do_not_accept_arguments(session)
+
+    ci_test_sessions = (
+        "test",
+        "test-types",
+        *(f"test-with-{py}" for py in NON_MAIN_PYTHONS),
+    )
+
+    # `nox` logs to stderr => stdout holds only the JSON
+    print(json.dumps(ci_test_sessions))  # noqa: T201
 
 
 @nox.session(name="deps-audit", python=MAIN_PYTHON, reuse_venv=False)

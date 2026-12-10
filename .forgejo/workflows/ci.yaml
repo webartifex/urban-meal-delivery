@@ -12,10 +12,21 @@ defaults:
     shell: bash
 
 
-# Same variables as in `.env` on `nehemiah`, the main development machine
 env:
+
+  # Same variables as in `.env` on `nehemiah`, the main development machine
   DATABASE_URI: postgresql://user:password@postgres:5432/db
   R_LIBS: /usr/lib/R/site-library
+
+  # Settings for `git`
+  GIT_CONFIG_COUNT: "1"
+  # `actions/checkout` runs `git init`
+  # => Name the branch to silence git's hint
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+  # Settings for `uv`
+  UV_LINK_MODE: copy  # The cache is on another filesystem => No hardlinks
   UV_NO_SYNC: "1"  # Keep `uv run` from installing all groups (see the setup action)
   UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
 
@@ -47,19 +58,21 @@ jobs:
     steps:
 
       - name: Check out the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # Fetch all branches with their history for the next step
-
-      - name: Ensure feature branches contain no merge commits
-        if: forgejo.ref_name != 'develop' && forgejo.ref_name != 'main'
-        run: "! git rev-list --merges origin/develop..HEAD | grep ."
+          fetch-depth: 0  # The merge-commit check needs the history of all branches
 
       - name: Set up R, `uv`, `nox`, and `pre-commit`
         uses: ./.forgejo/actions/setup
 
+      - name: Ensure feature branches contain no merge commits
+        run: uv run nox -s ci-check-history
+
+      - name: Ensure all places specify the same `uv` version
+        run: uv run nox -s ci-check-uv-versions
+
       - name: Ensure `nox -s format` changes nothing
-        run: uv run nox -s format && git diff --exit-code
+        run: uv run nox -s ci-check-format
 
       - name: Lint the source files
         run: uv run nox -s lint
@@ -71,29 +84,33 @@ jobs:
         run: uv run nox -s docs
 
       - name: Run the `pre-commit` hooks not covered by `nox`
-        run: uv run pre-commit run --all-files --show-diff-on-failure
         env:
-          SKIP: local-format,local-lint,local-test,local-test-docstrings,local-test-types,no-commit-to-branch
+          SKIP: >-
+            local-format,local-lint,local-test,
+            local-test-docstrings,local-test-types,
+            no-commit-to-branch
+        run: uv run pre-commit run --all-files --show-diff-on-failure
 
       # Only this job saves the `uv` cache that ./.forgejo/actions/setup restores
       # => Keep only what is expensive to rebuild, not wheels that are cheap to download
       - name: Shrink the `uv` cache
-        if: env.UV_CACHE_HIT != 'true'
+        if: env.CACHE_HIT != 'true'
         run: uv cache prune --ci
 
-      - name: Save the `uv` cache
-        if: env.UV_CACHE_HIT != 'true'
-        uses: actions/cache/save@v4
+      - name: Save the cache
+        if: env.CACHE_HIT != 'true'
+        uses: actions/cache/save@v5
         with:
-          path: |
-            ~/.cache/uv
-            ~/.local/share/uv/python
-          key: ${{ env.UV_CACHE_KEY }}
+          path: ${{ env.CACHE_PATHS }}
+          key: ${{ env.CACHE_KEY }}
 
 
   sessions:
     name: List the test sessions
     runs-on: debian-13
+
+    # Stop hanging jobs (e.g., a stuck download of `uv`)
+    timeout-minutes: 1
 
     # The "tests" job runs one parallel job per session listed here
     outputs:
@@ -102,24 +119,17 @@ jobs:
     steps:
 
       - name: Check out the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+
+      - name: Install `uv`
+        uses: ./.forgejo/actions/uv
 
       # Listing the sessions only needs `nox` and the noxfile's imports
       # => No full setup with R and the develop environment
       - name: List the test sessions in noxfile.py
         id: list
         run: |
-          curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
-          sessions=$(
-              # Without `-k`, the list holds only the sessions that run by default
-              "$HOME/.local/bin/uvx" --with packaging nox --list --json -k test \
-              | "$HOME/.local/bin/uv" run --no-project python -c '
-          import json, sys
-          names = [s["session"] for s in json.load(sys.stdin)]
-          tests = ["test", "test-types"]
-          print(json.dumps([n for n in names if n in tests or n.startswith("test-with-")]))
-          '
-          )
+          sessions=$(uvx --with packaging nox -s ci-test-matrix)
           echo "sessions=$sessions" >> "$FORGEJO_OUTPUT"
 
 
@@ -135,6 +145,9 @@ jobs:
     # Run the sessions in parallel, each with its own database
     # => Includes one session per non-main Python version in the "classifiers"
     strategy:
+      # Finish all sessions even if one fails
+      # => One run shows if a failure affects all Python versions or only one
+      fail-fast: false
       matrix:
         session: ${{ fromJSON(needs.sessions.outputs.sessions) }}
 
@@ -144,7 +157,7 @@ jobs:
     steps:
 
       - name: Check out the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up R, `uv`, `nox`, and `pre-commit`
         uses: ./.forgejo/actions/setup
