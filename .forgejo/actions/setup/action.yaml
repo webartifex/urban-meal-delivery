@@ -10,12 +10,12 @@ runs:
     - name: Install R via system packages
       shell: bash
       run: |
-          apt-get update
-          apt-get install --no-install-recommends \
-              r-base-dev \
-              r-cran-forecast \
-              r-cran-zoo \
-              -y
+        apt-get update
+        apt-get install --no-install-recommends \
+            r-base-dev \
+            r-cran-forecast \
+            r-cran-zoo \
+            -y
 
     # Built wheels (e.g., `rpy2`) and Python versions, keyed by their pins
     # => Only the "checks" job in ci.yaml saves the cache
@@ -33,8 +33,8 @@ runs:
     - name: Remember the `uv` cache key and if it was restored exactly
       shell: bash
       run: |
-          echo "UV_CACHE_KEY=${{ steps.uv-cache.outputs.cache-primary-key }}" >> "$FORGEJO_ENV"
-          echo "UV_CACHE_HIT=${{ steps.uv-cache.outputs.cache-hit }}" >> "$FORGEJO_ENV"
+        echo "UV_CACHE_KEY=${{ steps.uv-cache.outputs.cache-primary-key }}" >> "$FORGEJO_ENV"
+        echo "UV_CACHE_HIT=${{ steps.uv-cache.outputs.cache-hit }}" >> "$FORGEJO_ENV"
 
     - name: Install `uv`
       uses: ./.forgejo/actions/uv
@@ -44,7 +44,7 @@ runs:
     - name: Install all supported Python versions
       shell: bash
       run: |
-          uv python install $(grep -oP 'Programming Language :: Python :: \K3\.\d+' pyproject.toml)
+        uv python install $(grep -oP 'Programming Language :: Python :: \K3\.\d+' pyproject.toml)
 
     # The jobs only use `nox` and `pre-commit` from the develop environment
     # => The `nox` sessions install `velofy` and its dependencies themselves
