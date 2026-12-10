@@ -90,7 +90,7 @@ class Location:
         return self._zone, self._band
 
     # Implied by `__eq__()` => Stated for readers and linters
-    __hash__ = None  # type: ignore[assignment]
+    __hash__ = None
 
     def __eq__(self, other: object) -> bool:
         """Compare the UTM coordinates.
