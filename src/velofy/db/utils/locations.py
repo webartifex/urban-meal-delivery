@@ -30,8 +30,8 @@ class Location:
         # `.easting` and `.northing` as `int`s are precise enough
         self._easting = int(easting)
         self._northing = int(northing)
-        self._zone = zone
-        self._band = band.upper()
+        self._zone = int(zone)
+        self._band = str(band).upper()
 
         self._normalized_easting: int | None = None
         self._normalized_northing: int | None = None
@@ -90,7 +90,7 @@ class Location:
         return self._zone, self._band
 
     # Implied by `__eq__()` => Stated for readers and linters
-    __hash__ = None  # type: ignore[assignment]
+    __hash__ = None
 
     def __eq__(self, other: object) -> bool:
         """Compare the UTM coordinates.

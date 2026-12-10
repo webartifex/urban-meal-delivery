@@ -3,7 +3,7 @@
 By default, `uv run nox` runs the sessions that assure code quality:
 
 - "format": Format source files with `ruff`
-- "lint": Lint source files with `flake8`, `mypy`, `pyright`, and `ruff`
+- "lint": Lint source files with `flake8`, `ruff`, and `ty`
 - "test": Run the test suite with `pytest`
 - "test-docstrings": Check if code snippets in the docstrings run
 - "test-types": Run the test suite with runtime type checks by `typeguard`
@@ -82,10 +82,7 @@ def load_pyproject_toml() -> collections.defaultdict[str, t.Any]:
     so, missing keys and tables (i.e., "sections" in the .ini format)
     do not result in `KeyError`s but return empty `nested_defaultdict`s.
     """
-    return t.cast(
-        collections.defaultdict[str, t.Any],
-        defaultify(nox.project.load_toml("pyproject.toml")),
-    )
+    return defaultify(nox.project.load_toml("pyproject.toml"))
 
 
 def load_supported_python_versions(*, reverse: bool = False) -> list[str]:
@@ -139,7 +136,7 @@ TEST_DEFAULT_ARGS = (
     TESTS_LOCATION,
 )
 
-# Locations that `mypy` and `pyright` always check as a whole
+# Locations that `ty` always checks as a whole
 TYPECHECK_LOCATIONS = (
     NOXFILE_LOCATION,
     SCRIPTS_LOCATION,
@@ -224,13 +221,13 @@ def format_code(session: nox.Session) -> None:
 
 @nox.session(name="lint", python=MAIN_PYTHON)
 def lint_code(session: nox.Session) -> None:
-    """Lint source files with `flake8`, `mypy`, `pyright`, and `ruff`.
+    """Lint source files with `flake8`, `ruff`, and `ty`.
 
     If no extra arguments are provided, all source files are linted.
     Otherwise, they are interpreted as paths the linters work on recursively.
 
-    `mypy` and `pyright` always check the noxfile, the scripts, and the package
-    regardless because they need the whole program to follow types across modules.
+    `ty` always checks the noxfile, the scripts, and the package
+    regardless because it needs the whole program to follow types across modules.
     """
     start(session)
 
@@ -244,8 +241,8 @@ def lint_code(session: nox.Session) -> None:
 
     install_pinned(
         session,
-        # `mypy` needs the dependencies of `velofy` installed
-        # because otherwise it treats missing packages as `Any`
+        # `ty` needs the dependencies of `velofy` installed
+        # because otherwise it cannot resolve the imports
         ".",
         # `flake8` only checks what `ruff` lacks (see [tool.flake8] in pyproject.toml)
         "flake8",
@@ -253,13 +250,12 @@ def lint_code(session: nox.Session) -> None:
         "flake8-bugbear",
         "flake8-pyproject",
         "flake8-sfs",
-        "mypy",
         "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
         "pydoclint[flake8]",
-        "pyright[nodejs]",
         "ruff",
         "sqlalchemy-diff",
+        "ty",
     )
 
     # Interpret extra arguments as `locations` of source files
@@ -275,11 +271,9 @@ def lint_code(session: nox.Session) -> None:
     session.run("ruff", "--version")
     session.run("ruff", "check", *ruff_locations)
 
-    session.run("mypy", "--version")
-    session.run("mypy", *TYPECHECK_LOCATIONS)
-
-    session.run("pyright", "--version")
-    session.run("pyright", *TYPECHECK_LOCATIONS)
+    # `ty` reads the "[tool.ty]" section in pyproject.toml
+    session.run("ty", "--version")
+    session.run("ty", "check", *TYPECHECK_LOCATIONS)
 
 
 @nox.session(name="test", python=MAIN_PYTHON)
@@ -958,7 +952,6 @@ def start(session: nox.Session) -> None:
             f".cache/{dir_}"
             for dir_ in (
                 "coverage",
-                "mypy",
                 "nox",
                 "pytest",
                 "tmp",
