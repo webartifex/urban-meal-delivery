@@ -90,9 +90,7 @@ jobs:
         if: env.UV_CACHE_HIT != 'true'
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.cache/uv
-            ~/.local/share/uv/python
+          path: ${{ env.UV_CACHE_PATHS }}
           key: ${{ env.UV_CACHE_KEY }}
 
 

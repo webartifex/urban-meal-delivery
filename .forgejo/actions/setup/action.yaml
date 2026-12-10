@@ -17,15 +17,25 @@ runs:
             r-cran-zoo \
             -y
 
+    # The only definition of the cached paths
+    # => The "checks" job in ci.yaml saves the cache with the same ones
+    - name: Remember the `uv` cache paths
+      shell: bash
+      run: |
+        cat >> "$FORGEJO_ENV" <<'END'
+        UV_CACHE_PATHS<<EOF
+        ~/.cache/uv
+        ~/.local/share/uv/python
+        EOF
+        END
+
     # Built wheels (e.g., `rpy2`) and Python versions, keyed by their pins
     # => Only the "checks" job in ci.yaml saves the cache
     - name: Restore the `uv` cache
       id: uv-cache
       uses: actions/cache/restore@v4
       with:
-        path: |
-          ~/.cache/uv
-          ~/.local/share/uv/python
+        path: ${{ env.UV_CACHE_PATHS }}
         key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', 'pyproject.toml') }}
         restore-keys: uv-${{ runner.os }}-
 
