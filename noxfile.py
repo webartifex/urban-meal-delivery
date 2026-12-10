@@ -15,6 +15,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
 - "ci-check-format": Ensure the "format" session changes nothing
+- "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-install-pythons": Install all supported Python versions with `uv`
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -469,6 +470,40 @@ def check_format(session: nox.Session) -> None:
 
     if before != after:
         session.error('the "format" session changed some files')
+
+
+@nox.session(name="ci-check-history", python=MAIN_PYTHON, venv_backend="none")
+def check_history(session: nox.Session) -> None:
+    """Ensure that a feature branch contains no merge commits.
+
+    Feature branches are rebased onto "develop" instead of merging it in.
+    """
+    do_not_accept_arguments(session)
+
+    # CI passes the pushed branch whereas locally the current branch counts
+    branch = (
+        os.environ.get("FORGEJO_REF_NAME")
+        or session.run("git", "branch", "--show-current", silent=True, external=True)
+        or ""
+    ).strip()
+
+    if branch in {"develop", "main"}:
+        session.skip(f"the {branch!r} branch may contain merge commits")
+
+    merges = (
+        session.run(
+            "git",
+            "rev-list",
+            "--merges",  # => Keep only commits with two or more parents
+            "origin/develop..HEAD",  # => The branch's own commits
+            silent=True,
+            external=True,
+        )
+        or ""
+    ).strip()
+
+    if merges:
+        session.error("the branch contains merge commits => rebase it onto `develop`")
 
 
 @nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
