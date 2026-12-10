@@ -19,8 +19,8 @@ repos:
   - repo: local
     hooks:
 
-        # `require_serial: true`
-        # => Parallel runs would recreate the same `nox` environment
+      # `require_serial: true`
+      # => Parallel runs would recreate the same `nox` environment
 
       - id: local-format
         name: Format the source files
