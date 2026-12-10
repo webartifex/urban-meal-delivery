@@ -134,6 +134,9 @@ jobs:
     # Run the sessions in parallel, each with its own database
     # => Includes one session per non-main Python version in the "classifiers"
     strategy:
+      # Finish all sessions even if one fails
+      # => One run shows if a failure affects all Python versions or only one
+      fail-fast: false
       matrix:
         session: ${{ fromJSON(needs.sessions.outputs.sessions) }}
 
