@@ -126,6 +126,7 @@ TEST_DEPENDENCIES = (
     "pytest-cov",
     "pytest-env",
     "pytest-mock",
+    "pytest-timeout",
 )
 
 # Arguments the "test" and "test-fast" sessions pass to `pytest` by default
