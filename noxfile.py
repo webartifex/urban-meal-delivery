@@ -14,6 +14,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
+- "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
 - "deps-lock": Lock dependencies after manual changes in pyproject.toml
 - "deps-upgrade": Upgrade dependencies within their allowed ranges
@@ -30,6 +31,7 @@ import collections
 import collections.abc as cabc
 import contextlib
 import itertools
+import json
 import os
 import pathlib
 import random
@@ -444,6 +446,24 @@ def create_develop_environment(session: nox.Session) -> None:
         env={"UV_PROJECT_ENVIRONMENT": location},
         external=True,
     )
+
+
+@nox.session(name="ci-test-matrix", python=MAIN_PYTHON, venv_backend="none")
+def list_ci_test_matrix(session: nox.Session) -> None:
+    """List the test sessions for the CI matrix as JSON."""
+    do_not_accept_arguments(session)
+
+    ci_test_sessions = (
+        "test",
+        "test-types",
+        *(
+            f"test-with-{p}"
+            for p in (py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
+        ),
+    )
+
+    # `nox` logs to stderr => stdout holds only the JSON
+    print(json.dumps(ci_test_sessions))  # noqa: T201
 
 
 @nox.session(name="deps-audit", python=MAIN_PYTHON, reuse_venv=False)
