@@ -57,6 +57,9 @@ jobs:
       - name: Ensure feature branches contain no merge commits
         run: uv run nox -s ci-check-history
 
+      - name: Ensure all places specify the same `uv` version
+        run: uv run nox -s ci-check-uv-versions
+
       - name: Ensure `nox -s format` changes nothing
         run: uv run nox -s ci-check-format
 
