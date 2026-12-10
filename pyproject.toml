@@ -723,10 +723,13 @@ extend-ignore = [
 ]
 
 
-# Codes only `flake8` knows, kept in "# noqa" comments
+# Codes only `flake8` checks
+# => The "lint" session runs `flake8` for just these (see noxfile.py)
 external = [
-    "B902",
-    "DOC",
+    "B9",    # `flake8-bugbear`, only partly in `ruff`
+    "DOC",   # `pydoclint`
+    "N400",  # `flake8-broken-line`
+    "SFS",   # `flake8-sfs`
 ]
 
 

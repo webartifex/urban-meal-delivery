@@ -253,42 +253,20 @@ def lint_code(session: nox.Session) -> None:
         # `mypy` needs the dependencies of `velofy` installed
         # because otherwise it treats missing packages as `Any`
         ".",
+        # `flake8` only checks what `ruff` lacks (see "external" in pyproject.toml)
         "flake8",
-        "flake8-2020",
-        "flake8-annotations",
-        "flake8-bandit",
-        "flake8-black",
-        "flake8-boolean-trap",
         "flake8-broken-line",
         "flake8-bugbear",
-        "flake8-builtins",
-        "flake8-commas",
-        "flake8-comprehensions",
-        "flake8-debugger",
-        "flake8-errmsg",
-        "flake8-executable",
-        "flake8-implicit-str-concat",
-        "flake8-logging",
         "flake8-pyproject",
-        "flake8-pytest-style",
-        "flake8-quotes",
-        "flake8-raise",
         "flake8-sfs",
-        "flake8-simplify",
-        "flake8-tidy-imports",
-        "flake8-todos",
-        "flake8-unused-arguments",
         "isort",
         "mypy",
         "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
-        "pandas-vet",
-        "pep8-naming",
         "pydoclint[flake8]",
         "pyright[nodejs]",
         "ruff",
         "sqlalchemy-diff",
-        "tryceratops",
     )
 
     # Interpret extra arguments as `locations` of source files
@@ -298,8 +276,11 @@ def lint_code(session: nox.Session) -> None:
 
     # `flake8` reads the "[tool.flake8]" section in pyproject.toml
     # only with the `flake8-pyproject` plugin installed
+    # => It checks only the codes `ruff` lists as "external"
+    flake8_only = load_pyproject_toml()["tool"]["ruff"]["lint"]["external"]
+
     session.run("flake8", "--version")
-    session.run("flake8", *locations)
+    session.run("flake8", f"--select={','.join(flake8_only)}", *locations)
 
     session.run("isort", "--version")
     session.run("isort", "--check-only", *locations)
