@@ -2,7 +2,7 @@
 
 By default, `uv run nox` runs the sessions that assure code quality:
 
-- "format": Format source files with `autoflake`, `black`, `flynt`, `isort`, and `ruff`
+- "format": Format source files with `black`, `flynt`, `isort`, and `ruff`
 - "lint": Lint source files with `flake8`, `isort`, `mypy`, `pyright`, and `ruff`
 - "test": Run the test suite with `pytest`
 - "test-docstrings": Check if code snippets in the docstrings run
@@ -203,7 +203,7 @@ pathlib.Path(tempfile.tempdir).mkdir(parents=True, exist_ok=True)
 
 @nox.session(name="format", python=MAIN_PYTHON)
 def format_code(session: nox.Session) -> None:
-    """Format source files with `autoflake`, `black`, `flynt`, `isort`, and `ruff`.
+    """Format source files with `black`, `flynt`, `isort`, and `ruff`.
 
     If no extra arguments are provided, all source files are formatted.
     Otherwise, they are interpreted as paths the formatters work on recursively.
@@ -212,15 +212,10 @@ def format_code(session: nox.Session) -> None:
 
     # The formatters do not need `velofy` installed
     # because they work on the source files directly
-    install_pinned(session, "autoflake", "black", "flynt", "isort", "ruff")
+    install_pinned(session, "black", "flynt", "isort", "ruff")
 
     # Interpret extra arguments as `locations` of source files
     locations = session.posargs or SRC_LOCATIONS
-
-    # `autoflake` changes files only with the "in-place = true"
-    # in the "[tool.autoflake]" section in pyproject.toml
-    session.run("autoflake", "--version")
-    session.run("autoflake", *locations)
 
     session.run("flynt", "--version")
     session.run("flynt", *locations)
