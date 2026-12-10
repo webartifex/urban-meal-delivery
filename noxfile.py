@@ -14,6 +14,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
+- "ci-check-format": Ensure the "format" session changes nothing
 - "ci-install-pythons": Install all supported Python versions with `uv`
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -448,6 +449,26 @@ def create_develop_environment(session: nox.Session) -> None:
         env={"UV_PROJECT_ENVIRONMENT": location},
         external=True,
     )
+
+
+@nox.session(name="ci-check-format", python=MAIN_PYTHON, venv_backend="none")
+def check_format(session: nox.Session) -> None:
+    """Ensure that the "format" session changes no files.
+
+    Uncommitted changes from before do not count.
+    """
+    do_not_accept_arguments(session)
+
+    before = session.run("git", "diff", silent=True, external=True)
+
+    # The "format" session installs its tools in its own environment
+    # => Run it as a nested `nox` call
+    session.run("nox", "-s", "format", external=True)
+
+    after = session.run("git", "diff", silent=True, external=True)
+
+    if before != after:
+        session.error('the "format" session changed some files')
 
 
 @nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
