@@ -32,9 +32,12 @@ runs:
     # Tell the "checks" job in ci.yaml the key and if it must save the cache
     - name: Remember the `uv` cache key and if it was restored exactly
       shell: bash
+      env:
+        KEY: ${{ steps.uv-cache.outputs.cache-primary-key }}
+        HIT: ${{ steps.uv-cache.outputs.cache-hit }}
       run: |
-        echo "UV_CACHE_KEY=${{ steps.uv-cache.outputs.cache-primary-key }}" >> "$FORGEJO_ENV"
-        echo "UV_CACHE_HIT=${{ steps.uv-cache.outputs.cache-hit }}" >> "$FORGEJO_ENV"
+        echo "UV_CACHE_KEY=$KEY" >> "$FORGEJO_ENV"
+        echo "UV_CACHE_HIT=$HIT" >> "$FORGEJO_ENV"
 
     - name: Install `uv`
       uses: ./.forgejo/actions/uv
