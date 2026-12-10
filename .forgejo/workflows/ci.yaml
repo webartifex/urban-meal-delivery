@@ -97,6 +97,9 @@ jobs:
     name: List the test sessions
     runs-on: debian-13
 
+    # Stop hanging jobs (e.g., a stuck download of `uv`)
+    timeout-minutes: 1
+
     # The "tests" job runs one parallel job per session listed here
     outputs:
       sessions: ${{ steps.list.outputs.sessions }}
