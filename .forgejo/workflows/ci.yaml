@@ -99,7 +99,7 @@ jobs:
 
       - name: Save the `uv` cache
         if: env.UV_CACHE_HIT != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ${{ env.UV_CACHE_PATHS }}
           key: ${{ env.UV_CACHE_KEY }}
