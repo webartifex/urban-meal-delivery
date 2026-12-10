@@ -516,8 +516,9 @@ def check_uv_versions(session: nox.Session) -> None:
     TOML and YAML cannot share a value across files.
 
     So, compare them here:
-     - "uv_build" allows the same range as "required-version" in pyproject.toml
-     - CI and the `pre-commit` hooks pin the same version within that range
+
+    - "uv_build" allows the same range as "required-version" in pyproject.toml
+    - CI and the `pre-commit` hooks pin the same version within that range
     """
     do_not_accept_arguments(session)
 
@@ -709,9 +710,10 @@ def initialize_project(session: nox.Session) -> None:
     """Set up a freshly cloned project.
 
     This does the following:
-     - Pin the `MAIN_PYTHON` for `uv`
-     - Install the `pre-commit` hooks
-     - Configure `git blame`
+
+    - Pin the `MAIN_PYTHON` for `uv`
+    - Install the `pre-commit` hooks
+    - Configure `git blame`
     """
     # Without a ".python-version" file, `uv` picks the newest installed Python
     session.run("uv", "python", "pin", MAIN_PYTHON)
