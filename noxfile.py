@@ -14,6 +14,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
+- "ci-install-pythons": Install all supported Python versions with `uv`
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
 - "deps-lock": Lock dependencies after manual changes in pyproject.toml
@@ -447,6 +448,14 @@ def create_develop_environment(session: nox.Session) -> None:
         env={"UV_PROJECT_ENVIRONMENT": location},
         external=True,
     )
+
+
+@nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
+def install_supported_pythons(session: nox.Session) -> None:
+    """Install all `SUPPORTED_PYTHONS` for CI with `uv`."""
+    do_not_accept_arguments(session)
+
+    session.run("uv", "python", "install", *SUPPORTED_PYTHONS, external=True)
 
 
 @nox.session(name="ci-test-matrix", python=MAIN_PYTHON, venv_backend="none")

@@ -43,8 +43,7 @@ runs:
     # => `nox` would otherwise pick the system's Python without headers
     - name: Install all supported Python versions
       shell: bash
-      run: |
-        uv python install $(grep -oP 'Programming Language :: Python :: \K3\.\d+' pyproject.toml)
+      run: uvx --with packaging nox -s ci-install-pythons
 
     # The jobs only use `nox` and `pre-commit` from the develop environment
     # => The `nox` sessions install `velofy` and its dependencies themselves
