@@ -16,6 +16,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "venv": Set up the local develop environment in ".venv"
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
+- "ci-check-uv-versions": Ensure all places specify the same `uv` version
 - "ci-install-pythons": Install all supported Python versions with `uv`
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -38,6 +39,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import shutil
 import subprocess  # noqa: S404
 import tempfile
@@ -45,6 +47,7 @@ import typing as t
 import urllib.parse
 
 import nox
+from packaging import specifiers as pkg_specifiers
 from packaging import version as pkg_version
 
 
@@ -504,6 +507,56 @@ def check_history(session: nox.Session) -> None:
 
     if merges:
         session.error("the branch contains merge commits => rebase it onto `develop`")
+
+
+@nox.session(name="ci-check-uv-versions", python=MAIN_PYTHON, venv_backend="none")
+def check_uv_versions(session: nox.Session) -> None:
+    """Ensure that all places specify the same `uv` version.
+
+    TOML and YAML cannot share a value across files.
+
+    So, compare them here:
+     - "uv_build" allows the same range as "required-version" in pyproject.toml
+     - CI and the `pre-commit` hooks pin the same version within that range
+    """
+    do_not_accept_arguments(session)
+
+    pyproject = load_pyproject_toml()
+
+    build = next(
+        requirement
+        for requirement in pyproject["build-system"]["requires"]
+        if requirement.startswith("uv_build")
+    )
+
+    required = pyproject["tool"]["uv"]["required-version"]
+
+    if build != f"uv_build ({required})":
+        session.error(f'{build!r} does not match "required-version" {required!r}')
+
+    # `venv_backend="none"` => No YAML parser available, but one value needs none
+
+    action = pathlib.Path(".forgejo/actions/uv/action.yaml").read_text()
+    in_ci = re.search(r"astral\.sh/uv/([\d.]+)/install\.sh", action)
+
+    hooks = pathlib.Path(".pre-commit-config.yaml").read_text()
+    in_hooks = re.search(r"uv-pre-commit\n\s+rev: ([\d.]+)", hooks)
+
+    if in_ci is None or in_hooks is None:
+        session.error("cannot find the pinned `uv` versions")
+
+    pinned_in_ci = in_ci.group(1)
+    pinned_in_hooks = in_hooks.group(1)
+
+    if pinned_in_ci != pinned_in_hooks:
+        session.error(
+            f"`uv` is v{pinned_in_ci} in CI but v{pinned_in_hooks} in the hooks",
+        )
+
+    # Within the range, not at its lower bound
+    # => A patch upgrade of `uv` only changes the two pins
+    if not pkg_specifiers.SpecifierSet(required).contains(pinned_in_ci):
+        session.error(f"the pinned `uv` v{pinned_in_ci} is outside {required}")
 
 
 @nox.session(name="ci-install-pythons", python=MAIN_PYTHON, venv_backend="none")
