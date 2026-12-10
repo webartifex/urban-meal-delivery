@@ -36,17 +36,18 @@ runs:
           echo "UV_CACHE_KEY=${{ steps.uv-cache.outputs.cache-primary-key }}" >> "$FORGEJO_ENV"
           echo "UV_CACHE_HIT=${{ steps.uv-cache.outputs.cache-hit }}" >> "$FORGEJO_ENV"
 
+    - name: Install `uv`
+      uses: ./.forgejo/actions/uv
+
     # All `SUPPORTED_PYTHONS` from the "classifiers" in pyproject.toml
     # => `nox` would otherwise pick the system's Python without headers
-    - name: Install `uv` and all supported Python versions
+    - name: Install all supported Python versions
       shell: bash
       run: |
-          curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
-          echo "$HOME/.local/bin" >> "$FORGEJO_PATH"
-          "$HOME/.local/bin/uv" python install $(grep -oP 'Programming Language :: Python :: \K3\.\d+' pyproject.toml)
+          uv python install $(grep -oP 'Programming Language :: Python :: \K3\.\d+' pyproject.toml)
 
     # The jobs only use `nox` and `pre-commit` from the develop environment
     # => The `nox` sessions install `velofy` and its dependencies themselves
     - name: Install `nox` and `pre-commit`
       shell: bash
-      run: '"$HOME/.local/bin/uv" sync --locked --only-group dev'
+      run: uv sync --locked --only-group dev

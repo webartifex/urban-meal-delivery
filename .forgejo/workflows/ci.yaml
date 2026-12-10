@@ -104,14 +104,14 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v6
 
+      - name: Install `uv`
+        uses: ./.forgejo/actions/uv
+
       # Listing the sessions only needs `nox` and the noxfile's imports
       # => No full setup with R and the develop environment
       - name: List the test sessions in noxfile.py
         id: list
-        run: |
-          curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
-          sessions=$("$HOME/.local/bin/uvx" --with packaging nox -s ci-test-matrix)
-          echo "sessions=$sessions" >> "$FORGEJO_OUTPUT"
+        run: echo "sessions=$(uvx --with packaging nox -s ci-test-matrix)" >> "$FORGEJO_OUTPUT"
 
 
   tests:
