@@ -256,6 +256,7 @@ def lint_code(session: nox.Session) -> None:
         "ruff",
         "sqlalchemy-diff",
         "ty",
+        "types-requests",
     )
 
     # Interpret extra arguments as `locations` of source files

@@ -1,13 +1,40 @@
 """Test the ORM's `Path` model."""
 
-import googlemaps as gm
+import datetime as dt
+import http
+
 import pytest
+import requests
 import sqlalchemy as sa
 from geopy import distance as geo_distance
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
 from velofy.db import utils
+
+
+# A short route in Bordeaux
+POINTS = [(44.83423, -0.57037), (44.83434, -0.56901), (44.85541, -0.56721)]
+POLYLINE = utils.encode_polyline(POINTS)
+
+
+class FakeResponse:
+    """A stand-in for a `requests.Response` from the Routes API."""
+
+    def __init__(self, data, status_code=http.HTTPStatus.OK):
+        """Store the `data` to return as JSON and the `status_code`."""
+        self.data = data
+        self.status_code = status_code
+
+    def raise_for_status(self):
+        """Raise a `requests.HTTPError` for an error status like `requests` does."""
+        if self.status_code >= http.HTTPStatus.BAD_REQUEST:
+            msg = f"{self.status_code} error"
+            raise requests.HTTPError(msg)
+
+    def json(self):
+        """Return the `data` like a parsed JSON body."""
+        return self.data
 
 
 @pytest.fixture
@@ -38,6 +65,7 @@ def path(address, another_address, make_address):
         bicycle_distance=round(1.25 * air_distance),
         bicycle_duration=300,
         _directions=directions,
+        fetched_at=dt.datetime(2026, 12, 1, 12, 0),
     )
 
 
@@ -189,6 +217,29 @@ class TestConstraints:
         with pytest.raises(
             sa_exc.IntegrityError,
             match="realistic_bicycle_travel_time",
+        ):
+            db_session.commit()
+
+    @pytest.mark.parametrize(
+        "column",
+        ["bicycle_distance", "bicycle_duration", "_directions", "fetched_at"],
+    )
+    def test_incomplete_google_data(self, db_session, path, column):
+        """Insert an instance with invalid data."""
+        setattr(path, column, None)
+        db_session.add(path)
+
+        with pytest.raises(sa_exc.IntegrityError, match="google_data_are_complete"):
+            db_session.commit()
+
+    def test_directions_with_one_point(self, db_session, path):
+        """Insert an instance with invalid data."""
+        path._directions = path._directions[:1]
+        db_session.add(path)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="directions_have_a_start_and_an_end",
         ):
             db_session.commit()
 
@@ -373,302 +424,93 @@ class TestSyncWithGoogleMaps:
 
     @pytest.fixture
     def api_response(self):
-        """A typical (shortened) response by the Google Maps Directions API."""
-        return [
-            {
-                "bounds": {
-                    "northeast": {"lat": 44.8554284, "lng": -0.5652398},
-                    "southwest": {"lat": 44.8342256, "lng": -0.5708206},
+        """A typical response by the Google Maps Routes API."""
+        return {
+            "routes": [
+                {
+                    # An artificially high distance of `9999` ensures
+                    # that the synced bicycle distance exceeds the fake air distance
+                    "distanceMeters": 9999,
+                    "duration": "596s",
+                    "polyline": {"encodedPolyline": POLYLINE},
                 },
-                "copyrights": "Map data ©2021",
-                "legs": [
-                    {
-                        # An artificially high distance of `9999` ensures
-                        # that the synced bicycle distance exceeds the fake air distance
-                        "distance": {"text": "3.0 km", "value": 9999},
-                        "duration": {"text": "10 mins", "value": 596},
-                        "end_address": "13 Place Paul et Jean Paul Avisseau, ...",
-                        "end_location": {"lat": 44.85540839999999, "lng": -0.5672105},
-                        "start_address": "59 Rue Saint-François, 33000 Bordeaux, ...",
-                        "start_location": {"lat": 44.8342256, "lng": -0.570372},
-                        "steps": [
-                            {
-                                "distance": {"text": "0.1 km", "value": 138},
-                                "duration": {"text": "1 min", "value": 43},
-                                "end_location": {
-                                    "lat": 44.83434380000001,
-                                    "lng": -0.5690105999999999,
-                                },
-                                "html_instructions": "Head <b>east</b> on <b> ...",
-                                "polyline": {"points": "}tspGxknBKcDIkB"},
-                                "start_location": {"lat": 44.8342256, "lng": -0.57032},
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.1 km", "value": 115},
-                                "duration": {"text": "1 min", "value": 22},
-                                "end_location": {"lat": 44.8353651, "lng": -0.569199},
-                                "html_instructions": "Turn <b>left</b> onto <b> ...",
-                                "maneuver": "turn-left",
-                                "polyline": {"points": "suspGhcnBc@JE@_@DiAHA?w@F"},
-                                "start_location": {
-                                    "lat": 44.83434380000001,
-                                    "lng": -0.5690105999999999,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.3 km", "value": 268},
-                                "duration": {"text": "1 min", "value": 59},
-                                "end_location": {"lat": 44.8362675, "lng": -0.5660914},
-                                "html_instructions": "Turn <b>right</b> onto <b> ...",
-                                "maneuver": "turn-right",
-                                "polyline": {
-                                    "points": "a|spGndnBEYEQKi@Mi@Is@CYCOE]CQIq@ ...",
-                                },
-                                "start_location": {"lat": 44.8353651, "lng": -0.569199},
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.1 km", "value": 95},
-                                "duration": {"text": "1 min", "value": 29},
-                                "end_location": {"lat": 44.8368458, "lng": -0.5652398},
-                                "html_instructions": "Slight <b>left</b> onto <b> ...",
-                                "maneuver": "turn-slight-left",
-                                "polyline": {
-                                    "points": "uatpG`qmBg@aAGM?ACE[k@CICGACEGCCAAEAG?",
-                                },
-                                "start_location": {
-                                    "lat": 44.8362675,
-                                    "lng": -0.5660914,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "23 m", "value": 23},
-                                "duration": {"text": "1 min", "value": 4},
-                                "end_location": {"lat": 44.83697, "lng": -0.5654425},
-                                "html_instructions": "Slight <b>left</b> to stay ...",
-                                "maneuver": "turn-slight-left",
-                                "polyline": {
-                                    "points": "ietpGvkmBA@C?CBCBEHA@AB?B?B?B?@",
-                                },
-                                "start_location": {
-                                    "lat": 44.8368458,
-                                    "lng": -0.5652398,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.2 km", "value": 185},
-                                "duration": {"text": "1 min", "value": 23},
-                                "end_location": {"lat": 44.8382126, "lng": -0.5669969},
-                                "html_instructions": "Take the ramp to <b>Le Lac ...",
-                                "polyline": {
-                                    "points": "aftpG~lmBY^[^sAdB]`@CDKLQRa@h@A@IZ",
-                                },
-                                "start_location": {"lat": 44.83697, "lng": -0.5654425},
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.3 km", "value": 253},
-                                "duration": {"text": "1 min", "value": 43},
-                                "end_location": {"lat": 44.840163, "lng": -0.5686525},
-                                "html_instructions": "Merge onto <b>Quai Richelieu</b>",
-                                "maneuver": "merge",
-                                "polyline": {
-                                    "points": "ymtpGvvmBeAbAe@b@_@ZUN[To@f@e@^A?g ...",
-                                },
-                                "start_location": {
-                                    "lat": 44.8382126,
-                                    "lng": -0.5669969,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.1 km", "value": 110},
-                                "duration": {"text": "1 min", "value": 21},
-                                "end_location": {"lat": 44.841079, "lng": -0.5691835},
-                                "html_instructions": "Continue onto <b>Quai de la ...",
-                                "polyline": {"points": "_ztpG`anBUNQLULUJOHMFKDWN"},
-                                "start_location": {"lat": 44.840163, "lng": -0.5686525},
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.3 km", "value": 262},
-                                "duration": {"text": "1 min", "value": 44},
-                                "end_location": {"lat": 44.8433375, "lng": -0.5701161},
-                                "html_instructions": "Continue onto <b>Quai du ...",
-                                "polyline": {
-                                    "points": "w_upGjdnBeBl@sBn@gA^[JIBc@Nk@Nk@L",
-                                },
-                                "start_location": {"lat": 44.841079, "lng": -0.5691835},
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.6 km", "value": 550},
-                                "duration": {"text": "2 mins", "value": 97},
-                                "end_location": {
-                                    "lat": 44.84822339999999,
-                                    "lng": -0.5705307,
-                                },
-                                "html_instructions": "Continue onto <b>Quai ...",
-                                "polyline": {
-                                    "points": "{mupGfjnBYFI@IBaAPUD{AX}@NK@]Fe@H ...",
-                                },
-                                "start_location": {
-                                    "lat": 44.8433375,
-                                    "lng": -0.5701161,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.5 km", "value": 508},
-                                "duration": {"text": "1 min", "value": 87},
-                                "end_location": {"lat": 44.8523224, "lng": -0.5678223},
-                                "html_instructions": "Continue onto ...",
-                                "polyline": {
-                                    "points": "klvpGxlnBWEUGWGSGMEOEOE[KMEQGIA] ...",
-                                },
-                                "start_location": {
-                                    "lat": 44.84822339999999,
-                                    "lng": -0.5705307,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "28 m", "value": 28},
-                                "duration": {"text": "1 min", "value": 45},
-                                "end_location": {
-                                    "lat": 44.85245620000001,
-                                    "lng": -0.5681259,
-                                },
-                                "html_instructions": "Turn <b>left</b> onto <b> ...",
-                                "maneuver": "turn-left",
-                                "polyline": {"points": "_fwpGz{mBGLADGPCFEN"},
-                                "start_location": {
-                                    "lat": 44.8523224,
-                                    "lng": -0.5678223,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.2 km", "value": 176},
-                                "duration": {"text": "1 min", "value": 31},
-                                "end_location": {"lat": 44.8536857, "lng": -0.5667282},
-                                "html_instructions": "Turn <b>right</b> onto <b> ...",
-                                "maneuver": "turn-right",
-                                "polyline": {
-                                    "points": "{fwpGx}mB_@c@mAuAOQi@m@m@y@_@c@",
-                                },
-                                "start_location": {
-                                    "lat": 44.85245620000001,
-                                    "lng": -0.5681259,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.2 km", "value": 172},
-                                "duration": {"text": "1 min", "value": 28},
-                                "end_location": {"lat": 44.8547766, "lng": -0.5682825},
-                                "html_instructions": "Turn <b>left</b> onto <b> ... ",
-                                "maneuver": "turn-left",
-                                "polyline": {"points": "qnwpG`umBW`@UkDtF"},
-                                "start_location": {
-                                    "lat": 44.8536857,
-                                    "lng": -0.5667282,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "0.1 km", "value": 101},
-                                "duration": {"text": "1 min", "value": 17},
-                                "end_location": {"lat": 44.8554284, "lng": -0.5673822},
-                                "html_instructions": "Turn <b>right</b> onto ...",
-                                "maneuver": "turn-right",
-                                "polyline": {"points": "kuwpGv~mBa@q@cA_B[a@"},
-                                "start_location": {
-                                    "lat": 44.8547766,
-                                    "lng": -0.5682825,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                            {
-                                "distance": {"text": "15 m", "value": 15},
-                                "duration": {"text": "1 min", "value": 3},
-                                "end_location": {
-                                    "lat": 44.85540839999999,
-                                    "lng": -0.5672105,
-                                },
-                                "html_instructions": "Turn <b>right</b> onto <b> ...",
-                                "maneuver": "turn-right",
-                                "polyline": {"points": "mywpGbymBBC@C?E?C?E?EAC"},
-                                "start_location": {
-                                    "lat": 44.8554284,
-                                    "lng": -0.5673822,
-                                },
-                                "travel_mode": "BICYCLING",
-                            },
-                        ],
-                        "traffic_speed_entry": [],
-                        "via_waypoint": [],
-                    },
-                ],
-                "overview_polyline": {
-                    "points": "}tspGxknBUoGi@LcDVe@_CW{Ba@sC[eA_@} ...",
-                },
-                "summary": "Quai des Chartrons",
-                "warnings": ["Bicycling directions are in beta ..."],
-                "waypoint_order": [],
-            },
-        ]
+            ],
+        }
 
     @pytest.fixture
-    def _fake_google_api(self, api_response, monkeypatch):
-        """Patch out the call to the Google Maps Directions API."""
+    def requests_sent(self):
+        """The keyword arguments of all requests sent to the Routes API."""
+        return []
 
-        def directions(_self, *_args, **_kwargs):
-            return api_response
+    @pytest.fixture
+    def _fake_google_api(self, api_response, requests_sent, monkeypatch):
+        """Patch out the call to the Google Maps Routes API."""
 
-        monkeypatch.setattr(gm.Client, "directions", directions)
+        def post(_url, **kwargs):
+            requests_sent.append(kwargs)
+            return FakeResponse(api_response)
 
-    def test_sync_instances_with_google_maps(self, path, api_response):
+        monkeypatch.setattr(requests, "post", post)
+
+    def test_sync_instances_with_google_maps(self, path):
         """Call the method for a `Path` without Google data."""
         path.bicycle_distance = None
         path.bicycle_duration = None
         path._directions = None
+        path.fetched_at = None
 
         path.sync_with_google_maps()
 
         assert path.bicycle_distance == 9_999
         assert path.bicycle_duration == 596
-        # The first step's start plus every step's end
-        steps = api_response[0]["legs"][0]["steps"]
-        assert len(path._directions) == len(steps) + 1
-        assert path._directions[0] == [
-            steps[0]["start_location"]["lat"],
-            steps[0]["start_location"]["lng"],
-        ]
+        assert path._directions == [list(point) for point in POINTS]
+        assert path.fetched_at is not None
 
-    def test_steps_not_connected(self, path, api_response):
-        """A step does not start where the previous one ended."""
+    def test_request_bicycle_routes(self, path, requests_sent):
+        """Ask the Routes API for a bicycle route with a field mask."""
         path.bicycle_distance = None
-        steps = api_response[0]["legs"][0]["steps"]
-        steps[1]["start_location"] = {"lat": 0.0, "lng": 0.0}
 
-        with pytest.raises(RuntimeError, match="does not start where"):
+        path.sync_with_google_maps()
+
+        (request,) = requests_sent
+        assert request["json"]["travelMode"] == "BICYCLE"
+        assert (
+            "routes.polyline.encodedPolyline" in request["headers"]["X-Goog-FieldMask"]
+        )
+
+    def test_zero_distance(self, path, api_response):
+        """The Routes API omits fields with default values."""
+        path.air_distance = 0
+        path.bicycle_distance = None
+        del api_response["routes"][0]["distanceMeters"]
+        del api_response["routes"][0]["duration"]
+
+        path.sync_with_google_maps()
+
+        assert path.bicycle_distance == 0
+        assert path.bicycle_duration == 0
+
+    def test_no_route(self, path, api_response):
+        """Google Maps finds no route."""
+        path.bicycle_distance = None
+        api_response.clear()
+
+        with pytest.raises(RuntimeError, match="no route"):
             path.sync_with_google_maps()
 
-    def test_route_with_a_cycle(self, path, api_response):
-        """The route returns to its first point."""
+    def test_failed_request(self, path, monkeypatch):
+        """The Routes API answers with an error."""
         path.bicycle_distance = None
-        steps = api_response[0]["legs"][0]["steps"]
-        steps[-1]["end_location"] = dict(steps[0]["start_location"])
+        monkeypatch.setattr(
+            requests,
+            "post",
+            lambda _url, **_kwargs: FakeResponse({}, http.HTTPStatus.FORBIDDEN),
+        )
 
-        with pytest.raises(RuntimeError, match="passes a point twice"):
+        with pytest.raises(requests.HTTPError):
             path.sync_with_google_maps()
 
-    def test_repeated_sync_instances_with_google_maps(self, path):
+    def test_repeated_sync_instances_with_google_maps(self, path, requests_sent):
         """Call the method for a `Path` with Google data.
 
         That call should immediately return without changing any data.
@@ -678,12 +520,15 @@ class TestSyncWithGoogleMaps:
         old_distance = path.bicycle_distance
         old_duration = path.bicycle_duration
         old_directions = path._directions
+        old_fetched_at = path.fetched_at
 
         path.sync_with_google_maps()
 
         assert path.bicycle_distance is old_distance
         assert path.bicycle_duration is old_duration
         assert path._directions is old_directions
+        assert path.fetched_at is old_fetched_at
+        assert not requests_sent
 
 
 class TestProperties:

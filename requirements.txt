@@ -1115,6 +1115,7 @@ requests==2.34.2 \
     #   folium
     #   googlemaps
     #   jupyterlab-server
+    #   velofy
 rfc3339-validator==0.1.4 \
     --hash=sha256:138a2abdf93304ad60530167e51d2dfb9549521a836871b88d7f4695d0022f6b \
     --hash=sha256:24f6ec1eda14ef823da9e36ec7113124b39c04d50a4d3d3a3c2859577e7791fa
