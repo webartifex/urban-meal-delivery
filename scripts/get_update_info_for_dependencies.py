@@ -77,10 +77,11 @@ def get_years_since_release(
 
     latest_version = data["info"]["version"]
 
-    release_date = infos_for_pinned_release[0]["upload_time"]
-    release_date = dt.datetime.fromisoformat(release_date)
+    # Unlike "upload_time", "upload_time_iso_8601" carries the time zone (UTC)
+    uploaded = infos_for_pinned_release[0]["upload_time_iso_8601"]
+    release_date = dt.datetime.fromisoformat(uploaded).astimezone(dt.UTC)
 
-    years_since_release = (dt.datetime.now() - release_date).days / 365.25
+    years_since_release = (dt.datetime.now(dt.UTC) - release_date).days / 365.25
 
     return round(years_since_release, 1), latest_version
 
