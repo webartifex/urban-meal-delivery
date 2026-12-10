@@ -14,6 +14,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "test-with-x.y": Run the test suite with non-main Python versions
 - "docs": Build the documentation with `sphinx`
 - "venv": Set up the local develop environment in ".venv"
+- "ci-audit-dependencies": Ensure the dependencies are up to date and secure
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-check-uv-versions": Ensure all places specify the same `uv` version
@@ -453,6 +454,57 @@ def create_develop_environment(session: nox.Session) -> None:
         env={"UV_PROJECT_ENVIRONMENT": location},
         external=True,
     )
+
+
+@nox.session(name="ci-audit-dependencies", python=MAIN_PYTHON, venv_backend="none")
+def audit_dependencies(session: nox.Session) -> None:
+    """Ensure the dependencies are up to date and secure.
+
+    Runs every Saturday in CI (see .forgejo/workflows/audit.yaml).
+
+    The checks:
+
+    - "deps-audit" finds no vulnerabilities
+    - "deps-upgrade" and `pre-commit autoupdate` change nothing
+
+    Versions held back on purpose are capped in pyproject.toml
+    and the "deps-upgrade" session leaves them alone.
+    """
+    do_not_accept_arguments(session)
+
+    # The upgrades below change these files in place
+    # => Never mix them with uncommitted changes
+    files = (
+        "uv.lock",
+        ".pre-commit-config.yaml",
+    )
+
+    if session.run(
+        "git",
+        "status",
+        "--porcelain",
+        *files,
+        silent=True,
+        external=True,
+    ):
+        session.error("commit or stash the changes in the lock and hooks files first")
+
+    # These sessions install their tools in their own environments
+    # => Run them as nested `nox` calls
+    session.run("nox", "-s", "deps-audit", external=True)
+    session.run("nox", "-s", "deps-upgrade", external=True)
+
+    session.run("pre-commit", "autoupdate", external=True)
+
+    if session.run(
+        "git",
+        "status",
+        "--porcelain",
+        *files,
+        silent=True,
+        external=True,
+    ):
+        session.error("some dependencies or hooks are outdated => upgrade them")
 
 
 @nox.session(name="ci-check-format", python=MAIN_PYTHON, venv_backend="none")
