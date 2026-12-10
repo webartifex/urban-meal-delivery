@@ -248,12 +248,20 @@ def lint_code(session: nox.Session) -> None:
     """
     start(session)
 
+    # `flake8` only checks the codes `ruff` lacks
+    # => Its "select" must equal `ruff`'s "external" codes for consistency
+    pyproject = load_pyproject_toml()
+    flake8_selected = pyproject["tool"]["flake8"]["select"]
+    ruff_external = pyproject["tool"]["ruff"]["lint"]["external"]
+    if flake8_selected != ruff_external:
+        session.error('the "select" for `flake8` must equal the "external" for `ruff`')
+
     install_pinned(
         session,
         # `mypy` needs the dependencies of `velofy` installed
         # because otherwise it treats missing packages as `Any`
         ".",
-        # `flake8` only checks what `ruff` lacks (see "external" in pyproject.toml)
+        # `flake8` only checks what `ruff` lacks (see [tool.flake8] in pyproject.toml)
         "flake8",
         "flake8-broken-line",
         "flake8-bugbear",
@@ -276,11 +284,8 @@ def lint_code(session: nox.Session) -> None:
 
     # `flake8` reads the "[tool.flake8]" section in pyproject.toml
     # only with the `flake8-pyproject` plugin installed
-    # => It checks only the codes `ruff` lists as "external"
-    flake8_only = load_pyproject_toml()["tool"]["ruff"]["lint"]["external"]
-
     session.run("flake8", "--version")
-    session.run("flake8", f"--select={','.join(flake8_only)}", *locations)
+    session.run("flake8", *locations)
 
     session.run("isort", "--version")
     session.run("isort", "--check-only", *locations)
