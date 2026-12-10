@@ -1,0 +1,51 @@
+# Weekly check of the dependencies and the `pre-commit` hooks
+# => Forgejo mails the owner if a run fails or recovers
+
+name: Audit
+
+on:
+
+  # Saturdays at 06:00 UTC => 07:00 in Berlin in winter, 08:00 in summer
+  schedule:
+    - cron: "0 6 * * 6"
+
+  # Start a run by hand in the "Actions" tab
+  workflow_dispatch:
+
+enable-email-notifications: true
+
+
+# Same `uv` and `git` settings as in ci.yaml
+env:
+
+  GIT_CONFIG_COUNT: "1"
+  # `actions/checkout` runs `git init`
+  # => Name the branch to silence git's hint
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+  # Settings for `uv`
+  UV_LINK_MODE: copy  # The cache is on another filesystem => No hardlinks
+  UV_NO_SYNC: "1"  # Keep `uv run` from installing all groups (see the setup action)
+  UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
+
+
+jobs:
+
+  audit:
+    name: Audit the dependencies
+    runs-on: debian-13
+
+    # Stop hanging jobs (e.g., slow network connection)
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
+
+      - name: Audit the dependencies
+        run: uv run nox -s ci-audit-dependencies
