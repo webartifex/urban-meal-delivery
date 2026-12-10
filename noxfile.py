@@ -2,7 +2,7 @@
 
 By default, `uv run nox` runs the sessions that assure code quality:
 
-- "format": Format source files with `black` and `ruff`
+- "format": Format source files with `ruff`
 - "lint": Lint source files with `flake8`, `mypy`, `pyright`, and `ruff`
 - "test": Run the test suite with `pytest`
 - "test-docstrings": Check if code snippets in the docstrings run
@@ -203,7 +203,7 @@ pathlib.Path(tempfile.tempdir).mkdir(parents=True, exist_ok=True)
 
 @nox.session(name="format", python=MAIN_PYTHON)
 def format_code(session: nox.Session) -> None:
-    """Format source files with `black` and `ruff`.
+    """Format source files with `ruff`.
 
     If no extra arguments are provided, all source files are formatted.
     Otherwise, they are interpreted as paths the formatters work on recursively.
@@ -212,13 +212,10 @@ def format_code(session: nox.Session) -> None:
 
     # The formatters do not need `velofy` installed
     # because they work on the source files directly
-    install_pinned(session, "black", "ruff")
+    install_pinned(session, "ruff")
 
     # Interpret extra arguments as `locations` of source files
     locations = session.posargs or SRC_LOCATIONS
-
-    session.run("black", "--version")
-    session.run("black", *locations)
 
     session.run("ruff", "--version")
     session.run("ruff", "check", "--fix-only", *locations)
@@ -653,10 +650,6 @@ def audit_pinned_dependencies(session: nox.Session) -> None:
             "--progress-spinner=off",
             f"--requirement={requirements_txt.name}",
             "--strict",
-            # TODO: Remove these ignores once `black` is upgraded to v26
-            "--ignore-vuln=PYSEC-2026-2120",
-            "--ignore-vuln=PYSEC-2026-2121",
-            "--ignore-vuln=CVE-2026-114134",
         )
 
 
@@ -958,15 +951,12 @@ def start(session: nox.Session) -> None:
     session.run("python", "-c", "import os; print(os.getcwd())")
     session.run("python", "-c", 'import os; print(os.environ["PATH"])')
 
-    session.env["BLACK_CACHE_DIR"] = ".cache/black"
-
     session.run(
         "mkdir",
         "-p",
         *(
             f".cache/{dir_}"
             for dir_ in (
-                "black",
                 "coverage",
                 "mypy",
                 "nox",

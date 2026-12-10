@@ -83,9 +83,6 @@ dev = [
     "nox (>=2026.10.20)",
     "pre-commit (>=4.7.0,<5.0.0)",
 
-    # Code Formatters
-    "black (>=25.12.0,<26.0.0)",  # v26 enforces one blank line after imports but we want two
-
     # Code Analyzers
     "flake8 (>=7.5.0,<8.0.0)",
     "flake8-broken-line (>=1.0.0,<2.0.0)",
@@ -120,14 +117,6 @@ docs = [
 verify-db = [
     "sqlalchemy-diff (>=1.2.0,<2.0.0)",
 ]
-
-
-[tool.black]
-
-target-version = ["py314"]
-
-line-length = 88
-
 
 
 [tool.coverage]
@@ -358,7 +347,7 @@ line-length = 88
 
 [tool.ruff.format]
 
-# Align with black
+# Follow the style of `black` explicitly, which `ruff format` follows by default
 quote-style = "double"
 skip-magic-trailing-comma = false
 
