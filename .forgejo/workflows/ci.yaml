@@ -15,7 +15,6 @@ defaults:
 # Same variables as in `.env` on `nehemiah`, the main development machine
 env:
   DATABASE_URI: postgresql://user:password@postgres:5432/db
-  GOOGLE_MAPS_API_KEY: AIzaDummyKeyForTests  # Fake key to mock the Google API
   R_LIBS: /usr/lib/R/site-library
   UV_NO_SYNC: "1"  # Keep `uv run` from installing all groups (see the setup action)
   UV_PYTHON_PREFERENCE: only-managed  # Only uv's Python has the headers to build `rpy2`
@@ -23,8 +22,8 @@ env:
 
 jobs:
 
-  lint:
-    name: Lint
+  checks:
+    name: Check the code and docs
     runs-on: debian-13
 
     # Stop hanging jobs (e.g., a test waiting for a database lock)
@@ -47,7 +46,8 @@ jobs:
 
     steps:
 
-      - uses: actions/checkout@v6
+      - name: Check out the repository
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0  # Fetch all branches with their history for the next step
 
@@ -55,7 +55,8 @@ jobs:
         if: forgejo.ref_name != 'develop' && forgejo.ref_name != 'main'
         run: "! git rev-list --merges origin/develop..HEAD | grep ."
 
-      - uses: ./.forgejo/actions/setup
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
 
       - name: Ensure `nox -s format` changes nothing
         run: uv run nox -s format && git diff --exit-code
@@ -65,6 +66,9 @@ jobs:
 
       - name: Test the code snippets in the docstrings with `xdoctest`
         run: uv run nox -s test-docstrings
+
+      - name: Build the documentation with `sphinx`
+        run: uv run nox -s docs
 
       - name: Run the `pre-commit` hooks not covered by `nox`
         run: uv run pre-commit run --all-files --show-diff-on-failure
@@ -87,31 +91,63 @@ jobs:
           key: ${{ env.UV_CACHE_KEY }}
 
 
-  tests:
-    name: Tests (${{ matrix.session }})
+  sessions:
+    name: List the test sessions
     runs-on: debian-13
+
+    # The "tests" job runs one parallel job per session listed here
+    outputs:
+      sessions: ${{ steps.list.outputs.sessions }}
+
+    steps:
+
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      # Listing the sessions only needs `nox` and the noxfile's imports
+      # => No full setup with R and the develop environment
+      - name: List the test sessions in noxfile.py
+        id: list
+        run: |
+          curl -LsSf https://astral.sh/uv/0.13.10/install.sh | sh
+          sessions=$(
+              # Without `-k`, the list holds only the sessions that run by default
+              "$HOME/.local/bin/uvx" --with packaging nox --list --json -k test \
+              | "$HOME/.local/bin/uv" run --no-project python -c '
+          import json, sys
+          names = [s["session"] for s in json.load(sys.stdin)]
+          tests = ["test", "test-types"]
+          print(json.dumps([n for n in names if n in tests or n.startswith("test-with-")]))
+          '
+          )
+          echo "sessions=$sessions" >> "$FORGEJO_OUTPUT"
+
+
+  tests:
+    # Forgejo appends the matrix values in parentheses to the name
+    name: Run the tests
+    runs-on: debian-13
+    needs: sessions
 
     # Stop hanging jobs (e.g., a test waiting for a database lock)
     timeout-minutes: 20
 
     # Run the sessions in parallel, each with its own database
+    # => Includes one session per non-main Python version in the "classifiers"
     strategy:
       matrix:
-        session:
-          - test
-          - test-types
-          # One job per non-main Python version listed in the "classifiers"
-          # in pyproject.toml => Keep in sync manually
-          - test-with-3.15
+        session: ${{ fromJSON(needs.sessions.outputs.sessions) }}
 
-    # Same database as in the "lint" job
+    # Same database as in the "checks" job
     services: *database
 
     steps:
 
-      - uses: actions/checkout@v6
+      - name: Check out the repository
+        uses: actions/checkout@v6
 
-      - uses: ./.forgejo/actions/setup
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
 
       - name: Run the `nox` session
         run: uv run nox -s ${{ matrix.session }}
