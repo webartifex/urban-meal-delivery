@@ -507,12 +507,30 @@ replace-imports-with-any = [
 # Stricter than the defaults
 blanket-ignore-comment = "error"  # Require a rule code in "# ty: ignore" comments
 deprecated = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
 possibly-unresolved-reference = "error"
 redundant-cast = "error"
 truthiness-test-of-callable = "error"
 truthiness-test-of-iterable = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
 unused-ignore-comment = "error"
 unused-type-ignore-comment = "error"
+
+
+[[tool.ty.overrides]]
+
+# SQLAlchemy's `mapped_column()` and `relationship()` return `...[Any]` by design
+# => The `Mapped[...]` annotations on the left provide the types
+include = [
+    "src/velofy/db/**",
+]
+
+[tool.ty.overrides.rules]
+
+unsound-assignment = "ignore"
 
 
 
