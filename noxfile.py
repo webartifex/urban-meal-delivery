@@ -153,6 +153,10 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 # of this file, and satisfy "requires-python" in pyproject.toml
 MAIN_PYTHON = "3.14"
 
+# All `SUPPORTED_VERSIONS` except the `MAIN_PYTHON`
+# => One "test-with" session each, also used in the "ci-test-matrix" session
+NON_MAIN_PYTHONS = tuple(py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
+
 
 nox.options.default_venv_backend = "uv"
 
@@ -385,10 +389,7 @@ def test_types(session: nox.Session) -> None:
 
 # This is a separate session on purpose
 # => The "test" session keeps its name and does not become "test-{MAIN_PYTHON}"
-@nox.session(
-    name="test-with",
-    python=[py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON],
-)
+@nox.session(name="test-with", python=NON_MAIN_PYTHONS)
 def test_code_with_non_main_python(session: nox.Session) -> None:
     """Run the test suite with non-main Python versions."""
     test_code(session)
@@ -456,10 +457,7 @@ def list_ci_test_matrix(session: nox.Session) -> None:
     ci_test_sessions = (
         "test",
         "test-types",
-        *(
-            f"test-with-{p}"
-            for p in (py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
-        ),
+        *(f"test-with-{py}" for py in NON_MAIN_PYTHONS),
     )
 
     # `nox` logs to stderr => stdout holds only the JSON
