@@ -2,8 +2,8 @@
 
 By default, `uv run nox` runs the sessions that assure code quality:
 
-- "format": Format source files with `black`, `isort`, and `ruff`
-- "lint": Lint source files with `flake8`, `isort`, `mypy`, `pyright`, and `ruff`
+- "format": Format source files with `black` and `ruff`
+- "lint": Lint source files with `flake8`, `mypy`, `pyright`, and `ruff`
 - "test": Run the test suite with `pytest`
 - "test-docstrings": Check if code snippets in the docstrings run
 - "test-types": Run the test suite with runtime type checks by `typeguard`
@@ -203,7 +203,7 @@ pathlib.Path(tempfile.tempdir).mkdir(parents=True, exist_ok=True)
 
 @nox.session(name="format", python=MAIN_PYTHON)
 def format_code(session: nox.Session) -> None:
-    """Format source files with `black`, `isort`, and `ruff`.
+    """Format source files with `black` and `ruff`.
 
     If no extra arguments are provided, all source files are formatted.
     Otherwise, they are interpreted as paths the formatters work on recursively.
@@ -212,16 +212,13 @@ def format_code(session: nox.Session) -> None:
 
     # The formatters do not need `velofy` installed
     # because they work on the source files directly
-    install_pinned(session, "black", "isort", "ruff")
+    install_pinned(session, "black", "ruff")
 
     # Interpret extra arguments as `locations` of source files
     locations = session.posargs or SRC_LOCATIONS
 
     session.run("black", "--version")
     session.run("black", *locations)
-
-    session.run("isort", "--version")
-    session.run("isort", *locations)
 
     session.run("ruff", "--version")
     session.run("ruff", "check", "--fix-only", *locations)
@@ -230,7 +227,7 @@ def format_code(session: nox.Session) -> None:
 
 @nox.session(name="lint", python=MAIN_PYTHON)
 def lint_code(session: nox.Session) -> None:
-    """Lint source files with `flake8`, `isort`, `mypy`, `pyright`, and `ruff`.
+    """Lint source files with `flake8`, `mypy`, `pyright`, and `ruff`.
 
     If no extra arguments are provided, all source files are linted.
     Otherwise, they are interpreted as paths the linters work on recursively.
@@ -259,7 +256,6 @@ def lint_code(session: nox.Session) -> None:
         "flake8-bugbear",
         "flake8-pyproject",
         "flake8-sfs",
-        "isort",
         "mypy",
         "nox",  # The noxfile.py is type-checked as well
         "pandas-stubs",
@@ -278,9 +274,6 @@ def lint_code(session: nox.Session) -> None:
     # only with the `flake8-pyproject` plugin installed
     session.run("flake8", "--version")
     session.run("flake8", *locations)
-
-    session.run("isort", "--version")
-    session.run("isort", "--check-only", *locations)
 
     session.run("ruff", "--version")
     session.run("ruff", "check", *ruff_locations)
