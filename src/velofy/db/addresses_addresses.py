@@ -1,11 +1,12 @@
 """Provide the ORM's `Path` model."""
 
+import datetime as dt
 import functools
 import itertools
 import typing as t
 
 import folium
-import googlemaps as gm
+import requests
 import sqlalchemy as sa
 from geopy import distance as geo_distance
 from sqlalchemy import orm
@@ -17,12 +18,22 @@ from velofy.db import meta
 from velofy.db import utils
 
 
-def _round_location(location: dict[str, float]) -> tuple[float, float]:
-    """Round a Google Maps location to 7 decimals (= about 1 cm).
+# See: https://developers.google.com/maps/documentation/routes/compute_route_directions
+_ROUTES_API_URL = "https://routes.googleapis.com/directions/v2:computeRoutes"
 
-    Google's coordinates have 7 decimals plus some `float` noise.
-    """
-    return round(location["lat"], 7), round(location["lng"], 7)
+# The Routes API requires a field mask => Request only the fields needed
+_ROUTES_API_FIELDS = (
+    "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline"
+)
+
+# Seconds to wait for a response
+_ROUTES_API_TIMEOUT = 30
+
+
+def _waypoint(address: db.Address) -> dict[str, t.Any]:
+    """Represent an `Address` as a waypoint for the Routes API."""
+    latitude, longitude = address.location.lat_lng
+    return {"location": {"latLng": {"latitude": latitude, "longitude": longitude}}}
 
 
 class Path(meta.Base):
@@ -71,10 +82,17 @@ class Path(meta.Base):
         sa.Integer,
     )
 
-    # An array of latitude-longitude pairs approximating a courier's way
+    # All points of Google's polyline of a courier's way
+    # as an array of latitude-longitude pairs
+    # Note: `none_as_null` makes `None` an SQL `NULL`, not a JSON `null`
     _directions: orm.Mapped[list[list[float]] | None] = orm.mapped_column(
         "directions",
-        psql.JSON,
+        psql.JSON(none_as_null=True),
+    )
+
+    # When the data were fetched from Google Maps, in UTC
+    fetched_at: orm.Mapped[dt.datetime | None] = orm.mapped_column(
+        sa.DateTime,
     )
 
     # == Constraints ==
@@ -131,6 +149,18 @@ class Path(meta.Base):
             bicycle_duration <= 3600
             """,
             name="realistic_bicycle_travel_time",
+        ),
+        # The data from Google Maps are either all there or all missing
+        sa.CheckConstraint(
+            """
+            num_nulls(bicycle_distance, bicycle_duration, directions, fetched_at)
+            IN (0, 4)
+            """,
+            name="google_data_are_complete",
+        ),
+        sa.CheckConstraint(
+            "json_array_length(directions) >= 2",
+            name="directions_have_a_start_and_an_end",
         ),
     )
 
@@ -260,18 +290,21 @@ class Path(meta.Base):
     def sync_with_google_maps(self) -> None:
         """Query Google Maps for the bicycle path.
 
-        Fills in `.bicycle_distance`, `.bicycle_duration`, and `._directions`.
+        Fills in `.bicycle_distance`, `.bicycle_duration`, `._directions`,
+        and `.fetched_at`.
 
-        `._directions` starts and ends at Google's points on the road,
+        `._directions` holds all points of Google's polyline of the route,
+        which starts and ends at Google's points on the road,
         usually a few meters from `.first_address` and `.second_address`.
 
-        This uses the Google Maps Directions API.
+        This uses the "computeRoutes" method of the Google Maps Routes API.
+        A failed request raises a `requests.HTTPError`.
 
         See:
-            https://developers.google.com/maps/documentation/directions
+            https://developers.google.com/maps/documentation/routes/compute_route_directions
 
         Raises:
-            RuntimeError: if the route's steps do not connect or form a cycle
+            RuntimeError: if Google Maps finds no route
         """
         # Data from Google Maps may already be stored
         # => Save costs and keep the stored route
@@ -280,41 +313,36 @@ class Path(meta.Base):
         if self.bicycle_distance is not None:
             return
 
-        client = gm.Client(pkg_config.GOOGLE_MAPS_API_KEY)
-
-        response = client.directions(
-            origin=self.first_address.location.lat_lng,
-            destination=self.second_address.location.lat_lng,
-            mode="bicycling",
-            alternatives=False,
+        response = requests.post(
+            _ROUTES_API_URL,
+            headers={
+                "X-Goog-Api-Key": pkg_config.GOOGLE_MAPS_API_KEY,
+                "X-Goog-FieldMask": _ROUTES_API_FIELDS,
+            },
+            json={
+                "origin": _waypoint(self.first_address),
+                "destination": _waypoint(self.second_address),
+                "travelMode": "BICYCLE",
+            },
+            timeout=_ROUTES_API_TIMEOUT,
         )
+        response.raise_for_status()
 
-        # Without "alternatives" and "waypoints",
-        # the `response` has exactly one "route" with exactly one "leg"
-        # See: https://developers.google.com/maps/documentation/directions/get-directions#Legs  # noqa: E501
-        route = response[0]["legs"][0]
-
-        self.bicycle_distance = route["distance"]["value"]
-        self.bicycle_duration = route["duration"]["value"]
-
-        # Each step starts where the previous one ended
-        # => The points are the first step's start plus every step's end
-        steps = route["steps"]
-        points = [_round_location(steps[0]["start_location"])]
-
-        for step in steps:
-            if _round_location(step["start_location"]) != points[-1]:
-                msg = "a step does not start where the previous one ended"
-                raise RuntimeError(msg)
-
-            points.append(_round_location(step["end_location"]))
-
-        # Assumption: A route optimized for travel time never runs in a cycle
-        if len(set(points)) < len(points):
-            msg = "the route passes a point twice"
+        # Without "computeAlternativeRoutes", there is at most one route
+        routes = response.json().get("routes")
+        if not routes:
+            msg = "Google Maps found no route"
             raise RuntimeError(msg)
+        route = routes[0]
 
+        # The JSON omits fields with default values (e.g., a distance of `0`)
+        self.bicycle_distance = route.get("distanceMeters", 0)
+        # The duration is a string with seconds (e.g., "596s")
+        duration = route.get("duration", "0s")
+        self.bicycle_duration = round(float(duration.removesuffix("s")))
+        points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
         self._directions = [list(point) for point in points]
+        self.fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
         db.session.add(self)
         db.session.commit()
