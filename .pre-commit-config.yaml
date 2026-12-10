@@ -67,7 +67,7 @@ repos:
 
   # Keep requirements.txt in sync with uv.lock
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.10
+    rev: 0.13.13
     hooks:
 
       - id: uv-export
