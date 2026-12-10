@@ -53,7 +53,8 @@ jobs:
 
       - name: Ensure feature branches contain no merge commits
         if: forgejo.ref_name != 'develop' && forgejo.ref_name != 'main'
-        run: "! git rev-list --merges origin/develop..HEAD | grep ."
+        run: |
+          ! git rev-list --merges origin/develop..HEAD | grep .
 
       - name: Set up R, `uv`, `nox`, and `pre-commit`
         uses: ./.forgejo/actions/setup
