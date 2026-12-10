@@ -18,6 +18,13 @@ env:
   DATABASE_URI: postgresql://user:password@postgres:5432/db
   R_LIBS: /usr/lib/R/site-library
 
+  # Settings for `git`
+  GIT_CONFIG_COUNT: "1"
+  # `actions/checkout` runs `git init`
+  # => Name the branch to silence git's hint
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
   # Settings for `uv`
   UV_LINK_MODE: copy  # The cache is on another filesystem => No hardlinks
   UV_NO_SYNC: "1"  # Keep `uv run` from installing all groups (see the setup action)
