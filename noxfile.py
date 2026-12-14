@@ -18,6 +18,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-check-uv-versions": Ensure all places specify the same `uv` version
+- "ci-docs": Build the documentation with `spinx` for publication
 - "ci-install-pythons": Install all supported Pythons and pin the main one
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -104,6 +105,10 @@ PACKAGE_LOCATION = "src/"
 
 DOCS_BUILD = ".cache/docs/"
 DOCS_LOCATION = "docs/"
+
+# CI publishes exactly the HTML folder, without internal `sphinx` files
+DOCS_CI_DOCTREES = ".cache/docs-ci/doctrees/"
+DOCS_CI_HTML = ".cache/docs-ci/html/"
 
 # Only `ruff` lints the notebooks because the formatters would rewrite them
 NOTEBOOKS_LOCATION = "research/"
@@ -469,6 +474,33 @@ def audit_dependencies(session: nox.Session) -> None:
         external=True,
     ):
         session.error("some dependencies or hooks are outdated => upgrade them")
+
+
+@nox.session(name="ci-docs", python=MAIN_PYTHON)
+def build_docs_for_ci(session: nox.Session) -> None:
+    """Build the documentation with `spinx` for publication.
+
+    Unlike the "docs" session, external links are not checked
+    and Sphinx's internal files go elsewhere.
+    """
+    start(session)
+
+    # The `sphinx-autodoc` extension imports `velofy` to read the docstrings
+    # => `velofy` and its dependencies must be installed
+    install_pinned(session, ".", "sphinx", "sphinx-autodoc-typehints")
+
+    # Keep `velofy` from connecting to the production database
+    session.env["TESTING"] = "true"
+
+    session.run(
+        "sphinx-build",
+        "--fail-on-warning",
+        "--keep-going",
+        "--doctree-dir",
+        DOCS_CI_DOCTREES,
+        DOCS_LOCATION,
+        DOCS_CI_HTML,
+    )
 
 
 @nox.session(name="ci-check-format", python=MAIN_PYTHON, venv_backend="none")
