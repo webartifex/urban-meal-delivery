@@ -387,7 +387,13 @@ def build_docs(session: nox.Session) -> None:
     # keep `velofy` from connecting to the production database
     session.env["TESTING"] = "true"
 
-    session.run("sphinx-build", DOCS_LOCATION, DOCS_BUILD)
+    session.run(
+        "sphinx-build",
+        "--fail-on-warning",
+        "--keep-going",
+        DOCS_LOCATION,
+        DOCS_BUILD,
+    )
 
     # Verify that all external links return 200 OK
     session.run("sphinx-build", "-b", "linkcheck", DOCS_LOCATION, DOCS_BUILD)
