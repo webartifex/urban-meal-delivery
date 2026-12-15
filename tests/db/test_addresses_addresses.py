@@ -14,7 +14,7 @@ from velofy.db import utils
 
 
 # A short route in Bordeaux
-POINTS = [(44.83423, -0.57037), (44.83434, -0.56901), (44.85541, -0.56721)]
+POINTS = ((44.83423, -0.57037), (44.83434, -0.56901), (44.85541, -0.56721))
 POLYLINE = utils.encode_polyline(POINTS)
 
 

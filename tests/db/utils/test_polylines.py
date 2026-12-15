@@ -6,7 +6,7 @@ from velofy.db import utils
 
 
 # The example in Google's documentation of the algorithm
-POINTS = [(38.5, -120.2), (40.7, -120.95), (43.252, -126.453)]
+POINTS = ((38.5, -120.2), (40.7, -120.95), (43.252, -126.453))
 ENCODED = "_p~iF~ps|U_ulLnnqC_mqNvxq`@"
 
 
@@ -31,7 +31,7 @@ class TestDecodePolyline:
 
     def test_documented_example(self):
         """Decode the example in Google's documentation."""
-        assert utils.decode_polyline(ENCODED) == POINTS
+        assert utils.decode_polyline(ENCODED) == list(POINTS)
 
     def test_no_characters(self):
         """An empty polyline has no points."""

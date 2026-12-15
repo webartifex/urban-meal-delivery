@@ -10,7 +10,7 @@ down_revision = "e5b4b207f490"
 
 
 # (table, old name, new name)
-RENAMES = [
+RENAMES = (
     (
         "pixels",
         "ck_pixels_on_n_x_is_positive",
@@ -21,7 +21,7 @@ RENAMES = [
         "ck_pixels_on_n_y_is_positive",
         "ck_pixels_on_n_y_is_non_negative",
     ),
-]
+)
 
 
 def upgrade():

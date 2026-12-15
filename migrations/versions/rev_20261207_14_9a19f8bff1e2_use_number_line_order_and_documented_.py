@@ -184,19 +184,17 @@ CHECKS = (
 )
 
 
-# PostgreSQL allows only 63 characters in names
-# => `sqlalchemy` shortened this one with a hash when it created the table
-SHORTENED = {
-    "ck_replayed_orders_on_scheduled_orders_must_be_at_quarters_of_an_hour": (
-        "ck_replayed_orders_on_scheduled_orders_must_be_at_quart_c770"
-    ),
-}
-
-
 def _recreate(table: str, name: str, sqltext: str) -> None:
     """Replace the check `name` on `table` with one for `sqltext`."""
     constraint = f"ck_{table}_on_{name}"
-    constraint = SHORTENED.get(constraint, constraint)
+    # PostgreSQL allows only 63 characters in names
+    # => `sqlalchemy` shortened this one with a hash when it created the table
+    shortened = {
+        "ck_replayed_orders_on_scheduled_orders_must_be_at_quarters_of_an_hour": (
+            "ck_replayed_orders_on_scheduled_orders_must_be_at_quart_c770"
+        ),
+    }
+    constraint = shortened.get(constraint, constraint)
     op.execute(
         f"ALTER TABLE {pkg_config.CLEAN_SCHEMA}.{table}"
         f" DROP CONSTRAINT {constraint},"
