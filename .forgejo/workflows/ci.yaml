@@ -164,3 +164,56 @@ jobs:
 
       - name: Run the `nox` session
         run: uv run nox -s ${{ matrix.session }}
+
+
+  docs:
+    name: Deploy the docs to `nehemiah`
+    runs-on: debian-13
+
+    # Only publish a commit that passed all checks and tests
+    needs: [checks, tests]
+
+    # Only the docs of "develop" go online for now (later "main")
+    if: github.ref == 'refs/heads/develop'
+
+    # Stop hanging jobs (e.g., an unreachable `nehemiah`)
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        uses: ./.forgejo/actions/setup
+
+      - name: Build the documentation for publication
+        run: uv run nox -s ci-docs
+
+      - name: Install `rsync` and `ssh`
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends \
+            openssh-client \
+            rsync \
+            -y
+
+      # The key may only write into the docs folder on `nehemiah` (via `rrsync`)
+      - name: Copy the docs to `nehemiah`
+        env:
+          DEPLOY_KEY: ${{ secrets.DOCS_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.DOCS_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync \
+            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            --delete \
+            --links \
+            --recursive \
+            --rsh="ssh -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            --times \
+            .cache/docs-ci/html/ \
+            deploy@nehemiah.null-net.de:
