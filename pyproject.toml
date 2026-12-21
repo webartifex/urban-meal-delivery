@@ -389,7 +389,7 @@ external = [
     "ANN0", "ANN2",  # Type annotations are not strictly enforced
 ]
 
-"research/*.ipynb" = [
+"notebooks/*.ipynb" = [
     "ANN0", "ANN2",  # Type annotations are not strictly enforced
     "E501",          # Exploratory cells read better unwrapped
     "E712",          # `== True` filters `pandas` columns element-wise

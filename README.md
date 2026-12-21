@@ -16,7 +16,7 @@ that iteratively build on each other.
 ### Data Cleaning
 
 The platform provided its raw data as a PostgreSQL dump.
-This [notebook](research/01_clean_data.ipynb)
+This [notebook](notebooks/01_clean_data.ipynb)
 cleans the data extensively
 and maps them onto the [ORM models](src/velofy/db)
 defined in the `velofy` package
@@ -25,7 +25,7 @@ and contains all source code to drive the analyses.
 
 Due to a non-disclosure agreement with the platform,
 neither the raw nor the cleaned data are published as of now.
-However, previews of the data can be seen throughout the [research/](research) folder.
+However, previews of the data can be seen throughout the [notebooks/](notebooks) folder.
 
 
 ### Tactical Demand Forecasting
@@ -35,8 +35,8 @@ a **demand forecasting** system for *tactical* purposes is implemented.
 To achieve that, the cities first undergo a **gridification** step
 where each *pickup* location is assigned into a pixel on a "checker board"-like grid.
 The main part of the source code that implements that is in this [file](src/velofy/db/grids.py#L60).
-Visualizations of the various grids can be found in the [visualizations/](research/visualizations) folder
-and in this [notebook](research/03_grid_visualizations.ipynb).
+Visualizations of the various grids can be found in the [visualizations/](notebooks/visualizations) folder
+and in this [notebook](notebooks/03_grid_visualizations.ipynb).
 
 Then, demand is aggregated on a per-pixel level
 and different kinds of order time series are generated.

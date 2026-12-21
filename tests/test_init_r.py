@@ -13,7 +13,7 @@ def test_r_packages_installed():
     mentioned R packages are not importable.
 
     They must be installed externally. That happens either
-    in the "research/00_r_dependencies.ipynb" notebook or
+    in the "notebooks/00_r_dependencies.ipynb" notebook or
     in the Forgejo Actions CI.
     """
     init_r.load_r_packages()

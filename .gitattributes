@@ -9,7 +9,7 @@ uv.lock linguist-generated=true
 
 # Research and setup instructions, not code that the package runs
 # => Forgejo leaves them out of the language statistics
-research/** linguist-documentation
+notebooks/** linguist-documentation
 
 # The notebooks export these maps
-research/visualizations/*.html linguist-generated=true
+notebooks/visualizations/*.html linguist-generated=true

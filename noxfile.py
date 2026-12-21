@@ -111,7 +111,7 @@ DOCS_CI_DOCTREES = ".cache/docs-ci/doctrees/"
 DOCS_CI_HTML = ".cache/docs-ci/html/"
 
 # Only `ruff` lints the notebooks because the formatters would rewrite them
-NOTEBOOKS_LOCATION = "research/"
+NOTEBOOKS_LOCATION = "notebooks/"
 
 SCRIPTS_LOCATION = "scripts/"
 
@@ -764,6 +764,7 @@ def initialize_project(session: nox.Session) -> None:
     - Pin the `MAIN_PYTHON` for `uv`
     - Install the `pre-commit` hooks
     - Configure `git blame`
+    - Check out the papers (i.e., the `git` submodules)
     """
     # Without a ".python-version" file, `uv` picks the newest installed Python
     session.run("uv", "python", "pin", MAIN_PYTHON)
@@ -779,6 +780,9 @@ def initialize_project(session: nox.Session) -> None:
         ".git-blame-ignore-revs",
         external=True,
     )
+
+    # A clone without "--recurse-submodules" lacks the papers
+    session.run("git", "submodule", "update", "--init", external=True)
 
 
 @nox.session(name="clean-cwd", python=MAIN_PYTHON, venv_backend="none")
