@@ -24,7 +24,7 @@ All other Python software, including `Python`_ itself, is automatically installe
 In addition, the following must be set up outside of `uv`_:
 
 - `R`_ with the "forecast" and "zoo" packages
-  (see the "research/00_r_dependencies.ipynb" notebook)
+  (see the "notebooks/00_r_dependencies.ipynb" notebook)
 - a `PostgreSQL`_ server with the ``createdb`` and ``dropdb`` command line tools
 - the ``DATABASE_URI`` and ``R_LIBS`` environment variables
   (the latter as an absolute path to a project-local folder)

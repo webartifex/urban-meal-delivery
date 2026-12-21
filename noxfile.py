@@ -111,7 +111,7 @@ DOCS_CI_DOCTREES = ".cache/docs-ci/doctrees/"
 DOCS_CI_HTML = ".cache/docs-ci/html/"
 
 # Only `ruff` lints the notebooks because the formatters would rewrite them
-NOTEBOOKS_LOCATION = "research/"
+NOTEBOOKS_LOCATION = "notebooks/"
 
 SCRIPTS_LOCATION = "scripts/"
 

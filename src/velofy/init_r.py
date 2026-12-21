@@ -3,7 +3,7 @@
 Import the R packages that live in a project-local folder
 (see `pkg_config.R_LIBS_PATH`) with `load_r_packages()`.
 
-The Jupyter notebook "research/00_r_dependencies.ipynb" can be used
+The Jupyter notebook "notebooks/00_r_dependencies.ipynb" can be used
 to install all R dependencies on a Debian based system.
 """
 
@@ -38,5 +38,5 @@ def load_r_packages() -> None:
         r_packages.importr("zoo")
 
     except r_packages.PackageNotInstalledError:  # pragma: no cover
-        msg = 'see the "research/00_r_dependencies.ipynb" notebook'
+        msg = 'see the "notebooks/00_r_dependencies.ipynb" notebook'
         raise r_packages.PackageNotInstalledError(msg) from None
