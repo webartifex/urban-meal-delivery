@@ -73,40 +73,43 @@ class TestTacticalHeuristic:
 
     @pytest.mark.r
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")
-    def test_without_an_offset(self, cli, load_forecasts):
-        """Make `Forecast`s for all `Pixel`s."""
-        result = cli.invoke(forecasts.tactical_heuristic, ["paris"])
-
-        assert result.exit_code == 0
-
-        rows = load_forecasts()
-
-        full_hours = [dt.time(hour) for hour in range(11, 23)]
-        for pixel_id, model in ((1, "hets"), (2, "trivial")):
-            times = [row.start_at.time() for row in rows if row.pixel_id == pixel_id]
-            assert times == full_hours
-            assert {row.model for row in rows if row.pixel_id == pixel_id} == {model}
-
-    @pytest.mark.r
-    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
-    def test_with_an_offset(self, cli, load_forecasts):
-        """Make `Forecast`s only for `Pixel`s with medium or high demand."""
+    @pytest.mark.parametrize(
+        ["offset", "busy_actuals", "quiet_actuals"],
+        [
+            (0, [1, 9] + 10 * [0], [1] + 11 * [0]),
+            # The orders before 11:15 are not in any time step
+            (15, [0, 9] + 10 * [0], 12 * [0]),
+        ],
+    )
+    def test_make_forecasts(
+        self,
+        cli,
+        load_forecasts,
+        offset,
+        busy_actuals,
+        quiet_actuals,
+    ):
+        """Make `Forecast`s for all `Pixel`s with the same `*Model`s."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["paris", "1000", "60", "8", "15"],
+            ["paris", "1000", "60", "8", str(offset)],
         )
 
         assert result.exit_code == 0
 
         rows = load_forecasts()
 
-        assert {(row.pixel_id, row.model) for row in rows} == {(1, "hets")}
-        assert [row.start_at for row in rows] == [
-            dt.datetime.combine(test_config.END.date(), dt.time(hour, 15))
-            for hour in range(11, 23)
-        ]
-        # The orders placed from 12:20 on are in the time step starting at 12:15
-        assert [row.actual for row in rows] == [0, 9] + 10 * [0]
+        for pixel_id, model, actuals in (
+            (1, "hets", busy_actuals),
+            (2, "trivial", quiet_actuals),
+        ):
+            in_pixel = [row for row in rows if row.pixel_id == pixel_id]
+            assert {row.model for row in in_pixel} == {model}
+            assert [row.start_at for row in in_pixel] == [
+                dt.datetime.combine(test_config.END.date(), dt.time(hour, offset))
+                for hour in range(11, 23)
+            ]
+            assert [row.actual for row in in_pixel] == actuals
 
     @pytest.mark.r
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")

@@ -13,7 +13,6 @@ from sqlalchemy import exc as sa_exc
 
 from velofy import config as pkg_config
 from velofy import db
-from velofy.forecasts import models
 from velofy.forecasts import timify
 
 
@@ -72,9 +71,6 @@ def tactical_heuristic(  # noqa: D417,DOC001
     `Forecast`s already in the database are neither made again nor overwritten.
     So, this command can be interrupted at any point in time and then
     simply continues where it left off the next time it is executed.
-
-    With an `OFFSET`, `Forecast`s are only made for `Pixel`s and days with
-    medium or high demand as the simulations do not use any others.
 
     Arguments:
 
@@ -141,12 +137,7 @@ def tactical_heuristic(  # noqa: D417,DOC001
             )
 
             if offset:
-                # Skip days with no or low demand
-                if not isinstance(model, models.HorizontalETSModel):
-                    predict_day += dt.timedelta(days=1)
-                    continue
-
-                model = models.HorizontalETSModel(order_history=shifted_order_history)
+                model = type(model)(order_history=shifted_order_history)
 
             click.echo(
                 f"Predicting pixel #{pixel.id} in {city} "
