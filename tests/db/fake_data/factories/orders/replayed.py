@@ -12,7 +12,9 @@ from velofy import db
 class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     """Create instances of the `db.ReplayedOrder` model.
 
-    For simplicity, we assume the underlying `.order` to be an ad-hoc `Order`.
+    The `.actual` order may be an ad-hoc or a scheduled `Order`.
+    For the latter, the simulated timestamps are calculated backwards
+    from `.scheduled_delivery_at` as in the `ScheduledOrderFactory`.
     """
 
     class Meta:
@@ -36,6 +38,9 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     restaurant_notified_at = factory.LazyAttribute(
         lambda obj: (
             obj.placed_at + utils.random_timespan(min_seconds=1, max_seconds=30)
+            if obj.ad_hoc
+            else obj.scheduled_delivery_at
+            - utils.random_timespan(min_minutes=45, max_minutes=50)
         ),
     )
     restaurant_confirmed_at = factory.LazyAttribute(
@@ -56,6 +61,9 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     dispatch_at = factory.LazyAttribute(
         lambda obj: (
             obj.actual.placed_at + utils.random_timespan(min_seconds=30, max_seconds=60)
+            if obj.ad_hoc
+            else obj.scheduled_delivery_at
+            - utils.random_timespan(min_minutes=40, max_minutes=45)
         ),
     )
     first_estimated_delivery_at = factory.LazyAttribute(

@@ -4,6 +4,10 @@ Simulations model realistic and good behavior with random variables.
 They do not model interactions with the app,
 for example, when a `Courier` taps a button.
 
+Both ad-hoc and scheduled orders are replayed.
+The demand forecasts exclude the latter as they are known in advance,
+but they keep the `Courier`s busy as well.
+
 Distributions fitted from the historic data
 must therefore exclude timestamps with known issues,
 for example, the uncorrected ones

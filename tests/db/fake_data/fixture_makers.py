@@ -140,7 +140,7 @@ def make_replay_order(make_order, simulation):
                 together with an ad-hoc `order`
         """
         if scheduled:
-            if order and order.ad_hoc is False:
+            if order and order.ad_hoc:
                 msg = "`order` must be scheduled"
                 raise RuntimeError(msg)
 
