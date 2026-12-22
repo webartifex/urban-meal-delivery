@@ -933,6 +933,14 @@ class TestProperties:
         with pytest.raises(RuntimeError, match="not set"):
             int(order.scheduled_pickup_at)
 
+    def test_scheduled_pickup_at_no_time_to_prepare(self, order):
+        """Test `Order.scheduled_pickup_at` property."""
+        order.estimated_prep_duration = 0
+
+        result = order.scheduled_pickup_at
+
+        assert result == order.restaurant_notified_at
+
     def test_scheduled_pickup_at_success(self, order):
         """Test `Order.scheduled_pickup_at` property."""
         result = order.scheduled_pickup_at

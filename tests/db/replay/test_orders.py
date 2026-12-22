@@ -44,6 +44,25 @@ class TestConstraints:
             == 1
         )
 
+    def test_insert_scheduled_order_into_database(
+        self,
+        db_session,
+        make_replay_order,
+        pre_order,
+    ):
+        """Insert a replayed scheduled order into the (empty) database."""
+        replayed_pre_order = make_replay_order(scheduled=True, order=pre_order)
+
+        assert replayed_pre_order.ad_hoc is False
+
+        db_session.add(replayed_pre_order)
+        db_session.commit()
+
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.ReplayedOrder))
+            == 1
+        )
+
     def test_delete_a_referenced_simulation(self, db_session, replayed_order):
         """Remove a record that is referenced with a FK."""
         db_session.add(replayed_order)

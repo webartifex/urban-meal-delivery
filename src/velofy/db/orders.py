@@ -351,9 +351,10 @@ class Order(meta.Base):
             name="scheduled_orders_at_quarters_of_an_hour",
         ),
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
-                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at)
+                < {pkg_config.QUASI_AD_HOC_LIMIT.total_seconds():.0f}
             )
             """,
             name="scheduled_orders_not_within_30_minutes",
@@ -792,7 +793,7 @@ class Order(meta.Base):
         if not self.restaurant_notified_at:
             msg = "`.restaurant_notified_at` is not set"
             raise RuntimeError(msg)
-        if not self.estimated_prep_duration:
+        if self.estimated_prep_duration is None:  # `0` is valid
             msg = "`.estimated_prep_duration` is not set"
             raise RuntimeError(msg)
         delta = dt.timedelta(seconds=self.estimated_prep_duration)

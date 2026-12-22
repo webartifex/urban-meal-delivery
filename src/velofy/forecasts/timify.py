@@ -40,7 +40,7 @@ class OrderHistory:
             raise RuntimeError(msg)
         self._n_daily_time_steps = int(n_daily_time_steps)
 
-        # The `_data` are populated by `.aggregate_orders()`
+        # `.totals` loads the `_data` on first use
         self._data: pd.DataFrame | None = None
 
     @property
@@ -406,7 +406,7 @@ class OrderHistory:
         )
         # Predicting the day's first time step is a corner case
         # => Only then is the previous day the `last_train_day`
-        if predict_at.hour == pkg_config.SERVICE_START:
+        if predict_at.time() == dt.time(pkg_config.SERVICE_START):
             last_train_day = predict_at.date() - dt.timedelta(days=1)
             last_train_time = dt.time(pkg_config.SERVICE_END, 0)
         else:

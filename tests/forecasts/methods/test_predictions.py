@@ -257,3 +257,32 @@ class TestExtrapolateSeason:
         expected = [(lag + 1) * n_seasons for lag in range(frequency)]
 
         assert list(result["prediction"]) == pytest.approx(expected)
+
+    @pytest.mark.parametrize("n_weeks_ahead", [1, 2])
+    def test_linear_trend_with_closed_hours(
+        self,
+        vertical_datetime_index,
+        forecast_interval,
+        n_weeks_ahead,
+    ):
+        """Extrapolate over the hours in which the platform is closed.
+
+        All observations in week `n` have the value `n`
+        => The forecast for the week after weeks `0` to `7` is exactly `8`,
+           and the one for the week after that is exactly `9`.
+        """
+        frequency = test_config.VERTICAL_FREQUENCY_LONG
+
+        training_ts = pd.Series(
+            [step // frequency for step in range(len(vertical_datetime_index))],
+            index=vertical_datetime_index,
+            dtype=float,
+        )
+
+        result = extrapolate_season.predict(
+            training_ts=training_ts,
+            forecast_interval=forecast_interval + dt.timedelta(weeks=n_weeks_ahead - 1),
+            frequency=frequency,
+        )
+
+        assert list(result["prediction"]) == pytest.approx([7 + n_weeks_ahead] * 12)
