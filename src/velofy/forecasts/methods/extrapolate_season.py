@@ -41,7 +41,10 @@ def predict(
         raise ValueError(msg)
 
     extrapolated_ts = pd.Series(index=forecast_interval, dtype=float)
-    seasonal_lag = frequency * (training_ts.index[1] - training_ts.index[0])
+
+    # The index has gaps outside the operating hours
+    # => `frequency` time steps may take longer than `frequency` times one step
+    seasonal_lag = training_ts.index[frequency] - training_ts.index[0]
 
     for lag in range(frequency):
         # Obtain all `observations` of the same seasonal lag
