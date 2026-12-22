@@ -1069,6 +1069,14 @@ def run_pytest(
         *extra_dependencies,
     )
 
+    # Install missing R packages before the tests
+    # => Compiling them would exceed the tests' timeout
+    session.run(
+        "python",
+        "-c",
+        "from velofy import init_r; init_r.load_r_packages()",
+    )
+
     session.run("pytest", "--version")
     session.run("pytest", *pytest_args)
 
