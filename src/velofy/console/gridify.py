@@ -17,7 +17,7 @@ def gridify() -> None:  # pragma: no cover  note:b1f68d24
     side lengths (specified in `velofy.config`).
 
     Pixels are only generated if they contain at least one
-    (pickup or delivery) address.
+    pickup address.
 
     All data are persisted to the database.
     """
