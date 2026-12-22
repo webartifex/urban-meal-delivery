@@ -16,6 +16,21 @@ class TestSpecialMethods:
         """Test `OrderHistory.__init__()`."""
         assert order_history is not None
 
+    @pytest.mark.parametrize("time_step", [0, 45, 90])
+    def test_invalid_time_step(self, grid, time_step):
+        """The `time_step` must be one of the `TIME_STEPS`."""
+        with pytest.raises(ValueError, match="`time_step` must be"):
+            timify.OrderHistory(grid=grid, time_step=time_step)
+
+    @pytest.mark.parametrize(
+        ["time_step", "offset"],
+        [(60, -15), (60, 10), (60, 60), (30, 30), (30, 45), (15, 15)],
+    )
+    def test_invalid_offset(self, grid, time_step, offset):
+        """The `offset` must be divisible by 15 and shorter than a time step."""
+        with pytest.raises(ValueError, match="`offset` must be"):
+            timify.OrderHistory(grid=grid, time_step=time_step, offset=offset)
+
 
 class TestProperties:
     """Test the properties in `OrderHistory`."""

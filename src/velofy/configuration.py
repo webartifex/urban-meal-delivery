@@ -52,7 +52,12 @@ class Config:
 
     # Time steps in minutes used to aggregate the
     # individual orders into time series
-    TIME_STEPS = (60,)
+    # => Our study and the simulations only use 60-minute time steps
+    TIME_STEPS = (15, 30, 60)
+
+    # Minutes by which the first time step of a day starts after `SERVICE_START`
+    # => An offset must be shorter than a time step
+    OFFSETS = (0, 15, 30, 45)
 
     # Training horizons in full weeks for the forecasting models
     # => 7 and 8 weeks performed best according to our study

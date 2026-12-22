@@ -517,3 +517,97 @@ class TestMakeRealTimeTimeSeries:
                 predict_at=good_predict_at,
                 train_horizon=999,
             )
+
+
+@pytest.mark.parametrize(["time_step", "offset"], [(60, 15), (60, 45), (30, 15)])
+class TestMakeTimeSeriesWithAnOffset:
+    """Test the `OrderHistory.make_*_ts()` methods with an `offset`."""
+
+    @pytest.fixture
+    def shifted_order_history(self, grid, good_pixel_id, time_step, offset):
+        """An `OrderHistory` whose first time step of a day is at 11:`offset`."""
+        start_ats = pd.date_range(
+            test_config.START + dt.timedelta(minutes=offset),
+            test_config.END,
+            freq=f"{time_step}min",
+        )
+        start_ats = start_ats[
+            (start_ats.hour >= pkg_config.SERVICE_START)
+            & (start_ats.hour < pkg_config.SERVICE_END)
+        ]
+        index = pd.MultiIndex.from_product(
+            [[good_pixel_id], start_ats],
+            names=["pixel_id", "start_at"],
+        )
+        oh = timify.OrderHistory(grid=grid, time_step=time_step, offset=offset)
+        oh._data = pd.DataFrame({"n_orders": range(len(index))}, index=index)
+
+        return oh
+
+    @pytest.fixture
+    def intra_pixel(self, shifted_order_history, good_pixel_id):
+        """All order counts in the pixel; the last day is the one to predict."""
+        return shifted_order_history.totals.loc[good_pixel_id]["n_orders"]
+
+    def test_horizontal(
+        self,
+        shifted_order_history,
+        intra_pixel,
+        good_pixel_id,
+        time_step,
+    ):
+        """All observations are at the time of day of `predict_at`."""
+        n_daily_time_steps = 60 * 12 // time_step
+
+        for predict_at in intra_pixel.index[-n_daily_time_steps:]:
+            training_ts, _, actuals_ts = shifted_order_history.make_horizontal_ts(
+                pixel_id=good_pixel_id,
+                predict_at=predict_at.to_pydatetime(),
+                train_horizon=test_config.LONG_TRAIN_HORIZON,
+            )
+
+            assert len(training_ts) == 7 * test_config.LONG_TRAIN_HORIZON
+            assert set(training_ts.index.time) == {predict_at.time()}
+            assert list(actuals_ts.index) == [predict_at]
+
+    def test_vertical(
+        self,
+        shifted_order_history,
+        intra_pixel,
+        good_pixel_id,
+        time_step,
+    ):
+        """All time steps before and on the `predict_day` are included."""
+        n_daily_time_steps = 60 * 12 // time_step
+
+        training_ts, _, actuals_ts = shifted_order_history.make_vertical_ts(
+            pixel_id=good_pixel_id,
+            predict_day=test_config.END.date(),
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        pd.testing.assert_series_equal(training_ts, intra_pixel[:-n_daily_time_steps])
+        pd.testing.assert_series_equal(actuals_ts, intra_pixel[-n_daily_time_steps:])
+
+    def test_realtime(
+        self,
+        shifted_order_history,
+        intra_pixel,
+        good_pixel_id,
+        time_step,
+    ):
+        """All time steps before `predict_at` are included."""
+        n_daily_time_steps = 60 * 12 // time_step
+
+        for predict_at in intra_pixel.index[-n_daily_time_steps:]:
+            training_ts, _, actuals_ts = shifted_order_history.make_realtime_ts(
+                pixel_id=good_pixel_id,
+                predict_at=predict_at.to_pydatetime(),
+                train_horizon=test_config.LONG_TRAIN_HORIZON,
+            )
+
+            pd.testing.assert_series_equal(
+                training_ts,
+                intra_pixel[intra_pixel.index < predict_at],
+            )
+            assert list(actuals_ts.index) == [predict_at]

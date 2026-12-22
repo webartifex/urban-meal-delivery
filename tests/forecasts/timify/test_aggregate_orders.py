@@ -599,3 +599,70 @@ class TestAggregateOrders:
         pixel_ids = result.index.get_level_values("pixel_id").unique()
         assert pixel_ids.tolist() == [one_pixel_grid.pixels[0].id]
         assert result["n_orders"].sum() == 1
+
+    @pytest.mark.parametrize(
+        ["time_step", "offset", "last_time"],
+        [
+            (60, 0, dt.time(22, 0)),
+            (60, 15, dt.time(22, 15)),
+            (60, 30, dt.time(22, 30)),
+            (60, 45, dt.time(22, 45)),
+            (30, 0, dt.time(22, 30)),
+            (30, 15, dt.time(22, 45)),
+            (15, 0, dt.time(22, 45)),
+        ],
+    )
+    def test_time_steps_with_an_offset(
+        self,
+        db_session,
+        one_pixel_grid,
+        restaurant,
+        make_order,
+        time_step,
+        offset,
+        last_time,
+    ):
+        """2 ad-hoc orders per quarter of an hour on two days.
+
+        They are placed in the first and the last minute of a quarter.
+        """
+        opening = dt.datetime(*test_config.DATE, pkg_config.SERVICE_START)
+        n_quarters = 4 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
+
+        for day in range(2):
+            for quarter in range(n_quarters):
+                for minute in (0, 14):
+                    order = make_order(
+                        scheduled=False,
+                        restaurant=restaurant,
+                        placed_at=opening
+                        + dt.timedelta(days=day, minutes=15 * quarter + minute),
+                    )
+                    db_session.add(order)
+
+        db_session.commit()
+
+        oh = timify.OrderHistory(
+            grid=one_pixel_grid,
+            time_step=time_step,
+            offset=offset,
+        )
+
+        result = oh.aggregate_orders()
+
+        n_time_steps = 60 * 12 // time_step
+        assert len(result) == 2 * n_time_steps
+
+        for day in range(2):
+            daily = result.iloc[day * n_time_steps : (day + 1) * n_time_steps]
+            start_ats = daily.index.get_level_values("start_at")
+            date = opening.date() + dt.timedelta(days=day)
+            assert start_ats[0] == dt.datetime.combine(date, dt.time(11, offset))
+            assert start_ats[-1] == dt.datetime.combine(date, last_time)
+
+            # With an offset, the last time step is cut off when the platform closes
+            n_orders = 2 * time_step // 15
+            n_orders_at_end = 2 * (time_step - offset) // 15
+            assert daily["n_orders"].tolist() == (
+                [n_orders] * (n_time_steps - 1) + [n_orders_at_end]
+            )
