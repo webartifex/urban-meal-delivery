@@ -34,7 +34,7 @@ Before any optimizations of the platform's operations are done,
 a **demand forecasting** system for *tactical* purposes is implemented.
 To achieve that, the cities first undergo a **gridification** step
 where each *pickup* location is assigned into a pixel on a "checker board"-like grid.
-The main part of the source code that implements that is in this [file](src/velofy/db/grids.py#L60).
+The main part of the source code that implements that is in this [file](src/velofy/db/grids.py#L95).
 Visualizations of the various grids can be found in the [visualizations/](notebooks/visualizations) folder
 and in this [notebook](notebooks/03_grid_visualizations.ipynb).
 
