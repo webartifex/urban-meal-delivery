@@ -40,7 +40,7 @@ class OrderHistory:
             raise RuntimeError(msg)
         self._n_daily_time_steps = int(n_daily_time_steps)
 
-        # The `_data` are populated by `.aggregate_orders()`
+        # `.totals` loads the `_data` on first use
         self._data: pd.DataFrame | None = None
 
     @property

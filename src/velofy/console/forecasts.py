@@ -106,9 +106,8 @@ def tactical_heuristic(  # noqa: D417,DOC001
         f"time_step={time_step}, train_horizon={train_horizon}",
     )
 
-    # Load the historic order data
+    # The historic order data are loaded on first use
     order_history = timify.OrderHistory(grid=grid, time_step=time_step)
-    order_history.aggregate_orders()
 
     # Run the tactical heuristic
 
