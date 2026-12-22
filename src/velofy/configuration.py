@@ -39,7 +39,8 @@ class Config:
 
     # A scheduled pre-order made within this
     # time horizon counts as an ad-hoc order
-    QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=45)
+    # => Some `CHECK`s use this limit, so a change needs a migration
+    QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=30)
 
     # Operating hours of the platform
     SERVICE_START = 11

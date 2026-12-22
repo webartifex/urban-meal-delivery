@@ -351,9 +351,10 @@ class Order(meta.Base):
             name="scheduled_orders_at_quarters_of_an_hour",
         ),
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
-                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at) < 1800
+                EXTRACT(EPOCH FROM scheduled_delivery_at - placed_at)
+                < {pkg_config.QUASI_AD_HOC_LIMIT.total_seconds():.0f}
             )
             """,
             name="scheduled_orders_not_within_30_minutes",
