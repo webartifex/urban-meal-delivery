@@ -11,6 +11,7 @@ import pytest
 
 from tests import config as test_config
 from velofy import config as pkg_config
+from velofy.forecasts import timify
 
 
 @pytest.fixture
@@ -409,6 +410,52 @@ class TestMakeRealTimeTimeSeries:
             == 7 * n_daily_time_steps * train_horizon + n_time_steps_before
         )
         assert len(actuals_ts) == 1
+
+    @pytest.mark.parametrize("n_time_steps_before", [0, 1, 2])
+    def test_time_series_with_half_hour_time_steps(
+        self,
+        grid,
+        good_pixel_id,
+        good_predict_at,
+        n_time_steps_before,
+    ):
+        """Only the time step starting at 11:00 is the first one of the day.
+
+        The one starting at 11:30 is the second one.
+        """
+        start_ats = pd.date_range(
+            test_config.START,
+            test_config.END,
+            freq=f"{test_config.SHORT_TIME_STEP}min",
+        )
+        start_ats = start_ats[
+            (start_ats.hour >= pkg_config.SERVICE_START)
+            & (start_ats.hour < pkg_config.SERVICE_END)
+        ]
+        index = pd.MultiIndex.from_product(
+            [[good_pixel_id], start_ats],
+            names=["pixel_id", "start_at"],
+        )
+        order_history = timify.OrderHistory(
+            grid=grid,
+            time_step=test_config.SHORT_TIME_STEP,
+        )
+        order_history._data = pd.DataFrame({"n_orders": 1}, index=index)
+
+        time_step = dt.timedelta(minutes=test_config.SHORT_TIME_STEP)
+        predict_at = (
+            good_predict_at.replace(hour=pkg_config.SERVICE_START)
+            + n_time_steps_before * time_step
+        )
+
+        training_ts, frequency, _ = order_history.make_realtime_ts(
+            pixel_id=good_pixel_id,
+            predict_at=predict_at,
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        n_full_weeks = frequency * test_config.LONG_TRAIN_HORIZON
+        assert len(training_ts) == n_full_weeks + n_time_steps_before
 
     @pytest.mark.parametrize("train_horizon", test_config.TRAIN_HORIZONS)
     def test_frequency_is_number_number_of_weekly_time_steps(

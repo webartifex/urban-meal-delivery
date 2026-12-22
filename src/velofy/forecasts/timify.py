@@ -406,7 +406,7 @@ class OrderHistory:
         )
         # Predicting the day's first time step is a corner case
         # => Only then is the previous day the `last_train_day`
-        if predict_at.hour == pkg_config.SERVICE_START:
+        if predict_at.time() == dt.time(pkg_config.SERVICE_START):
             last_train_day = predict_at.date() - dt.timedelta(days=1)
             last_train_time = dt.time(pkg_config.SERVICE_END, 0)
         else:
