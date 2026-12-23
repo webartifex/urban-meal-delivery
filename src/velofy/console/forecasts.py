@@ -6,6 +6,8 @@ predictive routing algorithms.
 """
 
 import datetime as dt
+import logging
+import time
 
 import click
 import sqlalchemy as sa
@@ -15,6 +17,9 @@ from velofy import config as pkg_config
 from velofy import db
 from velofy.forecasts import models
 from velofy.forecasts import timify
+
+
+logger = logging.getLogger(__name__)
 
 
 def choose_model(
@@ -164,12 +169,14 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
         msg = f'{city} has no grid with a "SIDE_LENGTH" of {side_length}'
         raise click.ClickException(msg)
 
-    click.echo(
-        "Parameters: "
-        f"city={city}, grid.side_length={side_length}, "
-        f"time_step={time_step}, train_horizon={train_horizon}, offset={offset}, "
-        f"model={model or 'most promising'}",
+    # Several of these commands may run at the same time
+    # => Each message must tell which one it belongs to
+    label = (
+        f"{city}, {side_length} m, {time_step} min, {train_horizon} weeks, "
+        f"offset {offset}, {model or 'best model'}"
     )
+    logger.info("%s: started", label)
+    started_at = time.monotonic()
 
     # The historic order data are loaded on first use
     order_history = timify.OrderHistory(grid=grid, time_step=time_step)
@@ -179,7 +186,9 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
         offset=offset,
     )
 
-    for pixel in grid.pixels:
+    for index, pixel in enumerate(grid.pixels, start=1):
+        n_days = 0
+
         # Start `train_horizon` weeks after the first `Order`
         first_day = order_history.first_order_at(pixel_id=pixel.id).date()
         first_day += dt.timedelta(weeks=train_horizon)
@@ -205,11 +214,6 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
                 order_history=shifted_order_history if offset else order_history,
             )
 
-            click.echo(
-                f"Predicting pixel #{pixel.id} in {city} "
-                f"for {predict_day} with {chosen_model.name}",
-            )
-
             # Only loop over the time steps corresponding to working hours
             predict_at = dt.datetime.combine(
                 predict_day,
@@ -223,3 +227,17 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
                 )
 
                 predict_at += dt.timedelta(minutes=time_step)
+
+            n_days += 1
+
+        logger.info(
+            "%s: finished pixel #%d (%d of %d) with %d days after %.1f minutes",
+            label,
+            pixel.id,
+            index,
+            len(grid.pixels),
+            n_days,
+            (time.monotonic() - started_at) / 60,
+        )
+
+    logger.info("%s: finished", label)

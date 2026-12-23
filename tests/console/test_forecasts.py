@@ -1,6 +1,7 @@
 """Integration tests for the `velofy.console.forecasts` module."""
 
 import datetime as dt
+import logging
 
 import pytest
 import sqlalchemy as sa
@@ -133,6 +134,29 @@ class TestTacticalHeuristic:
             dt.datetime.combine(test_config.END.date(), dt.time(hour, 15))
             for hour in range(11, 23)
         ]
+
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    def test_log_the_progress(self, caplog, cli):
+        """Log a message at the start, after each `Pixel`, and at the end."""
+        caplog.set_level(logging.INFO, logger="velofy")
+
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["paris", "1000", "60", "8", "15", "--model", "hsma"],
+        )
+
+        assert result.exit_code == 0
+
+        label = "Paris, 1000 m, 60 min, 8 weeks, offset 15, hsma: "
+        assert all(message.startswith(label) for message in caplog.messages)
+
+        started, busy, quiet, finished = (
+            message.removeprefix(label) for message in caplog.messages
+        )
+        assert started == "started"
+        assert busy.startswith("finished pixel #1 (1 of 2) with 1 days after")
+        assert quiet.startswith("finished pixel #2 (2 of 2) with 0 days after")
+        assert finished == "finished"
 
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")
     def test_short_training_horizon(self, cli, load_forecasts):

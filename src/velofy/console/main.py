@@ -1,5 +1,7 @@
 """The entry point for all CLI scripts in the project."""
 
+import logging
+
 import click
 
 import velofy
@@ -39,3 +41,6 @@ def show_version(
 )
 def entry_point() -> None:
     """The velofy research project."""
+    # Other packages only log warnings and errors
+    logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s")
+    logging.getLogger(velofy.__pkg_name__).setLevel(logging.INFO)
