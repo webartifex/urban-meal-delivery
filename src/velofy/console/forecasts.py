@@ -21,7 +21,7 @@ from velofy.forecasts import timify
     "city",
     default="Paris",
     metavar="[CITY]",
-    type=click.Choice(["Bordeaux", "Lyon", "Paris"], case_sensitive=False),
+    type=click.Choice(pkg_config.CITIES, case_sensitive=False),
 )
 @click.argument(
     "side_length",

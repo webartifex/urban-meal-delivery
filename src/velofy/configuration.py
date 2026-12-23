@@ -42,6 +42,9 @@ class Config:
     # => Some `CHECK`s use this limit, so a change needs a migration
     QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=30)
 
+    # Target cities of the analyses
+    CITIES = ("Bordeaux", "Lyon", "Paris")
+
     # Operating hours of the platform
     SERVICE_START = 11
     SERVICE_END = 23
