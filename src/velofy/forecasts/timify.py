@@ -18,27 +18,43 @@ class OrderHistory:
     in memory and the slicing of the data into various kinds of time series.
     """
 
-    def __init__(self, grid: db.Grid, time_step: int) -> None:
+    def __init__(self, grid: db.Grid, time_step: int, offset: int = 0) -> None:
         """Initialize a new `OrderHistory`.
 
         Args:
             grid: pixel grid used to aggregate orders spatially
             time_step: length of one time step in minutes
+            offset: minutes by which the first time step of a day starts
+                after `SERVICE_START`; all other time steps shift accordingly
 
         Raises:
-            RuntimeError: if the service hours do not split into whole `time_step`s
+            ValueError: if the `time_step` or the `offset` is invalid
         """
+        if time_step not in pkg_config.TIME_STEPS:
+            msg = f"`time_step` must be one of {pkg_config.TIME_STEPS}"
+            raise ValueError(msg)
+        if offset not in pkg_config.OFFSETS or offset >= time_step:
+            msg = (
+                f"`offset` must be one of {pkg_config.OFFSETS} "
+                "and shorter than `time_step`"
+            )
+            raise ValueError(msg)
+
         self._grid = grid
         self._time_step = time_step
 
-        # The service hours must split into whole `time_step`s
-        n_daily_time_steps = (
-            60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START) / time_step
-        )
-        if n_daily_time_steps != int(n_daily_time_steps):  # pragma: no cover
-            msg = "internal error: configuration has invalid `TIME_STEPS`"
-            raise RuntimeError(msg)
-        self._n_daily_time_steps = int(n_daily_time_steps)
+        service_minutes = 60 * (pkg_config.SERVICE_END - pkg_config.SERVICE_START)
+        self._n_daily_time_steps = service_minutes // time_step
+
+        # The first and last "start_at" times of a day
+        # => With an `offset`, the last time step ends after `SERVICE_END`
+        #    and only counts the orders until then as there are none later
+        self._first_time = dt.time(pkg_config.SERVICE_START, offset)
+        last_minute = 60 * pkg_config.SERVICE_END - time_step + offset
+        self._last_time = dt.time(*divmod(last_minute, 60))
+
+        # `.aggregate_orders()` needs the `offset` to floor the times
+        self._offset = offset
 
         # `.totals` loads the `_data` on first use
         self._data: pd.DataFrame | None = None
@@ -72,7 +88,9 @@ class OrderHistory:
         # Floor `placed_at` to the start of its `time_step`
         _a_minute = sa.literal(dt.timedelta(minutes=1))
         _minute_part = sa.cast(sa.extract("minute", placed_at), sa.Integer)
-        _minutes_into_step = (_minute_part % self._time_step) * _a_minute
+        # Adding the `_time_step` keeps the dividend from becoming negative
+        _shifted_minute = _minute_part + self._time_step - self._offset
+        _minutes_into_step = (_shifted_minute % self._time_step) * _a_minute
         _placed_at_without_seconds = sa.func.date_trunc("minute", placed_at)
         start_at = _placed_at_without_seconds - _minutes_into_step
 
@@ -120,22 +138,16 @@ class OrderHistory:
 
         # Calculate the first and last "start_at" value ...
         start_day = index.levels[1].min().date()
-        start = dt.datetime.combine(
-            start_day,
-            dt.time(pkg_config.SERVICE_START),
-        )
+        start = dt.datetime.combine(start_day, self._first_time)
         end_day = index.levels[1].max().date()
-        end = dt.datetime.combine(
-            end_day,
-            dt.time(pkg_config.SERVICE_END),
-        )
+        end = dt.datetime.combine(end_day, self._last_time)
 
         # ... and all "pixel_id"-"start_at" pairs within the operating hours
         gen = (
             (pixel_id, start_at)
             for pixel_id in sorted(index.levels[0])
             for start_at in pd.date_range(start, end, freq=f"{self._time_step}min")
-            if pkg_config.SERVICE_START <= start_at.hour < pkg_config.SERVICE_END
+            if self._first_time <= start_at.time() <= self._last_time
         )
 
         # Re-index the `data` filling in `0`s where there is no demand
@@ -315,15 +327,9 @@ class OrderHistory:
         # The first and last training day are just before the `predict_day`
         # and span exactly `train_horizon` weeks covering all times of the day
         first_train_day = predict_day - dt.timedelta(weeks=train_horizon)
-        first_start_at = dt.datetime.combine(
-            first_train_day,
-            dt.time(pkg_config.SERVICE_START),
-        )
+        first_start_at = dt.datetime.combine(first_train_day, self._first_time)
         last_train_day = predict_day - dt.timedelta(days=1)
-        last_start_at = dt.datetime.combine(
-            last_train_day,
-            dt.time(pkg_config.SERVICE_END),
-        ) - dt.timedelta(minutes=self._time_step)
+        last_start_at = dt.datetime.combine(last_train_day, self._last_time)
 
         # The frequency is 7 days times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
@@ -337,14 +343,8 @@ class OrderHistory:
             msg = "not enough historic data for `predict_day`"
             raise RuntimeError(msg)
 
-        first_prediction_at = dt.datetime.combine(
-            predict_day,
-            dt.time(pkg_config.SERVICE_START),
-        )
-        last_prediction_at = dt.datetime.combine(
-            predict_day,
-            dt.time(pkg_config.SERVICE_END),
-        ) - dt.timedelta(minutes=self._time_step)
+        first_prediction_at = dt.datetime.combine(predict_day, self._first_time)
+        last_prediction_at = dt.datetime.combine(predict_day, self._last_time)
 
         actuals_ts = intra_pixel.loc[
             first_prediction_at:last_prediction_at,
@@ -400,22 +400,15 @@ class OrderHistory:
         # The training days span `train_horizon` weeks before the `predict_at` day
         # plus the times on the `predict_at` day before `predict_at`
         first_train_day = predict_at.date() - dt.timedelta(weeks=train_horizon)
-        first_start_at = dt.datetime.combine(
-            first_train_day,
-            dt.time(pkg_config.SERVICE_START),
-        )
+        first_start_at = dt.datetime.combine(first_train_day, self._first_time)
+        time_step = dt.timedelta(minutes=self._time_step)
         # Predicting the day's first time step is a corner case
         # => Only then is the previous day the `last_train_day`
-        if predict_at.time() == dt.time(pkg_config.SERVICE_START):
+        if predict_at.time() == self._first_time:
             last_train_day = predict_at.date() - dt.timedelta(days=1)
-            last_train_time = dt.time(pkg_config.SERVICE_END, 0)
+            last_start_at = dt.datetime.combine(last_train_day, self._last_time)
         else:
-            last_train_day = predict_at.date()
-            last_train_time = predict_at.time()
-        last_start_at = dt.datetime.combine(
-            last_train_day,
-            last_train_time,
-        ) - dt.timedelta(minutes=self._time_step)
+            last_start_at = predict_at - time_step
 
         # The frequency is 7 days times the number of daily time steps
         frequency = 7 * self._n_daily_time_steps
@@ -428,9 +421,8 @@ class OrderHistory:
         ]
         start_of_predict_day = dt.datetime.combine(
             predict_at.date(),
-            dt.time(pkg_config.SERVICE_START),
+            self._first_time,
         )
-        time_step = dt.timedelta(minutes=self._time_step)
         n_time_steps_on_predict_day = (predict_at - start_of_predict_day) // time_step
 
         if len(training_ts) != frequency * train_horizon + n_time_steps_on_predict_day:
