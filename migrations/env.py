@@ -18,7 +18,11 @@ if context.is_offline_mode():
 
 
 # Set up the default Python logger from the alembic.ini file
-log_config.fileConfig(context.config.config_file_name)
+# => Keep the package's loggers working when the test suite runs the migrations
+log_config.fileConfig(
+    context.config.config_file_name,
+    disable_existing_loggers=False,
+)
 
 
 def include_object(obj, _name, type_, _reflected, _compare_to):

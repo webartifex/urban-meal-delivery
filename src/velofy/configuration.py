@@ -42,6 +42,9 @@ class Config:
     # => Some `CHECK`s use this limit, so a change needs a migration
     QUASI_AD_HOC_LIMIT = dt.timedelta(minutes=30)
 
+    # Target cities of the analyses
+    CITIES = ("Bordeaux", "Lyon", "Paris")
+
     # Operating hours of the platform
     SERVICE_START = 11
     SERVICE_END = 23
@@ -61,7 +64,11 @@ class Config:
 
     # Training horizons in full weeks for the forecasting models
     # => 7 and 8 weeks performed best according to our study
-    TRAIN_HORIZONS = (7, 8)
+    TRAIN_HORIZONS = (3, 4, 5, 6, 7, 8)
+
+    # Average daily demand below which our study
+    # speaks of a pixel with "no demand"
+    NO_DEMAND_LIMIT = 2.5
 
     # The demand forecasting methods used in the simulations
     FORECASTING_METHODS = ("hets", "rtarima")

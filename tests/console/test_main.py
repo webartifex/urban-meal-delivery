@@ -1,5 +1,7 @@
 """Test the package's top-level `manage` CLI command."""
 
+import logging
+
 import click
 import pytest
 
@@ -54,6 +56,20 @@ class TestShowVersion:
         captured = capsys.readouterr()
 
         assert captured.out.strip().endswith(f", version {version} (development)")
+
+
+class TestEntryPoint:
+    """Test the `console.main.entry_point` group."""
+
+    def test_show_messages_of_the_package(self, caplog, cli):
+        """All commands log the package's messages from level "INFO" on."""
+        caplog.set_level(logging.WARNING, logger="velofy")
+
+        # The group itself runs before the command shows its help text
+        result = cli.invoke(main.entry_point, ["tactical-forecasts", "--help"])
+
+        assert result.exit_code == 0
+        assert logging.getLogger("velofy").level == logging.INFO
 
 
 class TestCLIWithoutCommand:
