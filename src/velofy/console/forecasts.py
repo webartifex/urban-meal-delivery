@@ -63,6 +63,33 @@ def choose_model(
     return None
 
 
+def find_existing(
+    pixel: db.Pixel,
+    time_step: int,
+    train_horizon: int,
+) -> set[tuple[str, dt.datetime]]:
+    """Find all `Forecast`s of a `Pixel` that are already in the database.
+
+    One query per `Pixel` is a lot faster than one per `Forecast`.
+
+    Args:
+        pixel: `Pixel` for which demand is predicted
+        time_step: length of one time step in minutes
+        train_horizon: weeks of historic data used for the prediction
+
+    Returns:
+        the names of the `*Model`s together with the starts of the time steps
+    """
+    rows = db.session.execute(
+        sa.select(db.Forecast.model, db.Forecast.start_at).filter_by(
+            pixel=pixel,
+            time_step=time_step,
+            train_horizon=train_horizon,
+        ),
+    )
+    return {(model, start_at) for model, start_at in rows}
+
+
 @click.command()
 @click.argument(
     "city",
@@ -99,7 +126,7 @@ def choose_model(
     type=click.Choice(list(models.TACTICAL_MODELS)),
     help="Use this model instead of the most promising one.",
 )
-def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
+def tactical_heuristic(  # noqa: C901,D417,DOC001,PLR0913
     city: str,
     side_length: int,
     time_step: int,
@@ -188,6 +215,7 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
 
     for index, pixel in enumerate(grid.pixels, start=1):
         n_days = 0
+        existing = find_existing(pixel, time_step, train_horizon)
 
         # Start `train_horizon` weeks after the first `Order`
         first_day = order_history.first_order_at(pixel_id=pixel.id).date()
@@ -220,11 +248,12 @@ def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
                 dt.time(pkg_config.SERVICE_START, offset),
             )
             while predict_at.hour < pkg_config.SERVICE_END:
-                chosen_model.make_forecast(
-                    pixel=pixel,
-                    predict_at=predict_at,
-                    train_horizon=train_horizon,
-                )
+                if (chosen_model.name, predict_at) not in existing:
+                    chosen_model.make_forecast(
+                        pixel=pixel,
+                        predict_at=predict_at,
+                        train_horizon=train_horizon,
+                    )
 
                 predict_at += dt.timedelta(minutes=time_step)
 

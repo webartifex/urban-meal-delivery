@@ -9,6 +9,7 @@ import sqlalchemy as sa
 from tests import config as test_config
 from velofy import db
 from velofy.console import forecasts
+from velofy.forecasts import models
 
 
 @pytest.mark.db
@@ -212,6 +213,26 @@ class TestTacticalHeuristic:
         assert after[:-1] == before
         assert before[0].prediction == 99
         assert after[-1].start_at == missing.start_at
+
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    @pytest.mark.parametrize("model", [None, "hets", "trivial"])
+    def test_skip_existing_forecasts(self, cli, monkeypatch, model):
+        """Do not even look at the `Forecast`s already in the database."""
+        args = ["paris", "1000", "60", "8", "0"]
+        if model:
+            args += ["--model", model]
+
+        assert cli.invoke(forecasts.tactical_heuristic, args).exit_code == 0
+
+        calls = []
+        monkeypatch.setattr(
+            models.ForecastingModelABC,
+            "make_forecast",
+            lambda *_args, **kwargs: calls.append(kwargs),
+        )
+
+        assert cli.invoke(forecasts.tactical_heuristic, args).exit_code == 0
+        assert not calls
 
     def test_offset_not_shorter_than_time_step(self, cli):
         """An offset of 45 minutes does not work with 30-minute time steps."""
