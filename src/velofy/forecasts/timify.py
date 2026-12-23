@@ -508,12 +508,11 @@ class OrderHistory:
             train_horizon=train_horizon,
         )
 
-        # Our study derived the rules below for 7 and 8 weeks only
-        # See: `TRAIN_HORIZONS` in `velofy.configuration`
+        # The rules below hold for 7 and 8 weeks only
         if train_horizon in {7, 8}:
             if add >= 10:  # = "high" or "medium demand"
                 return models.HorizontalETSModel(order_history=self)
-            elif add >= 2.5:  # = "low demand"
+            elif add >= pkg_config.NO_DEMAND_LIMIT:  # = "low demand"
                 return models.HorizontalSMAModel(order_history=self)
 
             # = "no demand"

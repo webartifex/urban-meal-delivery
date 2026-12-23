@@ -113,6 +113,57 @@ class TestTacticalHeuristic:
 
     @pytest.mark.r
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    @pytest.mark.parametrize(
+        ["model", "pixel_id"],
+        [("hets", 1), ("hsma", 1), ("rtarima", 1), ("trivial", 2), ("varima", 1)],
+    )
+    def test_choose_a_model(self, cli, load_forecasts, model, pixel_id):
+        """Only the "trivial" model is used for the `Pixel` with "no demand"."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["paris", "1000", "60", "8", "15", "--model", model],
+        )
+
+        assert result.exit_code == 0
+
+        rows = load_forecasts()
+
+        assert {(row.pixel_id, row.model) for row in rows} == {(pixel_id, model)}
+        assert [row.start_at for row in rows] == [
+            dt.datetime.combine(test_config.END.date(), dt.time(hour, 15))
+            for hour in range(11, 23)
+        ]
+
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    def test_short_training_horizon(self, cli, load_forecasts):
+        """The first prediction is for the day right after the training horizon."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["paris", "1000", "60", "3", "--model", "hsma"],
+        )
+
+        assert result.exit_code == 0
+
+        rows = load_forecasts()
+
+        first_day = test_config.START.date() + dt.timedelta(weeks=3)
+        n_days = (test_config.END.date() - first_day).days + 1
+        assert rows[0].start_at.date() == first_day
+        assert len(rows) == 12 * n_days
+        assert {row.pixel_id for row in rows} == {1}
+
+    def test_short_training_horizon_without_a_model(self, cli):
+        """The heuristic only works for 7 and 8 weeks."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["paris", "1000", "60", "6"],
+        )
+
+        assert result.exit_code == 1
+        assert 'requires "--model"' in result.output
+
+    @pytest.mark.r
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
     def test_keep_existing_forecasts(self, cli, db_session, load_forecasts):
         """Only make missing `Forecast`s and do not overwrite existing ones."""
         cli.invoke(forecasts.tactical_heuristic, ["paris"])

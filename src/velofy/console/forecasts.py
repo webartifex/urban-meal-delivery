@@ -13,7 +13,49 @@ from sqlalchemy import exc as sa_exc
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy.forecasts import models
 from velofy.forecasts import timify
+
+
+def choose_model(
+    order_history: timify.OrderHistory,
+    pixel_id: int,
+    predict_day: dt.date,
+    train_horizon: int,
+    model: str | None,
+) -> type[models.ForecastingModelABC] | None:
+    """Choose the forecasting `*Model` for a `Pixel` on a day.
+
+    Args:
+        order_history: without an offset as the demand must include all `Order`s
+        pixel_id: `Pixel` for which demand is predicted
+        predict_day: day for which demand is predicted
+        train_horizon: weeks of historic data used for the prediction
+        model: name of the `*Model`; `None` means the most promising one
+
+    Returns:
+        the `*Model`; `None` if it does not apply to the demand level
+    """
+    if model is None:
+        best_model = order_history.choose_tactical_model(
+            pixel_id=pixel_id,
+            predict_day=predict_day,
+            train_horizon=train_horizon,
+        )
+        return type(best_model)
+
+    add = order_history.avg_daily_demand(
+        pixel_id=pixel_id,
+        predict_day=predict_day,
+        train_horizon=train_horizon,
+    )
+    no_demand = add < pkg_config.NO_DEMAND_LIMIT
+
+    # Only the trivial `*Model` is for "no demand"
+    if no_demand == (model == models.TrivialModel.name):
+        return models.TACTICAL_MODELS[model]
+
+    return None
 
 
 @click.command()
@@ -47,12 +89,19 @@ from velofy.forecasts import timify
     metavar="[OFFSET]",
     type=click.Choice(pkg_config.OFFSETS),
 )
-def tactical_heuristic(  # noqa: D417,DOC001
+@click.option(
+    "--model",
+    type=click.Choice(list(models.TACTICAL_MODELS)),
+    help="Use this model instead of the most promising one.",
+)
+def tactical_heuristic(  # noqa: D417,DOC001,PLR0913
     city: str,
     side_length: int,
     time_step: int,
     train_horizon: int,
     offset: int,
+    *,
+    model: str | None,
 ) -> None:
     """Predict demand for all pixels and days in a city.
 
@@ -64,6 +113,11 @@ def tactical_heuristic(  # noqa: D417,DOC001
     `Pixel` and time step (e.g., hour of the day with 60-minute time steps)
     given the lengths of the training horizon and a time step. That is so
     as the heuristic chooses the most promising forecasting `*Model`.
+
+    With `--model`, all `Forecast`s are made with this `*Model` instead.
+    Then, `Pixel`s with "no demand" on a day (i.e., less than 2.5 orders per
+    day on average) are skipped. The "trivial" `*Model` is the opposite:
+    It is only used for them. So, all `*Model`s together leave no gaps.
 
     All `Forecast`s are persisted to the database so that they can be readily
     used by the predictive routing algorithms.
@@ -80,7 +134,8 @@ def tactical_heuristic(  # noqa: D417,DOC001
 
     TIME_STEP: length of one time step in minutes; defaults to `60`
 
-    TRAIN_HORIZON: length of the training horizon in weeks; defaults to `8`
+    TRAIN_HORIZON: length of the training horizon in weeks; defaults to `8`;
+    less than `7` weeks require the `--model` option
 
     OFFSET: minutes by which the time steps start later; defaults to `0`
     """  # noqa: D412 => Formatted as `click` help text
@@ -88,6 +143,11 @@ def tactical_heuristic(  # noqa: D417,DOC001
 
     if offset >= time_step:
         msg = '"OFFSET" must be shorter than "TIME_STEP"'
+        raise click.ClickException(msg)
+
+    # The heuristic has no rules for shorter training horizons
+    if model is None and train_horizon < 7:
+        msg = 'a "TRAIN_HORIZON" of less than 7 weeks requires "--model"'
         raise click.ClickException(msg)
 
     # `click` already checks the choices, but the database may lack the data
@@ -107,7 +167,8 @@ def tactical_heuristic(  # noqa: D417,DOC001
     click.echo(
         "Parameters: "
         f"city={city}, grid.side_length={side_length}, "
-        f"time_step={time_step}, train_horizon={train_horizon}, offset={offset}",
+        f"time_step={time_step}, train_horizon={train_horizon}, offset={offset}, "
+        f"model={model or 'most promising'}",
     )
 
     # The historic order data are loaded on first use
@@ -118,30 +179,35 @@ def tactical_heuristic(  # noqa: D417,DOC001
         offset=offset,
     )
 
-    # Run the tactical heuristic
-
     for pixel in grid.pixels:
         # Start `train_horizon` weeks after the first `Order`
-        predict_day = order_history.first_order_at(pixel_id=pixel.id).date()
-        predict_day += dt.timedelta(weeks=train_horizon)
+        first_day = order_history.first_order_at(pixel_id=pixel.id).date()
+        first_day += dt.timedelta(weeks=train_horizon)
         last_day = order_history.last_order_at(pixel_id=pixel.id).date()
 
-        # Go over all days in chronological order ...
-        while predict_day <= last_day:
-            # ... and choose the most promising `*Model` for that day
-            # => Without the `offset` as the demand must include all `Order`s
-            model = order_history.choose_tactical_model(
+        # Go over all days in chronological order
+        for day in range((last_day - first_day).days + 1):
+            predict_day = first_day + dt.timedelta(days=day)
+
+            model_cls = choose_model(
+                order_history=order_history,
                 pixel_id=pixel.id,
                 predict_day=predict_day,
                 train_horizon=train_horizon,
+                model=model,
             )
 
-            if offset:
-                model = type(model)(order_history=shifted_order_history)
+            if model_cls is None:
+                continue
+
+            # Without an `offset`, the data need not be loaded twice
+            chosen_model = model_cls(
+                order_history=shifted_order_history if offset else order_history,
+            )
 
             click.echo(
                 f"Predicting pixel #{pixel.id} in {city} "
-                f"for {predict_day} with {model.name}",
+                f"for {predict_day} with {chosen_model.name}",
             )
 
             # Only loop over the time steps corresponding to working hours
@@ -150,12 +216,10 @@ def tactical_heuristic(  # noqa: D417,DOC001
                 dt.time(pkg_config.SERVICE_START, offset),
             )
             while predict_at.hour < pkg_config.SERVICE_END:
-                model.make_forecast(
+                chosen_model.make_forecast(
                     pixel=pixel,
                     predict_at=predict_at,
                     train_horizon=train_horizon,
                 )
 
                 predict_at += dt.timedelta(minutes=time_step)
-
-            predict_day += dt.timedelta(days=1)

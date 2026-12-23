@@ -28,6 +28,8 @@ A future `planning` sub-package will contain the `*Model`s used to plan the
 `Courier`s' shifts a week ahead.
 """
 
+import types
+
 from velofy.forecasts.models.base import ForecastingModelABC
 from velofy.forecasts.models.tactical.horizontal import HorizontalETSModel
 from velofy.forecasts.models.tactical.horizontal import HorizontalSMAModel
@@ -36,7 +38,23 @@ from velofy.forecasts.models.tactical.realtime import RealtimeARIMAModel
 from velofy.forecasts.models.tactical.vertical import VerticalARIMAModel
 
 
+# All `*Model`s for tactical purposes by their `.name`
+TACTICAL_MODELS = types.MappingProxyType(
+    {
+        model.name: model
+        for model in (
+            HorizontalETSModel,
+            HorizontalSMAModel,
+            RealtimeARIMAModel,
+            TrivialModel,
+            VerticalARIMAModel,
+        )
+    }
+)
+
+
 __all__ = [
+    "TACTICAL_MODELS",
     "ForecastingModelABC",
     "HorizontalETSModel",
     "HorizontalSMAModel",
