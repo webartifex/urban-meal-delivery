@@ -49,8 +49,48 @@ and titled "*Real-time Demand Forecasting for an Urban Delivery Platform*"
 (cf., the [repository](https://code.webartifex.de/alexander/velofy-forecasting) with the LaTeX files).
 All demand forecasting related code is in the [forecasts/](src/velofy/forecasts) sub-package.
 
+The `manage tactical-forecasts` command makes the forecasts
+    and stores them in the database.
+To be flexible when optimizing the routing,
+    we make more forecasts than only the ones by the best models in the paper:
+
+| Training horizon | Pixels with demand (at least 2.5 orders per day) | Pixels without demand |
+|------------------|--------------------------------------------------|-----------------------|
+| 6, 7, or 8 weeks | `hets`, `hsma`, `rtarima`, `varima`              | `trivial`             |
+| 3, 4, or 5 weeks | `hsma`, `rtarima`                                | `trivial`             |
+
+They exist for all three `City`s
+    and `Pixel`s with a `side_length` of 1000 and 1414 meters.
+Each forecast covers 60 minutes and starts at any quarter of an hour.
+
+When using the `Forecast`s, note that:
+- Some `*Model`s may predict slightly negative demand,
+  which should be treated as `0`
+- `rtarima` uses the orders on the same day until the start of the forecast
+  => A simulation must not use its forecasts for time steps in the future
+- `Forecast`s in the weeks after a closed day may be far off (cf., next section)
+
 
 ### Predictive Routing
+
+The platform operated in five cities, of which we study the three largest ones:
+
+| City     | First order       | Orders  | Role                 |
+|----------|-------------------|---------|----------------------|
+| Paris    | March 7, 2016     | 380,476 | Main target          |
+| Lyon     | February 21, 2016 | 214,635 | Main target          |
+| Bordeaux | July 18, 2016     | 64,012  | For completeness     |
+| Lille    | October 30, 2016  | 14,362  | Not used (too short) |
+| Nantes   | October 31, 2016  | 12,900  | Not used (too short) |
+
+The simulations cover the ten full weeks
+    from **September 26** to **December 4**.
+In this study period, demand is stable in all three cities:
+    It starts after the growth following the summer
+    and ends before the first closed days in December.
+Also, no closed day is in the training data of the `Forecast`s.
+This [notebook](notebooks/09_study_period.ipynb) shows the analysis behind this choice.
+
 
 ### Shift & Capacity Planning
 
