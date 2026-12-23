@@ -45,6 +45,11 @@ class Config:
     # Target cities of the analyses
     CITIES = ("Bordeaux", "Lyon", "Paris")
 
+    # Ten full weeks with a stable demand in all cities, used for the simulations
+    # => See "notebooks/09_study_period.ipynb" for the reasons
+    STUDY_START = dt.date(2016, 9, 26)
+    STUDY_END = dt.date(2016, 12, 4)
+
     # Operating hours of the platform
     SERVICE_START = 11
     SERVICE_END = 23
