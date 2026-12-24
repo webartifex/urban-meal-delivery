@@ -27,6 +27,12 @@ The project's [README](../../../README.md#database) shows the big picture.
 All times are in the "Europe/Paris" time zone,
     except for [`Path.fetched_at`][`Path`], which is in UTC.
 
+Prices and pay are in cents,
+    durations in seconds,
+    distances in meters, and
+    speeds in km/h.
+Only [`Forecast.time_step`][`Forecast`] is in minutes.
+
 
 
 ## All Connections
@@ -148,13 +154,30 @@ As [`AddressPixelAssociation`] holds no data on its own,
 ## Orders
 
 - An [`Order`] is always picked up at the [`Address`] of its [`Restaurant`]
-- Some [`Order`]s have no [`Courier`]
-  (e.g., they were `.cancelled` before being assigned)
+- About half of the `.cancelled` [`Order`]s have no [`Courier`];
+  all others have one
 - For many columns in [`Order`],
   there is a `*_corrected` column
   that tells if the data cleaning changed or removed a value
 - [`Address`]es of the same place share a `.primary_id`
-  (see the two "Deduplicate" sections in this [notebook](../../../notebooks/01_clean_data.ipynb))
+  (see the two "Deduplicate" sections in this [notebook](../../../notebooks/01_clean_data.ipynb));
+  yet, about 1% of them are more than 200 meters away from the primary one,
+  so it should only be used for maps
+- About 12% of the [`Order`]s are scheduled;
+  yet, if scheduled less than 30 minutes ahead, we count them as "ad-hoc"
+- Half of the ad-hoc [`Order`]s are delivered within 34 minutes
+- About 90% of the [`Order`]s are delivered within 2 km of air distance
+- [`Order`]s outside the operating hours from 11 am to 11 pm were removed
+- About 4% of the [`Order`]s were `.cancelled`,
+  and 40% of them have no `.cancelled_at`
+  because it was only filled in later,
+  with a system change on October 18, 2016
+- `.estimated_prep_duration` was only logged from May 24, 2016 on;
+  earlier values are calculated, and all values are capped at 45 minutes
+- The platform was closed on December 25
+  and had far fewer orders on December 24 and 31;
+  the center of Lyon was closed in the evenings from December 8 to 10
+  (see this [notebook](../../../notebooks/09_study_period.ipynb))
 
 
 ```mermaid
@@ -167,6 +190,37 @@ erDiagram
     Customer ||--o{ Order : ""
     Courier |o--|{ Order : ""
 ```
+
+
+### Timestamps
+
+Completed [`Order`]s have these timestamps:
+
+| Timestamp                  | Set    | Corrected | Note                                        |
+|----------------------------|--------|-----------|---------------------------------------------|
+| `.placed_at`               | 100.0% |           |                                             |
+| `.restaurant_notified_at`  | 100.0% | 0.4%      |                                             |
+| `.restaurant_confirmed_at` | 99.4%  | 0.0%      | No effect on the dispatching                |
+| `.dispatch_at`             | 99.1%  | 9.7%      |                                             |
+| `.courier_notified_at`     | 48.3%  | 16.2%     |                                             |
+| `.courier_accepted_at`     | 100.0% | 0.0%      |                                             |
+| `.reached_pickup_at`       | 83.3%  |           | Calculated from a logged duration           |
+| `.pickup_at`               | 100.0% | 6.0%      |                                             |
+| `.left_pickup_at`          | 46.0%  | 0.0%      | Many removed from September 6 to October 17 |
+| `.reached_delivery_at`     | 95.5%  |           | Calculated from a logged duration           |
+| `.delivery_at`             | 100.0% | 8.5%      |                                             |
+
+If a [`Courier`] did not confirm the pickup or delivery correctly
+    (i.e., `.pickup_not_confirmed` in 5.5% and
+           `.delivery_not_confirmed` in 2.2% of the cases),
+    the timestamp tends to be too late, unless it was corrected.
+
+
+
+## Couriers
+
+- About 94% of the [`Courier`]s earn EUR 7.50 per hour and EUR 2 per [`Order`]
+- Missing values were set to these "default" numbers
 
 
 

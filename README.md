@@ -77,11 +77,14 @@ The platform operated in five cities, of which we study the three largest ones:
 
 | City     | First order       | Orders  | Role                 |
 |----------|-------------------|---------|----------------------|
-| Paris    | March 7, 2016     | 380,476 | Main target          |
-| Lyon     | February 21, 2016 | 214,635 | Main target          |
-| Bordeaux | July 18, 2016     | 64,012  | For completeness     |
-| Lille    | October 30, 2016  | 14,362  | Not used (too short) |
-| Nantes   | October 31, 2016  | 12,900  | Not used (too short) |
+| Paris    | March 7, 2016     | 381,348 | Main target          |
+| Lyon     | February 21, 2016 | 215,006 | Main target          |
+| Bordeaux | July 18, 2016     | 64,254  | For completeness     |
+| Lille    | October 30, 2016  | 14,414  | Not used (too short) |
+| Nantes   | October 31, 2016  | 12,944  | Not used (too short) |
+
+The orders in Lille and Nantes are counted in the raw data,
+    all others in the cleaned data.
 
 The simulations cover the ten full weeks
     from **September 26** to **December 4**.
