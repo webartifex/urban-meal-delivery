@@ -6,6 +6,7 @@ import sqlalchemy as sa
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
+from velofy.console import decorators
 
 
 @click.command()
@@ -14,6 +15,7 @@ from velofy import db
     is_flag=True,
     help="Skip the confirmation prompt (e.g., for unattended runs)",
 )
+@decorators.help_option
 def sync_paths(*, yes: bool) -> None:
     """Fetch bicycle paths from Google Maps.
 

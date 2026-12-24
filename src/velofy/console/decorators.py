@@ -10,6 +10,10 @@ import velofy
 from velofy.db import connection
 
 
+# The default help of `click` ends with a period, unlike the one of our options
+help_option = click.help_option("--help", help="Show this message and exit")
+
+
 def current_db_revision() -> str | None:
     """The `alembic` revision the database is at."""
     with connection.get_engine().connect() as conn:

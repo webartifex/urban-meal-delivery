@@ -15,6 +15,7 @@ from sqlalchemy import exc as sa_exc
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy.console import decorators
 from velofy.forecasts import models
 from velofy.forecasts import timify
 
@@ -130,6 +131,7 @@ def find_existing(
     type=click.Choice(list(models.TACTICAL_MODELS)),
     help="Use only this model",
 )
+@decorators.help_option
 def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
     *,
     city: str,

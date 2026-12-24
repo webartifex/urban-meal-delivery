@@ -5,6 +5,7 @@ import logging
 import click
 
 import velofy
+from velofy.console import decorators
 
 
 def show_version(
@@ -40,6 +41,7 @@ def show_version(
     expose_value=False,
     help="Show the version and exit",
 )
+@decorators.help_option
 def entry_point() -> None:
     """The velofy research project."""
     # Other packages only log warnings and errors
