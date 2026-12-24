@@ -9,7 +9,11 @@ from velofy import db
 
 
 @click.command()
-@click.option("--yes", is_flag=True, help="Skip the confirmation prompt.")
+@click.option(
+    "--yes",
+    is_flag=True,
+    help="Skip the confirmation prompt (e.g., for unattended runs)",
+)
 def sync_paths(*, yes: bool) -> None:
     """Fetch bicycle paths from Google Maps.
 

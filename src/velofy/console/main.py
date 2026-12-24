@@ -38,6 +38,7 @@ def show_version(
     callback=show_version,
     is_eager=True,
     expose_value=False,
+    help="Show the version and exit",
 )
 def entry_point() -> None:
     """The velofy research project."""

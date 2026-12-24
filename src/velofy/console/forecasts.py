@@ -128,7 +128,7 @@ def find_existing(
 @click.option(
     "--model",
     type=click.Choice(list(models.TACTICAL_MODELS)),
-    help="Use this model instead of the most promising one.",
+    help="Use only this model",
 )
 def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
     *,
