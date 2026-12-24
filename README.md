@@ -105,7 +105,7 @@ The `velofy` package comes with a `manage` command line tool:
 | `manage tactical-forecasts` | Predict demand for pixels in a city  |
 | `manage sync-paths`         | Fetch bicycle paths from Google Maps |
 
-Add `--help` to a command to see all its arguments and options.
+Add `--help` to a command to see all its options.
 
 
 ### Setup
@@ -132,13 +132,13 @@ The data processing steps afterwards usually
 
 This command predicts the demand in Paris with the "hets" model:
 
-`uv run manage tactical-forecasts paris 1000 60 8 15 --model hets`
+`uv run manage tactical-forecasts --city paris --side-length 1000 --time-step 60 --train-horizon 8 --offset 15 --model hets`
 
-The arguments mean that:
-- the pixels have a `side_length` of 1000 meters,
-- each forecast covers a `time_step` of 60 minutes,
-- the model is trained with a `train_horizon` of the 8 weeks before, and
-- the forecasts start with an `offset` of 15 minutes after the full hour.
+The options mean that:
+- the pixels have a `--side-length` of 1000 meters,
+- each forecast covers a `--time-step` of 60 minutes,
+- the model is trained with a `--train-horizon` of the 8 weeks before, and
+- the forecasts start with an `--offset` of 15 minutes after the full hour.
 
 Without the `--model` option,
 the command chooses the most promising model for each pixel and day,
@@ -146,7 +146,7 @@ which only works for 7 and 8 weeks of training.
 
 `Forecast`s that already exist are neither made again nor overwritten.
 So, an interrupted command continues where it left off when it is run again.
-Several commands may run at the same time as long as their arguments differ.
+Several commands may run at the same time as long as their options differ.
 
 
 ## Installation & Contribution
