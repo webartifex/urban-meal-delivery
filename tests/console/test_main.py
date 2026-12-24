@@ -72,6 +72,30 @@ class TestEntryPoint:
         assert logging.getLogger("velofy").level == logging.INFO
 
 
+class TestHelp:
+    """Test the help texts of `manage` and all its commands."""
+
+    @pytest.fixture(params=["manage", *sorted(main.entry_point.commands)])
+    def command(self, request) -> click.Command:
+        """`manage` and each of its commands once."""
+        return main.entry_point.commands.get(request.param, main.entry_point)
+
+    def test_summary(self, command):
+        """The summary fits into the list of all commands."""
+        assert not command.get_short_help_str().endswith("...")
+
+    def test_no_internals(self, command):
+        """The help is for users and not for developers."""
+        for term in ("`", "Args:", "Raises:"):
+            assert term not in command.help
+
+    def test_options(self, command):
+        """All options have a help text without a period at the end."""
+        for option in command.get_params(click.Context(command)):
+            assert option.help
+            assert not option.help.endswith(".")
+
+
 class TestCLIWithoutCommand:
     """Test the `manage` CLI utility, invoked without any specific command.
 
