@@ -11,7 +11,7 @@ from velofy.console import decorators
 @click.command()
 @decorators.db_revision("e86290e7305e")
 def gridify() -> None:  # pragma: no cover  note:b1f68d24
-    """Create grids for all cities.
+    """Create pixel grids for the cities.
 
     This command creates grids with pixels of various
     side lengths (specified in `velofy.config`).

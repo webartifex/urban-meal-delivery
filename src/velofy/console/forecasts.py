@@ -135,7 +135,7 @@ def tactical_heuristic(  # noqa: C901,D417,DOC001,PLR0913
     *,
     model: str | None,
 ) -> None:
-    """Predict demand for all pixels and days in a city.
+    """Predict demand for pixels in a city.
 
     This command makes demand `Forecast`s for all `Pixel`s and days
     for tactical purposes with the heuristic specified in

@@ -95,6 +95,60 @@ This [notebook](notebooks/09_study_period.ipynb) shows the analysis behind this 
 ### Shift & Capacity Planning
 
 
+## Command Line Interface
+
+The `velofy` package comes with a `manage` command line tool:
+
+| Command                     | Purpose                              |
+|-----------------------------|--------------------------------------|
+| `manage gridify`            | Create pixel grids for the cities    |
+| `manage tactical-forecasts` | Predict demand for pixels in a city  |
+| `manage sync-paths`         | Fetch bicycle paths from Google Maps |
+
+Add `--help` to a command to see all its arguments and options.
+
+
+### Setup
+
+The commands read their settings from environment variables
+or from an `.env` file in the project's root folder:
+
+- `DATABASE_URI`: the PostgreSQL database with the raw and cleaned data
+- `R_LIBS`: the folder with the [R](https://www.r-project.org/) packages,
+  which are needed for the forecasts (see [notebook](notebooks/00_r_dependencies.ipynb))
+- `GOOGLE_MAPS_API_KEY`: needed to fetch the paths
+
+The tables with the cleaned data are defined
+    with [sqlalchemy](https://www.sqlalchemy.org/)
+    and maintained with [alembic](https://alembic.sqlalchemy.org/) migrations.
+This [notebook](notebooks/01_clean_data.ipynb) explains
+    how the original data were cleaned.
+The data processing steps afterwards usually
+    involve new or changed database tables
+    that are then filled with `manage` commands.
+
+
+### Example
+
+This command predicts the demand in Paris with the "hets" model:
+
+`uv run manage tactical-forecasts paris 1000 60 8 15 --model hets`
+
+The arguments mean that:
+- the pixels have a `side_length` of 1000 meters,
+- each forecast covers a `time_step` of 60 minutes,
+- the model is trained with a `train_horizon` of the 8 weeks before, and
+- the forecasts start with an `offset` of 15 minutes after the full hour.
+
+Without the `--model` option,
+the command chooses the most promising model for each pixel and day,
+which only works for 7 and 8 weeks of training.
+
+`Forecast`s that already exist are neither made again nor overwritten.
+So, an interrupted command continues where it left off when it is run again.
+Several commands may run at the same time as long as their arguments differ.
+
+
 ## Installation & Contribution
 
 To play with the code developed for the analyses,

@@ -11,7 +11,7 @@ from velofy import db
 @click.command()
 @click.option("--yes", is_flag=True, help="Skip the confirmation prompt.")
 def sync_paths(*, yes: bool) -> None:
-    """Fetch the bicycle paths from Google Maps.
+    """Fetch bicycle paths from Google Maps.
 
     Only `Path`s without data from Google Maps are fetched,
     with one call to the Routes API per `Path`, which may result in costs.
