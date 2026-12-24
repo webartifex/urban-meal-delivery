@@ -93,8 +93,7 @@ def find_existing(
 @click.command()
 @click.option(
     "--city",
-    default="Paris",
-    show_default=True,
+    required=True,
     type=click.Choice(pkg_config.CITIES, case_sensitive=False),
     help="Where to predict demand",
 )

@@ -94,7 +94,7 @@ class TestTacticalHeuristic:
         """Make `Forecast`s for all `Pixel`s with the same `*Model`s."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--offset", str(offset)],
+            ["--city", "paris", "--offset", str(offset)],
         )
 
         assert result.exit_code == 0
@@ -123,7 +123,7 @@ class TestTacticalHeuristic:
         """Only the "trivial" model is used for the `Pixel` with "no demand"."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--offset", "15", "--model", model],
+            ["--city", "paris", "--offset", "15", "--model", model],
         )
 
         assert result.exit_code == 0
@@ -143,7 +143,7 @@ class TestTacticalHeuristic:
 
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--offset", "15", "--model", "hsma"],
+            ["--city", "paris", "--offset", "15", "--model", "hsma"],
         )
 
         assert result.exit_code == 0
@@ -164,7 +164,7 @@ class TestTacticalHeuristic:
         """The first prediction is for the day right after the training horizon."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--train-horizon", "3", "--model", "hsma"],
+            ["--city", "paris", "--train-horizon", "3", "--model", "hsma"],
         )
 
         assert result.exit_code == 0
@@ -181,7 +181,7 @@ class TestTacticalHeuristic:
         """The heuristic only works for 7 and 8 weeks."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--train-horizon", "6"],
+            ["--city", "paris", "--train-horizon", "6"],
         )
 
         assert result.exit_code == 1
@@ -218,7 +218,9 @@ class TestTacticalHeuristic:
     @pytest.mark.parametrize("model", [None, "hets", "trivial"])
     def test_skip_existing_forecasts(self, cli, monkeypatch, model):
         """Do not even look at the `Forecast`s already in the database."""
-        args = ["--model", model] if model else []
+        args = ["--city", "paris"]
+        if model:
+            args += ["--model", model]
 
         assert cli.invoke(forecasts.tactical_heuristic, args).exit_code == 0
 
@@ -236,11 +238,18 @@ class TestTacticalHeuristic:
         """An offset of 45 minutes does not work with 30-minute time steps."""
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--time-step", "30", "--offset", "45"],
+            ["--city", "paris", "--time-step", "30", "--offset", "45"],
         )
 
         assert result.exit_code == 1
         assert '"--offset" must be shorter than "--time-step"' in result.output
+
+    def test_forget_the_city(self, cli):
+        """There is no default for the city."""
+        result = cli.invoke(forecasts.tactical_heuristic)
+
+        assert result.exit_code == 2
+        assert "Missing option '--city'" in result.output
 
     @pytest.mark.usefixtures("db_session")
     def test_no_city(self, cli):
@@ -255,7 +264,10 @@ class TestTacticalHeuristic:
         db_session.add(grid)
         db_session.commit()
 
-        result = cli.invoke(forecasts.tactical_heuristic, ["--side-length", "707"])
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--side-length", "707"],
+        )
 
         assert result.exit_code == 1
         assert "Paris has no grid" in result.output
