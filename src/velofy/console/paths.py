@@ -13,17 +13,10 @@ from velofy import db
 def sync_paths(*, yes: bool) -> None:
     """Fetch bicycle paths from Google Maps.
 
-    Only `Path`s without data from Google Maps are fetched,
-    with one call to the Routes API per `Path`, which may result in costs.
+    Each missing path needs one call to the Routes API,
+    which may result in costs.
 
-    Each `Path` is committed on its own
-    => An interrupted run keeps the `Path`s fetched so far.
-
-    Args:
-        yes: skip the confirmation prompt (e.g., for unattended runs)
-
-    Raises:
-        click.ClickException: if fetching fails for any `Path`
+    Existing paths are kept, so an interrupted run can be continued.
     """
     paths = db.session.scalars(
         sa.select(db.Path)
@@ -45,6 +38,7 @@ def sync_paths(*, yes: bool) -> None:
         ids = (path.first_address_id, path.second_address_id)
 
         try:
+            # Commits each `path` on its own
             path.sync_with_google_maps()
         except (requests.RequestException, RuntimeError, sa_exc.IntegrityError) as exc:
             db.session.rollback()

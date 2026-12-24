@@ -13,13 +13,8 @@ from velofy.console import decorators
 def gridify() -> None:  # pragma: no cover  note:b1f68d24
     """Create pixel grids for the cities.
 
-    This command creates grids with pixels of various
-    side lengths (specified in `velofy.config`).
-
-    Pixels are only generated if they contain at least one
-    pickup address.
-
-    All data are persisted to the database.
+    The pixels have side lengths of 707, 1000, and 1414 meters.
+    Pixels without a pickup address are left out.
     """
     cities = db.session.scalars(sa.select(db.City)).all()
     click.echo(f"{len(cities)} cities retrieved from the database")

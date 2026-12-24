@@ -141,28 +141,13 @@ def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
 ) -> None:
     """Predict demand for pixels in a city.
 
-    This command makes demand `Forecast`s for all `Pixel`s and days
-    for tactical purposes with the heuristic specified in
-    `velofy.forecasts.timify.OrderHistory.choose_tactical_model()`.
+    Existing forecasts are kept, so an interrupted run can be continued.
 
-    According to this heuristic, there is exactly one `Forecast` per
-    `Pixel` and time step (e.g., hour of the day with 60-minute time steps)
-    given the lengths of the training horizon and a time step. That is so
-    as the heuristic chooses the most promising forecasting `*Model`.
+    Without --model, the most promising model is chosen for each pixel and day,
+    which requires a --train-horizon of 7 or 8 weeks.
 
-    With `--model`, all `Forecast`s are made with this `*Model` instead.
-    Then, `Pixel`s with "no demand" on a day (i.e., less than 2.5 orders per
-    day on average) are skipped. The "trivial" `*Model` is the opposite:
-    It is only used for them. So, all `*Model`s together leave no gaps.
-
-    All `Forecast`s are persisted to the database so that they can be readily
-    used by the predictive routing algorithms.
-
-    `Forecast`s already in the database are neither made again nor overwritten.
-    So, this command can be interrupted at any point in time and then
-    simply continues where it left off the next time it is executed.
-
-    A `--train-horizon` of less than `7` weeks requires the `--model` option.
+    With --model, pixels with less than 2.5 orders per day are skipped.
+    The "trivial" model is the opposite: It is only used for these pixels.
     """
     # Input validation
 
