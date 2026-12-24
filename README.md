@@ -95,6 +95,80 @@ This [notebook](notebooks/09_study_period.ipynb) shows the analysis behind this 
 ### Shift & Capacity Planning
 
 
+## Database
+
+All data are stored in a [PostgreSQL](https://www.postgresql.org/) database
+    with two schemas:
+
+| Schema   | Data                                                       |
+|----------|------------------------------------------------------------|
+| `public` | Original raw data from the platform for five cities        |
+| `clean`  | Cleaned data and all results for the three cities we study |
+
+The `velofy` package only uses the `clean` schema for its analysis.
+
+
+Each `clean` table comes with an [ORM model](src/velofy/db):
+
+| Model                     | Table                 | One row is ...                               |
+|---------------------------|-----------------------|----------------------------------------------|
+| `City`                    | `cities`              | a city in which the platform operates        |
+| `Address`                 | `addresses`           | an address of a customer or restaurant       |
+| `Restaurant`              | `restaurants`         | a restaurant with its pickup address         |
+| `Customer`                | `customers`           | a customer buying meals                      |
+| `Courier`                 | `couriers`            | a courier delivering meals                   |
+| `Order`                   | `orders`              | an order from its placement to its delivery  |
+| `Grid`                    | `grids`               | a grid with a given pixel size in a city     |
+| `Pixel`                   | `pixels`              | a pixel in a grid                            |
+| `AddressPixelAssociation` | `addresses_pixels`    | the pixel of a pickup address in a grid      |
+| `Forecast`                | `forecasts`           | the predicted demand for a time step         |
+| `Path`                    | `addresses_addresses` | the distance and route between two addresses |
+| `ReplaySimulation`        | `replay_simulations`  | a simulation of the routing in a city        |
+| `ReplayedOrder`           | `replayed_orders`     | an order as it went in a simulation          |
+
+
+They are connected like this:
+
+```mermaid
+erDiagram
+    City ||..|{ Address : ""
+    City ||..|{ Grid : ""
+    City ||..o{ ReplaySimulation : ""
+    Address ||..o{ Address : "primary"
+    Address ||--o{ AddressPixelAssociation : ""
+    Address ||..o{ Order : "delivery"
+    Address ||..o{ Order : "pickup"
+    Address ||--o{ Path : "first"
+    Address ||--o{ Path : "second"
+    Address ||..o{ Restaurant : ""
+    Restaurant ||..|{ Order : ""
+    Customer ||..o{ Order : ""
+    Courier |o..|{ Order : ""
+    Courier |o..o{ ReplayedOrder : ""
+    Order ||--o{ ReplayedOrder : ""
+    Grid ||..|{ Pixel : ""
+    Grid ||..|{ AddressPixelAssociation : ""
+    Pixel ||..o{ Forecast : ""
+    Pixel ||--|{ AddressPixelAssociation : ""
+    ReplaySimulation ||--o{ ReplayedOrder : ""
+```
+
+The database enforces the number of entries on the left side.
+"At least one" on the right side is a result of the data cleaning and the gridification.
+Solid lines lead to association tables, which are identified by the entries they connect.
+All other tables have an ID of their own.
+
+
+When using the data, note that:
+- All times are in the "Europe/Paris" time zone,
+  except for `Path.fetched_at`, which is in UTC
+- Only ad-hoc `Order`s count as demand in the forecasts
+- For many columns in `Order`,
+  there is a `*_corrected` column
+  that tells if the data cleaning changed or removed the value
+- `Address`es of the same place share a `primary_id`
+
+
 ## Command Line Interface
 
 The `velofy` package comes with a `manage` command line tool:
