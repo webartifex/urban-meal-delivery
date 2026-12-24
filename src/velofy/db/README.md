@@ -7,25 +7,25 @@ The project's [README](../../../README.md#database) shows the big picture.
 
 ## Tables
 
-| Model                                            | Table                 | One row is ...                               |
-|--------------------------------------------------|-----------------------|----------------------------------------------|
-| [`City`](cities.py)                              | `cities`              | a city in which the platform operates        |
-| [`Address`](addresses.py)                        | `addresses`           | an address of a customer or restaurant       |
-| [`Path`](addresses_addresses.py)                 | `addresses_addresses` | the distance and route between two addresses |
-| [`Restaurant`](restaurants.py)                   | `restaurants`         | a restaurant with its pickup address         |
-| [`Customer`](customers.py)                       | `customers`           | a customer buying meals                      |
-| [`Courier`](couriers.py)                         | `couriers`            | a courier delivering meals                   |
-| [`Order`](orders.py)                             | `orders`              | an order from its placement to its delivery  |
-| [`Grid`](grids.py)                               | `grids`               | a grid with a given pixel size in a city     |
-| [`Pixel`](pixels.py)                             | `pixels`              | a pixel in a grid                            |
-| [`AddressPixelAssociation`](addresses_pixels.py) | `addresses_pixels`    | the pixel of a pickup address in a grid      |
-| [`Forecast`](forecasts.py)                       | `forecasts`           | the predicted demand for a time step         |
-| [`ReplaySimulation`](replay/simulations.py)      | `replay_simulations`  | a simulation of the routing in a city        |
-| [`ReplayedOrder`](replay/orders.py)              | `replayed_orders`     | an order as it went in a simulation          |
+| Model                       | Table                 | One row is ...                               |
+|-----------------------------|-----------------------|----------------------------------------------|
+| [`City`]                    | `cities`              | a city in which the platform operates        |
+| [`Address`]                 | `addresses`           | an address of a customer or restaurant       |
+| [`Path`]                    | `addresses_addresses` | the distance and route between two addresses |
+| [`Restaurant`]              | `restaurants`         | a restaurant with its pickup address         |
+| [`Customer`]                | `customers`           | a customer buying meals                      |
+| [`Courier`]                 | `couriers`            | a courier delivering meals                   |
+| [`Order`]                   | `orders`              | an order from its placement to its delivery  |
+| [`Grid`]                    | `grids`               | a grid with a given pixel size in a city     |
+| [`Pixel`]                   | `pixels`              | a pixel in a grid                            |
+| [`AddressPixelAssociation`] | `addresses_pixels`    | the pixel of a pickup address in a grid      |
+| [`Forecast`]                | `forecasts`           | the predicted demand for a time step         |
+| [`ReplaySimulation`]        | `replay_simulations`  | a simulation of the routing in a city        |
+| [`ReplayedOrder`]           | `replayed_orders`     | an order as it went in a simulation          |
 
 
 All times are in the "Europe/Paris" time zone,
-    except for `Path.fetched_at`, which is in UTC.
+    except for [`Path.fetched_at`][`Path`], which is in UTC.
 
 
 
@@ -131,29 +131,29 @@ erDiagram
 
 Each line is one foreign key.
 Columns that only ensure consistency are left out
-    (i.e., `.city_id` and `.grid_id` in `AddressPixelAssociation`,
-           `.city_id` in `Path`, and
-           `.ad_hoc` in `ReplayedOrder`).
+    (i.e., `.city_id` and `.grid_id` in [`AddressPixelAssociation`],
+           `.city_id` in [`Path`], and
+           `.ad_hoc` in [`ReplayedOrder`]).
 
 The database enforces "exactly one" and "none or one"
     while "at least one" is a result of the data cleaning and the gridification.
 
-`AddressPixelAssociation`, `Path`, and `ReplayedOrder`
+[`AddressPixelAssociation`], [`Path`], and [`ReplayedOrder`]
     are identified by the entries they connect.
-As `AddressPixelAssociation` holds no data on its own,
+As [`AddressPixelAssociation`] holds no data on its own,
     all other diagrams show it as a many-to-many connection.
 
 
 
 ## Orders
 
-- An `Order` is always picked up at the `Address` of its `Restaurant`
-- Some `Order`s have no `Courier`
+- An [`Order`] is always picked up at the [`Address`] of its [`Restaurant`]
+- Some [`Order`]s have no [`Courier`]
   (e.g., they were `.cancelled` before being assigned)
-- For many columns in `Order`,
+- For many columns in [`Order`],
   there is a `*_corrected` column
   that tells if the data cleaning changed or removed a value
-- `Address`es of the same place share a `.primary_id`
+- [`Address`]es of the same place share a `.primary_id`
   (see the two "Deduplicate" sections in this [notebook](../../../notebooks/01_clean_data.ipynb))
 
 
@@ -172,13 +172,13 @@ erDiagram
 
 ## Forecasts
 
-- A `City` has one `Grid` per `.side_length`
-- A `Pixel` only exists if it contains at least one pickup `Address`
-- A pickup `Address` lies in at most one `Pixel` per `Grid`
-- There is only one `Forecast` per `Pixel`,
+- A [`City`] has one [`Grid`] per `.side_length`
+- A [`Pixel`] only exists if it contains at least one pickup [`Address`]
+- A pickup [`Address`] lies in at most one [`Pixel`] per [`Grid`]
+- There is only one [`Forecast`] per [`Pixel`],
   `.start_at` time, length of the `.time_step`,
   `.train_horizon` in weeks, and forecasting `.model`
-- Only ad-hoc `Order`s count as demand to be forecasted
+- Only ad-hoc [`Order`]s count as demand to be forecasted
 
 
 ```mermaid
@@ -194,7 +194,7 @@ erDiagram
 
 ## Paths
 
-There is only one `Path` for two `Address`es,
+There is only one [`Path`] for two [`Address`]es,
     no matter in which direction it is used.
 
 
@@ -209,8 +209,8 @@ erDiagram
 
 ## Simulations
 
-- A `ReplaySimulation` is one run of a routing strategy in a `City`
-- It contains each actual `Order` at most once
+- A [`ReplaySimulation`] is one run of a routing strategy in a [`City`]
+- It contains each actual [`Order`] at most once
 
 
 ```mermaid
@@ -220,3 +220,18 @@ erDiagram
     Order ||--o{ ReplayedOrder : ""
     ReplaySimulation ||--o{ ReplayedOrder : ""
 ```
+
+
+[`City`]: cities.py
+[`Address`]: addresses.py
+[`Path`]: addresses_addresses.py
+[`Restaurant`]: restaurants.py
+[`Customer`]: customers.py
+[`Courier`]: couriers.py
+[`Order`]: orders.py
+[`Grid`]: grids.py
+[`Pixel`]: pixels.py
+[`AddressPixelAssociation`]: addresses_pixels.py
+[`Forecast`]: forecasts.py
+[`ReplaySimulation`]: replay/simulations.py
+[`ReplayedOrder`]: replay/orders.py

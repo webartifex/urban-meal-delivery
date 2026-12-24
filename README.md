@@ -34,13 +34,13 @@ Before any optimizations of the platform's operations are done,
 a **demand forecasting** system for *tactical* purposes is implemented.
 To achieve that, the cities first undergo a **gridification** step
 where each *pickup* location is assigned into a pixel on a "checker board"-like grid.
-The main part of the source code that implements that is in this [file](src/velofy/db/grids.py#L95).
+The main part of the source code that implements that is in this [file](src/velofy/db/grids.py).
 Visualizations of the various grids can be found in the [visualizations/](notebooks/visualizations) folder
 and in this [notebook](notebooks/03_grid_visualizations.ipynb).
 
 Then, demand is aggregated on a per-pixel level
 and different kinds of order time series are generated.
-The latter are the input to different kinds of forecasting `*Model`s.
+The latter are the input to different kinds of forecasting [`*Model`]s.
 They all have in common that they predict demand into the *short-term* future (e.g., one hour)
 and are thus used for tactical purposes, in particular predictive routing (cf., next section).
 The details of how this works can be found in the first academic paper
@@ -55,20 +55,20 @@ To be flexible when optimizing the routing,
     we make more forecasts than only the ones by the best models in the paper:
 
 | Training horizon | Pixels with demand (at least 2.5 orders per day) | Pixels without demand |
-|------------------|--------------------------------------------------|-----------------------|
+|------------------|-----------------------------|-----------------------|
 | 6, 7, or 8 weeks | `hets`, `hsma`, `rtarima`, `varima`              | `trivial`             |
 | 3, 4, or 5 weeks | `hsma`, `rtarima`                                | `trivial`             |
 
-They exist for all three `City`s
-    and `Pixel`s with a `side_length` of 1000 and 1414 meters.
+They exist for all three [`City`]s
+    and [`Pixel`]s with a `side_length` of 1000 and 1414 meters.
 Each forecast covers 60 minutes and starts at any quarter of an hour.
 
-When using the `Forecast`s, note that:
-- Some `*Model`s may predict slightly negative demand,
+When using the [`Forecast`]s, note that:
+- Some [`*Model`]s may predict slightly negative demand,
   which should be treated as `0`
 - `rtarima` uses the orders on the same day until the start of the forecast
   => A simulation must not use its forecasts for time steps in the future
-- `Forecast`s in the weeks after a closed day may be far off (cf., next section)
+- [`Forecast`]s in the weeks after a closed day may be far off (cf., next section)
 
 
 ### Predictive Routing
@@ -88,7 +88,7 @@ The simulations cover the ten full weeks
 In this study period, demand is stable in all three cities:
     It starts after the growth following the summer
     and ends before the first closed days in December.
-Also, no closed day is in the training data of the `Forecast`s.
+Also, no closed day is in the training data of the [`Forecast`]s.
 This [notebook](notebooks/09_study_period.ipynb) shows the analysis behind this choice.
 
 
@@ -135,7 +135,7 @@ erDiagram
     ReplaySimulation ||--o{ ReplayedOrder : ""
 ```
 
-For simplicity, `AddressPixelAssociation` is shown as a many-to-many connection.
+For simplicity, [`AddressPixelAssociation`] is shown as a many-to-many connection.
 The database's own [README](src/velofy/db/README.md) explains everything in detail.
 
 
@@ -188,7 +188,7 @@ Without the `--model` option,
 the command chooses the most promising model for each pixel and day,
 which only works for 7 and 8 weeks of training.
 
-`Forecast`s that already exist are neither made again nor overwritten.
+[`Forecast`]s that already exist are neither made again nor overwritten.
 So, an interrupted command continues where it left off when it is run again.
 Several commands may run at the same time as long as their options differ.
 
@@ -217,3 +217,10 @@ with the analyses.
 Contributions are welcome.
 Use the [issues](https://code.webartifex.de/alexander/velofy/issues) tab.
 The project is licensed under the [MIT license](LICENSE.txt).
+
+
+[`City`]: src/velofy/db/cities.py
+[`Pixel`]: src/velofy/db/pixels.py
+[`AddressPixelAssociation`]: src/velofy/db/addresses_pixels.py
+[`Forecast`]: src/velofy/db/forecasts.py
+[`*Model`]: src/velofy/forecasts/models
