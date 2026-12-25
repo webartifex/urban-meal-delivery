@@ -32,6 +32,9 @@ class AddressFactory(alchemy.SQLAlchemyModelFactory):
     # Place the addresses somewhere in downtown Paris
     latitude = factory.Faker("pyfloat", min_value=48.845, max_value=48.865)
     longitude = factory.Faker("pyfloat", min_value=2.31, max_value=2.37)
+    house_id = factory.Sequence(lambda num: f"75101_0001_{num:05d}")
+    house_latitude = factory.LazyAttribute(lambda obj: obj.latitude)
+    house_longitude = factory.LazyAttribute(lambda obj: obj.longitude)
     # city -> set by the `make_address` fixture as there is only one `city`
     city_name = "Paris"
     zip_code = factory.LazyFunction(lambda: random.randint(75001, 75020))
