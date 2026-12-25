@@ -15,6 +15,7 @@ from sqlalchemy import exc as sa_exc
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy.console import decorators
 from velofy.forecasts import models
 from velofy.forecasts import timify
 
@@ -91,95 +92,74 @@ def find_existing(
 
 
 @click.command()
-@click.argument(
-    "city",
-    default="Paris",
-    metavar="[CITY]",
+@click.option(
+    "--city",
+    required=True,
     type=click.Choice(pkg_config.CITIES, case_sensitive=False),
+    help="Where to predict demand",
 )
-@click.argument(
-    "side_length",
+@click.option(
+    "--side-length",
     default=1000,
-    metavar="[SIDE_LENGTH]",
+    show_default=True,
     type=click.Choice(pkg_config.GRID_SIDE_LENGTHS),
+    help="Pixel side length in meters",
 )
-@click.argument(
-    "time_step",
+@click.option(
+    "--time-step",
     default=60,
-    metavar="[TIME_STEP]",
+    show_default=True,
     type=click.Choice(pkg_config.TIME_STEPS),
+    help="Minutes per forecast",
 )
-@click.argument(
-    "train_horizon",
+@click.option(
+    "--train-horizon",
     default=8,
-    metavar="[TRAIN_HORIZON]",
+    show_default=True,
     type=click.Choice(pkg_config.TRAIN_HORIZONS),
+    help="Weeks of training data",
 )
-@click.argument(
-    "offset",
+@click.option(
+    "--offset",
     default=0,
-    metavar="[OFFSET]",
+    show_default=True,
     type=click.Choice(pkg_config.OFFSETS),
+    help="Minutes to start later",
 )
 @click.option(
     "--model",
     type=click.Choice(list(models.TACTICAL_MODELS)),
-    help="Use this model instead of the most promising one.",
+    help="Use only this model",
 )
-def tactical_heuristic(  # noqa: C901,D417,DOC001,PLR0913
+@decorators.help_option
+def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
+    *,
     city: str,
     side_length: int,
     time_step: int,
     train_horizon: int,
     offset: int,
-    *,
     model: str | None,
 ) -> None:
-    """Predict demand for all pixels and days in a city.
+    """Predict demand for pixels in a city.
 
-    This command makes demand `Forecast`s for all `Pixel`s and days
-    for tactical purposes with the heuristic specified in
-    `velofy.forecasts.timify.OrderHistory.choose_tactical_model()`.
+    Existing forecasts are kept, so an interrupted run can be continued.
 
-    According to this heuristic, there is exactly one `Forecast` per
-    `Pixel` and time step (e.g., hour of the day with 60-minute time steps)
-    given the lengths of the training horizon and a time step. That is so
-    as the heuristic chooses the most promising forecasting `*Model`.
+    Without --model, the most promising model is chosen for each pixel and day,
+    which requires a --train-horizon of 7 or 8 weeks.
 
-    With `--model`, all `Forecast`s are made with this `*Model` instead.
-    Then, `Pixel`s with "no demand" on a day (i.e., less than 2.5 orders per
-    day on average) are skipped. The "trivial" `*Model` is the opposite:
-    It is only used for them. So, all `*Model`s together leave no gaps.
-
-    All `Forecast`s are persisted to the database so that they can be readily
-    used by the predictive routing algorithms.
-
-    `Forecast`s already in the database are neither made again nor overwritten.
-    So, this command can be interrupted at any point in time and then
-    simply continues where it left off the next time it is executed.
-
-    Arguments:
-
-    CITY: one of "Bordeaux", "Lyon", or "Paris" (=default)
-
-    SIDE_LENGTH: of a pixel in the grid in meters; defaults to `1000`
-
-    TIME_STEP: length of one time step in minutes; defaults to `60`
-
-    TRAIN_HORIZON: length of the training horizon in weeks; defaults to `8`;
-    less than `7` weeks require the `--model` option
-
-    OFFSET: minutes by which the time steps start later; defaults to `0`
-    """  # noqa: D412 => Formatted as `click` help text
+    With --model, pixels with less than 2.5 orders per day are skipped.
+    The "trivial" model is the opposite: It is only used for these pixels.
+    """
     # Input validation
 
     if offset >= time_step:
-        msg = '"OFFSET" must be shorter than "TIME_STEP"'
+        msg = '"--offset" must be shorter than "--time-step"'
         raise click.ClickException(msg)
 
     # The heuristic has no rules for shorter training horizons
     if model is None and train_horizon < 7:
-        msg = 'a "TRAIN_HORIZON" of less than 7 weeks requires "--model"'
+        msg = 'a "--train-horizon" of less than 7 weeks requires "--model"'
         raise click.ClickException(msg)
 
     # `click` already checks the choices, but the database may lack the data
@@ -193,7 +173,7 @@ def tactical_heuristic(  # noqa: C901,D417,DOC001,PLR0913
         if grid.side_length == side_length:
             break
     else:
-        msg = f'{city} has no grid with a "SIDE_LENGTH" of {side_length}'
+        msg = f'{city} has no grid with a "--side-length" of {side_length}'
         raise click.ClickException(msg)
 
     # Several of these commands may run at the same time
