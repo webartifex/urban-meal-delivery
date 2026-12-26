@@ -8,9 +8,9 @@ from velofy import init_r
 
 
 def predict(
+    *,
     training_ts: pd.Series,
     forecast_interval: pd.DatetimeIndex,
-    *,
     frequency: int,
     seasonal_fit: bool = False,
 ) -> pd.DataFrame:

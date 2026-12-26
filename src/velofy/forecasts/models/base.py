@@ -35,6 +35,7 @@ class ForecastingModelABC(abc.ABC):
     def predict(
         self,
         pixel: db.Pixel,
+        *,
         predict_at: dt.datetime,
         train_horizon: int,
     ) -> pd.DataFrame:
@@ -93,7 +94,11 @@ class ForecastingModelABC(abc.ABC):
 
         # Horizontal and real-time `*Model`s predict one time step,
         # vertical ones all time steps of the day
-        predictions = self.predict(pixel, predict_at, train_horizon)
+        predictions = self.predict(
+            pixel,
+            predict_at=predict_at,
+            train_horizon=train_horizon,
+        )
 
         forecasts = db.Forecast.from_dataframe(
             pixel=pixel,

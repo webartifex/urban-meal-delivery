@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 def choose_model(
     order_history: timify.OrderHistory,
     pixel_id: int,
+    *,
     predict_day: dt.date,
     train_horizon: int,
     model: str | None,
