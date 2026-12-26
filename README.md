@@ -68,9 +68,13 @@ To be flexible when optimizing the routing,
 | 6, 7, or 8 weeks | `hets`, `hsma`, `rtarima`, `varima`              | `trivial`             |
 | 3, 4, or 5 weeks | `hsma`, `rtarima`                                | `trivial`             |
 
-They exist for all three [`City`]s
-    and [`Pixel`]s with a `side_length` of 1000 and 1414 meters.
+They exist for all three [`City`]s,
+    [`Pixel`]s with a `side_length` of 707, 1000, and 1414 meters, and
+    all days in the study period (see next section).
 Each forecast covers 60 minutes and starts at any quarter of an hour.
+
+To choose the study period, there are also forecasts for all other days,
+    but only by `hets` with 8 weeks of training, 1000 meters, and full hours.
 
 When using the [`Forecast`]s, note that:
 - Some [`*Model`]s may predict slightly negative demand,
@@ -188,17 +192,19 @@ The data processing steps afterwards usually
 
 This command predicts the demand in Paris with the "hets" model:
 
-`uv run manage tactical-forecasts --city paris --side-length 1000 --time-step 60 --train-horizon 8 --offset 15 --model hets`
+`uv run manage tactical-forecasts --city paris --side-length 1000 --time-step 60 --train-horizon 8 --offset 15 --from 2016-09-26 --to 2016-12-04 --model hets`
 
 The options mean that:
 - the pixels have a `--side-length` of 1000 meters,
 - each forecast covers a `--time-step` of 60 minutes,
-- the model is trained with a `--train-horizon` of the 8 weeks before, and
-- the forecasts start with an `--offset` of 15 minutes after the full hour.
+- the model is trained with a `--train-horizon` of the 8 weeks before,
+- the forecasts start with an `--offset` of 15 minutes after the full hour, and
+- only the days `--from` September 26 `--to` December 4 are predicted.
 
 Without the `--model` option,
 the command chooses the most promising model for each pixel and day,
 which only works for 7 and 8 weeks of training.
+Without `--from` and `--to`, it predicts all possible days.
 
 [`Forecast`]s that already exist are neither made again nor overwritten.
 So, an interrupted command continues where it left off when it is run again.
