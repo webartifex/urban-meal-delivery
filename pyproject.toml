@@ -43,6 +43,7 @@ dependencies = [
     "folium (>=1.0.0,<2.0.0)",
     "geopy (>=2.5.0,<3.0.0)",
     "matplotlib (>=3.11.2,<4.0.0)",
+    "osrm-bindings (>=26.10.0,<27.0.0)",
     "pandas (>=3.1.1,<4.0.0)",
     "psycopg[binary] (>=3.3.9,<4.0.0)",  # Adapter for PostgreSQL
     "python-dotenv (>=1.2.4,<2.0.0)",

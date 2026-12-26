@@ -3,10 +3,10 @@ revision = 5
 requires-python = ">=3.14, <4.0"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
-    "python_full_version < '3.15' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and sys_platform == 'emscripten'",
-    "python_full_version < '3.15' and sys_platform == 'emscripten'",
     "python_full_version >= '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.15' and sys_platform == 'win32'",
+    "python_full_version < '3.15' and sys_platform == 'emscripten'",
     "python_full_version < '3.15' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
@@ -1666,6 +1666,17 @@ wheels = [
 ]
 
 [[package]]
+name = "osrm-bindings"
+version = "26.10.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/ee/5c637671338211a1ff0c1fda0300e33f745335bc3eddd4a60b19122c0812/osrm_bindings-26.10.0.tar.gz", hash = "sha256:2ca271af60e0628394f070e9a0f371bf18ff6c6e23769acc620d4aa7c07ed32c", size = 38285643, upload-time = "2026-10-01T09:49:23.012Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e4/97/ef7847b48ff0e62f0b0caadab3db767328f7684853010fe6e696755bc39c/osrm_bindings-26.10.0-cp312-abi3-macosx_15_0_arm64.whl", hash = "sha256:70b36c422a972225e26c38789197f5b018459ebbdfacc244dd968dee859a721b", size = 6025371, upload-time = "2026-10-01T09:49:12.194Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/95/dcff4e0e9d623b67660d705863715520830e2adc0781604c5303a4819a56/osrm_bindings-26.10.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:df2d386949756b3de034662d2abb378ff1d60ee9b0d5e33c0da4080dc29164a4", size = 21268323, upload-time = "2026-10-01T09:49:14.335Z" },
+    { url = "https://files.pythonhosted.org/packages/02/c2/8aba6802adb86b150b65a339c9ee25ae9cbacf9a472ddac66e49f0948d0e/osrm_bindings-26.10.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:840d6f82812eb9f9e17c71eb9083dfa15f3be2bfec4965c32aefa48b00d3a951", size = 20769911, upload-time = "2026-10-01T09:49:17.435Z" },
+]
+
+[[package]]
 name = "packaging"
 version = "26.4"
 source = { registry = "https://pypi.org/simple" }
@@ -3047,6 +3058,7 @@ dependencies = [
     { name = "folium" },
     { name = "geopy" },
     { name = "matplotlib" },
+    { name = "osrm-bindings" },
     { name = "pandas" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dotenv" },
@@ -3109,6 +3121,7 @@ requires-dist = [
     { name = "jupyterlab", marker = "extra == 'research'", specifier = ">=4.6.6,<5.0.0" },
     { name = "matplotlib", specifier = ">=3.11.2,<4.0.0" },
     { name = "numpy", marker = "extra == 'research'", specifier = ">=2.5.5,<3.0.0" },
+    { name = "osrm-bindings", specifier = ">=26.10.0,<27.0.0" },
     { name = "pandas", specifier = ">=3.1.1,<4.0.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9,<4.0.0" },
     { name = "python-dotenv", specifier = ">=1.2.4,<2.0.0" },

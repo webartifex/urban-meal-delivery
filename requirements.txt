@@ -788,6 +788,12 @@ numpy==2.5.5 \
     #   shapely
     #   statsmodels
     #   velofy
+osrm-bindings==26.10.0 \
+    --hash=sha256:2ca271af60e0628394f070e9a0f371bf18ff6c6e23769acc620d4aa7c07ed32c \
+    --hash=sha256:70b36c422a972225e26c38789197f5b018459ebbdfacc244dd968dee859a721b \
+    --hash=sha256:840d6f82812eb9f9e17c71eb9083dfa15f3be2bfec4965c32aefa48b00d3a951 \
+    --hash=sha256:df2d386949756b3de034662d2abb378ff1d60ee9b0d5e33c0da4080dc29164a4
+    # via velofy
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 \
     --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a
