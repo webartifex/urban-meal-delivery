@@ -46,7 +46,7 @@ class Config:
     CITIES = ("Bordeaux", "Lyon", "Paris")
 
     # Ten full weeks with a stable demand in all cities, used for the simulations
-    # => See "notebooks/09_study_period.ipynb" for the reasons
+    # => See "notebooks/13_study_period.ipynb" for the reasons
     STUDY_START = dt.date(2016, 9, 26)
     STUDY_END = dt.date(2016, 12, 4)
 

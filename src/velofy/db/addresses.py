@@ -71,6 +71,23 @@ class Address(meta.Base):
         sa.SmallInteger,
     )
 
+    # -- House --
+
+    # The house in the "Base Adresse Nationale" (= official register of addresses)
+    # => Empty if the register does not have the address
+
+    house_id: orm.Mapped[str | None] = orm.mapped_column(
+        sa.Unicode(length=50),
+    )
+
+    house_latitude: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
+    house_longitude: orm.Mapped[float | None] = orm.mapped_column(
+        psql.DOUBLE_PRECISION,
+    )
+
     # == Constraints ==
 
     __table_args__ = (
@@ -131,6 +148,30 @@ class Address(meta.Base):
             floor <= 40
             """,
             name="realistic_floor",
+        ),
+        # The data from the register are either all there or all missing
+        sa.CheckConstraint(
+            """
+            num_nulls(house_id, house_latitude, house_longitude)
+            IN (0, 3)
+            """,
+            name="house_data_are_complete",
+        ),
+        sa.CheckConstraint(
+            """
+            -90 <= house_latitude
+            AND
+            house_latitude <= 90
+            """,
+            name="house_latitude_between_90_degrees",
+        ),
+        sa.CheckConstraint(
+            """
+            -180 <= house_longitude
+            AND
+            house_longitude <= 180
+            """,
+            name="house_longitude_between_180_degrees",
         ),
         # -- Indexes --
         sa.Index(

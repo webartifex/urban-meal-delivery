@@ -48,7 +48,7 @@ def test_two_pixels_with_two_addresses(
     monkeypatch.setattr(
         gridify.decorators,
         "current_db_revision",
-        lambda: "e86290e7305e",
+        lambda: "c5d8e1f7a402",
     )
 
     result = cli.invoke(gridify.gridify)

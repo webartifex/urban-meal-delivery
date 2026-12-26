@@ -8,9 +8,9 @@ from velofy.forecasts.methods import extrapolate_season
 
 
 def predict(
+    *,
     training_ts: pd.Series,
     forecast_interval: pd.DatetimeIndex,
-    *,
     frequency: int,
 ) -> pd.DataFrame:
     """Predict with ARIMA on the seasonally adjusted `training_ts`.

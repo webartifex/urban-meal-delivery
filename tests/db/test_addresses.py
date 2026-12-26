@@ -111,6 +111,55 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="realistic_floor"):
             db_session.commit()
 
+    def test_address_without_house(self, db_session, address):
+        """An `Address` may not be in the register."""
+        address.house_id = None
+        address.house_latitude = None
+        address.house_longitude = None
+
+        db_session.add(address)
+
+        db_session.commit()
+
+    @pytest.mark.parametrize(
+        "column",
+        ["house_id", "house_latitude", "house_longitude"],
+    )
+    def test_incomplete_house_data(self, db_session, address, column):
+        """Insert an instance with invalid data."""
+        setattr(address, column, None)
+
+        db_session.add(address)
+
+        with pytest.raises(sa_exc.IntegrityError, match="house_data_are_complete"):
+            db_session.commit()
+
+    @pytest.mark.parametrize("latitude", [-91, 91])
+    def test_invalid_house_latitude(self, db_session, address, latitude):
+        """Insert an instance with invalid data."""
+        address.house_latitude = latitude
+
+        db_session.add(address)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="house_latitude_between_90_degrees",
+        ):
+            db_session.commit()
+
+    @pytest.mark.parametrize("longitude", [-181, 181])
+    def test_invalid_house_longitude(self, db_session, address, longitude):
+        """Insert an instance with invalid data."""
+        address.house_longitude = longitude
+
+        db_session.add(address)
+
+        with pytest.raises(
+            sa_exc.IntegrityError,
+            match="house_longitude_between_180_degrees",
+        ):
+            db_session.commit()
+
 
 class TestProperties:
     """Test properties in `Address`."""

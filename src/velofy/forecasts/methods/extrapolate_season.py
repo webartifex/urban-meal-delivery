@@ -5,9 +5,9 @@ from statsmodels.tsa import tsatools
 
 
 def predict(
+    *,
     training_ts: pd.Series,
     forecast_interval: pd.DatetimeIndex,
-    *,
     frequency: int,
 ) -> pd.DataFrame:
     """Extrapolate a seasonal component with a linear model.

@@ -219,6 +219,7 @@ class OrderHistory:
 
     def make_horizontal_ts(
         self,
+        *,
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
@@ -286,6 +287,7 @@ class OrderHistory:
 
     def make_vertical_ts(
         self,
+        *,
         pixel_id: int,
         predict_day: dt.date,
         train_horizon: int,
@@ -358,6 +360,7 @@ class OrderHistory:
 
     def make_realtime_ts(
         self,
+        *,
         pixel_id: int,
         predict_at: dt.datetime,
         train_horizon: int,
@@ -439,6 +442,7 @@ class OrderHistory:
     def avg_daily_demand(
         self,
         pixel_id: int,
+        *,
         predict_day: dt.date,
         train_horizon: int,
     ) -> float:
@@ -476,6 +480,7 @@ class OrderHistory:
     def choose_tactical_model(
         self,
         pixel_id: int,
+        *,
         predict_day: dt.date,
         train_horizon: int,
     ) -> models.ForecastingModelABC:
