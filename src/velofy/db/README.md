@@ -177,7 +177,7 @@ As [`AddressPixelAssociation`] holds no data on its own,
 - The platform was closed on December 25
   and had far fewer orders on December 24 and 31;
   the center of Lyon was closed in the evenings from December 8 to 10
-  (see this [notebook](../../../notebooks/09_study_period.ipynb))
+  (see this [notebook](../../../notebooks/13_study_period.ipynb))
 
 
 ```mermaid

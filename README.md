@@ -36,7 +36,7 @@ To achieve that, the cities first undergo a **gridification** step
 where each *pickup* location is assigned into a pixel on a "checker board"-like grid.
 The main part of the source code that implements that is in this [file](src/velofy/db/grids.py).
 Visualizations of the various grids can be found in the [visualizations/](notebooks/visualizations) folder
-and in this [notebook](notebooks/03_grid_visualizations.ipynb).
+and in this [notebook](notebooks/07_grid_visualizations.ipynb).
 
 Then, demand is aggregated on a per-pixel level
 and different kinds of order time series are generated.
@@ -92,7 +92,7 @@ In this study period, demand is stable in all three cities:
     It starts after the growth following the summer
     and ends before the first closed days in December.
 Also, no closed day is in the training data of the [`Forecast`]s.
-This [notebook](notebooks/09_study_period.ipynb) shows the analysis behind this choice.
+This [notebook](notebooks/13_study_period.ipynb) shows the analysis behind this choice.
 
 
 ### Shift & Capacity Planning

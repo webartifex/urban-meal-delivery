@@ -13,7 +13,7 @@ if they have the same street and house number, and
 - the same zip code, or
 - another zip code but are close to each other.
 
-"notebooks/10_primary_addresses.ipynb" explains the reasons.
+"notebooks/02_primary_addresses.ipynb" explains the reasons.
 """
 
 import collections

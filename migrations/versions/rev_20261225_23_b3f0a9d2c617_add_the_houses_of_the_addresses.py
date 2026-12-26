@@ -3,7 +3,7 @@
 The official French register of addresses, the "Base Adresse Nationale",
 has an ID and a location for each house.
 
-"notebooks/11_locations_of_the_houses.ipynb" fills in the new columns.
+"notebooks/03_locations_of_the_houses.ipynb" fills in the new columns.
 They stay empty for the addresses that are not in the register.
 """
 
