@@ -23,6 +23,15 @@ defined in the `velofy` package
 that is developed in the [src/](src) folder
 and contains all source code to drive the analyses.
 
+Many restaurants in the raw data have a wrong location,
+    most of them about 160 meters too far in the west.
+In Paris, this affects about half of all orders.
+So, the next notebooks
+    group the addresses of the [same place](notebooks/02_primary_addresses.ipynb),
+    look up their houses in the [official register](notebooks/03_locations_of_the_houses.ipynb),
+    explain the [wrong locations](notebooks/04_shifted_restaurants.ipynb), and
+    find the right ones with the GPS data of the [couriers](notebooks/05_locations_from_the_couriers.ipynb).
+
 Due to a non-disclosure agreement with the platform,
 neither the raw nor the cleaned data are published as of now.
 However, previews of the data can be seen throughout the [notebooks/](notebooks) folder.

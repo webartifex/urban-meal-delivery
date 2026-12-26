@@ -160,9 +160,15 @@ As [`AddressPixelAssociation`] holds no data on its own,
   there is a `*_corrected` column
   that tells if the data cleaning changed or removed a value
 - [`Address`]es of the same place share a `.primary_id`
-  (see the two "Deduplicate" sections in this [notebook](../../../notebooks/01_clean_data.ipynb));
-  yet, about 1% of them are more than 200 meters away from the primary one,
-  so it should only be used for maps
+  (i.e., the same street and house number, but maybe another floor or spelling;
+  see this [notebook](../../../notebooks/02_primary_addresses.ipynb))
+- About 95% of the [`Address`]es have a `.house_id`,
+  `.house_latitude`, and `.house_longitude`
+  from the official French register of addresses
+  (see this [notebook](../../../notebooks/03_locations_of_the_houses.ipynb))
+- The `.latitude` and `.longitude` of 1,057 [`Address`]es are corrected
+  because the ones in the original data are wrong
+  (see this [notebook](../../../notebooks/05_locations_from_the_couriers.ipynb))
 - About 12% of the [`Order`]s are scheduled;
   yet, if scheduled less than 30 minutes ahead, we count them as "ad-hoc"
 - Half of the ad-hoc [`Order`]s are delivered within 34 minutes
