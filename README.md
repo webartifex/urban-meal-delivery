@@ -51,7 +51,7 @@ Then, demand is aggregated on a per-pixel level
 and different kinds of order time series are generated.
 The latter are the input to different kinds of forecasting [`*Model`]s.
 They all have in common that they predict demand into the *short-term* future (e.g., one hour)
-and are thus used for tactical purposes, in particular predictive routing (cf., next section).
+and are thus used for tactical purposes, in particular predictive routing (see next section).
 The details of how this works can be found in the first academic paper
 published in the context of this research project
 and titled "*Real-time Demand Forecasting for an Urban Delivery Platform*"
@@ -81,7 +81,7 @@ When using the [`Forecast`]s, note that:
   which should be treated as `0`
 - `rtarima` uses the orders on the same day until the start of the forecast
   => A simulation must not use its forecasts for time steps in the future
-- [`Forecast`]s in the weeks after a closed day may be far off (cf., next section)
+- [`Forecast`]s in the weeks after a closed day may be far off (see next section)
 
 
 ### Predictive Routing
