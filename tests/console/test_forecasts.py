@@ -177,6 +177,57 @@ class TestTacticalHeuristic:
         assert len(rows) == 12 * n_days
         assert {row.pixel_id for row in rows} == {1}
 
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    @pytest.mark.parametrize(
+        ["from_", "to", "first", "last"],
+        [
+            (30, 32, 30, 32),
+            (30, 30, 30, 30),
+            (30, None, 30, 56),
+            (None, 30, 21, 30),
+            # The options do not make the time span longer
+            (0, 100, 21, 56),
+        ],
+    )
+    def test_choose_the_days(self, cli, load_forecasts, from_, to, first, last):
+        """Only make `Forecast`s for the given days."""
+        first_day = test_config.START.date()
+        args = ["--city", "paris", "--train-horizon", "3", "--model", "hsma"]
+        if from_ is not None:
+            args += ["--from", str(first_day + dt.timedelta(days=from_))]
+        if to is not None:
+            args += ["--to", str(first_day + dt.timedelta(days=to))]
+
+        result = cli.invoke(forecasts.tactical_heuristic, args)
+
+        assert result.exit_code == 0
+        assert [row.start_at.date() for row in load_forecasts()] == [
+            first_day + dt.timedelta(days=day)
+            for day in range(first, last + 1)
+            for _ in range(12)
+        ]
+
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    def test_no_order_on_the_chosen_days(self, cli, load_forecasts):
+        """There is nothing to predict after the last `Order`."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--from", "2020-01-01", "--model", "hsma"],
+        )
+
+        assert result.exit_code == 0
+        assert not load_forecasts()
+
+    def test_from_after_to(self, cli):
+        """The first day must not be after the last one."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--from", "2016-10-02", "--to", "2016-10-01"],
+        )
+
+        assert result.exit_code == 1
+        assert '"--from" must not be after "--to"' in result.output
+
     def test_short_training_horizon_without_a_model(self, cli):
         """The heuristic only works for 7 and 8 weeks."""
         result = cli.invoke(

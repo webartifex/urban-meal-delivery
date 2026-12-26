@@ -127,6 +127,22 @@ def find_existing(
     help="Minutes to start later",
 )
 @click.option(
+    "--from",
+    "from_day",
+    show_default="first possible day",
+    type=click.DateTime(["%Y-%m-%d"]),
+    metavar="YYYY-MM-DD",
+    help="First day to predict",
+)
+@click.option(
+    "--to",
+    "to_day",
+    show_default="last day with orders",
+    type=click.DateTime(["%Y-%m-%d"]),
+    metavar="YYYY-MM-DD",
+    help="Last day to predict",
+)
+@click.option(
     "--model",
     type=click.Choice(list(models.TACTICAL_MODELS)),
     help="Use only this model",
@@ -139,6 +155,8 @@ def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
     time_step: int,
     train_horizon: int,
     offset: int,
+    from_day: dt.datetime | None,
+    to_day: dt.datetime | None,
     model: str | None,
 ) -> None:
     """Predict demand for pixels in a city.
@@ -155,6 +173,10 @@ def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
 
     if offset >= time_step:
         msg = '"--offset" must be shorter than "--time-step"'
+        raise click.ClickException(msg)
+
+    if from_day and to_day and from_day > to_day:
+        msg = '"--from" must not be after "--to"'
         raise click.ClickException(msg)
 
     # The heuristic has no rules for shorter training horizons
@@ -201,6 +223,10 @@ def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
         first_day = order_history.first_order_at(pixel_id=pixel.id).date()
         first_day += dt.timedelta(weeks=train_horizon)
         last_day = order_history.last_order_at(pixel_id=pixel.id).date()
+
+        # The options can only make this time span shorter
+        first_day = max(first_day, (from_day or dt.datetime.min).date())
+        last_day = min(last_day, (to_day or dt.datetime.max).date())
 
         # Go over all days in chronological order
         for day in range((last_day - first_day).days + 1):
