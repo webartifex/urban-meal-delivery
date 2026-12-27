@@ -967,13 +967,20 @@ class Order(meta.Base):
 
     # == Methods ==
 
-    def draw(self, *, google_maps: bool = False) -> folium.Map:  # pragma: no cover
+    def draw(  # pragma: no cover
+        self,
+        *,
+        google_maps: bool = False,
+        show_overlaps: bool = False,
+    ) -> folium.Map:
         """Draw the path from `.pickup_address` to `.delivery_address`.
 
         Args:
             google_maps: whether to draw the path by Google Maps and not by OSRM;
                 do not use this in an automated script because a path that is not
                 in the database already triggers an API call and results in costs
+            show_overlaps: whether to draw a transparent line;
+                the more paths use the same street, the darker it gets
 
         Returns:
             `.pickup_address.map` for convenience in interactive usage
@@ -1000,7 +1007,7 @@ class Order(meta.Base):
 
         style = {
             "color": pkg_config.NEUTRAL_COLOR,
-            "opacity": 1,
+            "opacity": 0.5 if show_overlaps else 1,
             "weight": 2,
         }
 
