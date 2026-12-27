@@ -370,16 +370,21 @@ class GooglePath(meta.Base):
         if not routes:
             msg = "Google Maps found no route"
             raise RuntimeError(msg)
+
         route = routes[0]
 
         # The JSON omits fields with default values (e.g., a distance of `0`)
         self.bicycle_distance = route.get("distanceMeters", 0)
+
         # The duration is a string with seconds (e.g., "596s")
         duration = route.get("duration", "0s")
         self.bicycle_duration = round(float(duration.removesuffix("s")))
+
         points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
         self._directions = [list(point) for point in points]
+
         self._forget_waypoints()
+
         self.fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
         db.session.add(self)
