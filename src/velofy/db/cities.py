@@ -150,10 +150,26 @@ class City(meta.Base):
         The map is mutable and changed from various locations in the code base.
         Use `.clear_map()` to start over with an empty map.
         """
-        return folium.Map(
+        folium_map = folium.Map(
             location=[self.center_latitude, self.center_longitude],
             zoom_start=self.initial_zoom,
         )
+
+        # Make the boxes that open after a click smaller
+        # and remove the frame that the browser draws around a clicked path
+        style = folium.Element("""
+            <style>
+                .leaflet-container .leaflet-popup-content {
+                    margin: 4px 22px 4px 8px;
+                    font-size: 10px;
+                }
+                .leaflet-container path:focus { outline: none; }
+            </style>
+        """)
+        figure = t.cast("folium.Figure", folium_map.get_root())
+        figure.header.add_child(style)
+
+        return folium_map
 
     # == Methods ==
 
