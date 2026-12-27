@@ -1,6 +1,7 @@
 """Provide the ORM's `Order` model."""
 
 import datetime as dt
+import functools
 
 import folium
 import sqlalchemy as sa
@@ -9,6 +10,7 @@ from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy import routing
 from velofy.db import meta
 
 
@@ -954,37 +956,66 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
+    @functools.cached_property
+    def path(self) -> routing.Path:
+        """The path by OSRM from `.pickup_address` to `.delivery_address`.
+
+        Cached because the underlying addresses never change.
+        """
+        network = self.pickup_address.city.network
+        return network.path(self.pickup_address, self.delivery_address)
+
     # == Methods ==
 
-    def draw(self) -> folium.Map:  # pragma: no cover
-        """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.
+    def draw(self, *, google_maps: bool = False) -> folium.Map:  # pragma: no cover
+        """Draw the path from `.pickup_address` to `.delivery_address`.
 
-        Important: Do not put this in an automated script as a method call
-        triggers an API call to the Google Maps API and may result in costs.
+        Args:
+            google_maps: whether to draw the path by Google Maps and not by OSRM;
+                do not use this in an automated script because a path that is not
+                in the database already triggers an API call and results in costs
 
         Returns:
-            `GooglePath.map` for convenience in interactive usage
+            `.pickup_address.map` for convenience in interactive usage
         """
-        path = db.GooglePath.from_order(self)
+        if google_maps:
+            google_path = db.GooglePath.from_order(self, google_maps=True)
+            waypoints = google_path.waypoints
 
-        restaurant_tooltip = f"{self.restaurant.name} (#{self.restaurant.id})"
-        customer_tooltip = f"Customer #{self.customer.id}"
+            # A `GooglePath` is the same in both directions
+            # => It may start at the `.delivery_address`
+            if google_path.first_address is not self.pickup_address:
+                waypoints = waypoints[::-1]
 
-        # The underlying distance matrix is symmetric (i.e., a database constraint)
-        # => Check if the `.pickup_address` is the couriers' `GooglePath`'s start
-        if path.first_address is self.pickup_address:
-            reverse = False
-            start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip
         else:
-            reverse = True
-            start_tooltip, end_tooltip = customer_tooltip, restaurant_tooltip
+            waypoints = self.path.waypoints
 
-        # This triggers `GooglePath.sync_with_google_maps()` behind the scenes
-        return path.draw(
-            reverse=reverse,
-            start_tooltip=start_tooltip,
-            end_tooltip=end_tooltip,
-            start_color=pkg_config.RESTAURANT_COLOR,
-            end_color=pkg_config.CUSTOMER_COLOR,
-            path_color=pkg_config.NEUTRAL_COLOR,
+        # First, plot the `.path` so that it is below the `folium.Circle`s
+        line = folium.PolyLine(
+            locations=(
+                self.pickup_address.location.lat_lng,
+                *(point.lat_lng for point in waypoints),
+                self.delivery_address.location.lat_lng,
+            ),
+            color=pkg_config.NEUTRAL_COLOR,
+            weight=2,
         )
+        line.add_to(self.pickup_address.map)
+
+        self.pickup_address.draw(
+            radius=5,
+            color=pkg_config.RESTAURANT_COLOR,
+            fill_color=pkg_config.RESTAURANT_COLOR,
+            fill_opacity=1,
+            tooltip=f"{self.restaurant.name} (#{self.restaurant.id})",
+        )
+
+        self.delivery_address.draw(
+            radius=5,
+            color=pkg_config.CUSTOMER_COLOR,
+            fill_color=pkg_config.CUSTOMER_COLOR,
+            fill_opacity=1,
+            tooltip=f"Customer #{self.customer.id}",
+        )
+
+        return self.pickup_address.map

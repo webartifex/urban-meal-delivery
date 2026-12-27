@@ -9,6 +9,7 @@ from sqlalchemy import exc as sa_exc
 
 from tests import config as test_config
 from velofy import db
+from velofy import routing
 
 
 class TestSpecialMethods:
@@ -767,6 +768,40 @@ class TestProperties:
     The `order` fixture uses the defaults specified in `factories.OrderFactory`
     and provided by the `make_order` fixture.
     """
+
+    def test_path(self, order, monkeypatch):
+        """The path goes from the restaurant to the customer.
+
+        It is only calculated once.
+        """
+        calls = []
+
+        class FakeNetwork:
+            """Record the addresses instead of using any streets."""
+
+            def __init__(self, city_name):
+                """Accept the same argument as the real `Network`."""
+
+            def path(self, origin, destination):
+                """Return a new `Path` for each call."""
+                calls.append((origin, destination))
+                return routing.Path(
+                    distance=1000,
+                    duration=300,
+                    waypoints=[],
+                )
+
+        # The real `Network` needs a map, which the CI does not have
+        monkeypatch.setattr(routing, "Network", FakeNetwork)
+
+        first = order.path
+        second = order.path
+
+        # Without the cache, there would be two `Path`s and two calls
+        assert first is second
+
+        # The order matters because of one-way streets
+        assert calls == [(order.pickup_address, order.delivery_address)]
 
     def test_is_ad_hoc(self, order):
         """Test `Order.scheduled` property."""
