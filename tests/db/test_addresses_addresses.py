@@ -1,4 +1,4 @@
-"""Test the ORM's `Path` model."""
+"""Test the ORM's `GooglePath` model."""
 
 import datetime as dt
 import http
@@ -45,7 +45,7 @@ def another_address(make_address):
 
 @pytest.fixture
 def path(address, another_address, make_address):
-    """A `Path` from `address` to `another_address`."""
+    """A `GooglePath` from `address` to `another_address`."""
     air_distance = geo_distance.great_circle(
         address.location.lat_lng,
         another_address.location.lat_lng,
@@ -58,7 +58,7 @@ def path(address, another_address, make_address):
         for add in (make_address() for _ in range(5))
     ]
 
-    return db.Path(
+    return db.GooglePath(
         first_address=address,
         second_address=another_address,
         air_distance=round(air_distance),
@@ -70,26 +70,32 @@ def path(address, another_address, make_address):
 
 
 class TestSpecialMethods:
-    """Test special methods in `Path`."""
+    """Test special methods in `GooglePath`."""
 
     def test_create_an_address_address_association(self, path):
-        """Test instantiation of a new `Path`."""
+        """Test instantiation of a new `GooglePath`."""
         assert path is not None
 
 
 @pytest.mark.db
 @pytest.mark.no_cover
 class TestConstraints:
-    """Test the database constraints defined in `Path`."""
+    """Test the database constraints defined in `GooglePath`."""
 
     def test_insert_into_database(self, db_session, path):
         """Insert an instance into the (empty) database."""
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 0
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 0
+        )
 
         db_session.add(path)
         db_session.commit()
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
     def test_delete_a_referenced_first_address(self, db_session, path):
         """Remove a record that is referenced with a FK."""
@@ -127,7 +133,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
-        stmt = sa.insert(db.Path).values(
+        stmt = sa.insert(db.GooglePath).values(
             first_address_id=address.id,
             second_address_id=another_address.id,
             city_id=999,
@@ -147,7 +153,7 @@ class TestConstraints:
 
         # Must insert without ORM as otherwise `sqlalchemy` figures out
         # that something is wrong before any query is sent to the database
-        stmt = sa.insert(db.Path).values(
+        stmt = sa.insert(db.GooglePath).values(
             first_address_id=path.first_address.id,
             second_address_id=path.second_address.id,
             city_id=path.city_id,
@@ -162,7 +168,7 @@ class TestConstraints:
         db_session.add(path)
         db_session.commit()
 
-        another_path = db.Path(
+        another_path = db.GooglePath(
             first_address=path.second_address,
             second_address=path.first_address,
             air_distance=path.air_distance,
@@ -247,10 +253,10 @@ class TestConstraints:
 @pytest.mark.db
 @pytest.mark.usefixtures("_prepare_db")
 class TestFromAddresses:
-    """Test the alternative constructor `Path.from_addresses()`.
+    """Test the alternative constructor `GooglePath.from_addresses()`.
 
-    Includes tests for the convenience method `Path.from_order()`,
-    which redirects to `Path.from_addresses()`.
+    Includes tests for the convenience method `GooglePath.from_order()`,
+    which redirects to `GooglePath.from_addresses()`.
     """
 
     @pytest.fixture
@@ -258,7 +264,7 @@ class TestFromAddresses:
         """Put the `address` into the database.
 
         `Address`es must be in the database as otherwise the `.city_id` column
-        cannot be resolved in `Path.from_addresses()`.
+        cannot be resolved in `GooglePath.from_addresses()`.
         """
         db_session.add(address)
 
@@ -268,12 +274,18 @@ class TestFromAddresses:
         address,
         another_address,
     ):
-        """Test instantiation of a new `Path` instance."""
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 0
+        """Test instantiation of a new `GooglePath` instance."""
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 0
+        )
 
-        db.Path.from_addresses(address, another_address)
+        db.GooglePath.from_addresses(address, another_address)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
     def test_make_the_same_path_instance_twice(
         self,
@@ -281,20 +293,29 @@ class TestFromAddresses:
         address,
         another_address,
     ):
-        """Test instantiation of a new `Path` instance."""
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 0
+        """Test instantiation of a new `GooglePath` instance."""
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 0
+        )
 
-        db.Path.from_addresses(address, another_address)
+        db.GooglePath.from_addresses(address, another_address)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
-        db.Path.from_addresses(another_address, address)
+        db.GooglePath.from_addresses(another_address, address)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
     def test_structure_of_return_value(self, address, another_address):
-        """Test instantiation of a new `Path` instance."""
-        results = db.Path.from_addresses(address, another_address)
+        """Test instantiation of a new `GooglePath` instance."""
+        results = db.GooglePath.from_addresses(address, another_address)
 
         assert isinstance(results, list)
 
@@ -303,8 +324,8 @@ class TestFromAddresses:
         address,
         another_address,
     ):
-        """Test instantiation of a new `Path` instance."""
-        paths = db.Path.from_addresses(address, another_address)
+        """Test instantiation of a new `GooglePath` instance."""
+        paths = db.GooglePath.from_addresses(address, another_address)
 
         result = paths[0]
 
@@ -315,8 +336,8 @@ class TestFromAddresses:
         address,
         another_address,
     ):
-        """Test instantiation of a new `Path` instance."""
-        paths = db.Path.from_addresses(address, another_address)
+        """Test instantiation of a new `GooglePath` instance."""
+        paths = db.GooglePath.from_addresses(address, another_address)
 
         result = paths[0]
 
@@ -329,15 +350,15 @@ class TestFromAddresses:
         another_address,
         monkeypatch,
     ):
-        """Test instantiation of a new `Path` instance."""
+        """Test instantiation of a new `GooglePath` instance."""
 
         def sync(self):
             self.bicycle_distance = 1.25 * self.air_distance
             self.bicycle_duration = 300
 
-        monkeypatch.setattr(db.Path, "sync_with_google_maps", sync)
+        monkeypatch.setattr(db.GooglePath, "sync_with_google_maps", sync)
 
-        paths = db.Path.from_addresses(address, another_address, google_maps=True)
+        paths = db.GooglePath.from_addresses(address, another_address, google_maps=True)
 
         result = paths[0]
 
@@ -345,73 +366,88 @@ class TestFromAddresses:
         assert result.bicycle_duration is not None
 
     def test_one_path_for_two_addresses(self, address, another_address):
-        """Test instantiation of a new `Path` instance."""
-        result = len(db.Path.from_addresses(address, another_address))
+        """Test instantiation of a new `GooglePath` instance."""
+        result = len(db.GooglePath.from_addresses(address, another_address))
 
         assert result == 1
 
     def test_two_paths_for_three_addresses(self, make_address):
-        """Test instantiation of a new `Path` instance."""
-        result = len(db.Path.from_addresses(*[make_address() for _ in range(3)]))
+        """Test instantiation of a new `GooglePath` instance."""
+        result = len(db.GooglePath.from_addresses(*[make_address() for _ in range(3)]))
 
         assert result == 3
 
     def test_six_paths_for_four_addresses(self, make_address):
-        """Test instantiation of a new `Path` instance."""
-        result = len(db.Path.from_addresses(*[make_address() for _ in range(4)]))
+        """Test instantiation of a new `GooglePath` instance."""
+        result = len(db.GooglePath.from_addresses(*[make_address() for _ in range(4)]))
 
         assert result == 6
 
-    # Tests for the `Path.from_order()` convenience method
+    # Tests for the `GooglePath.from_order()` convenience method
 
     def test_make_path_instance_from_order(
         self,
         db_session,
         order,
     ):
-        """Test instantiation of a new `Path` instance."""
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 0
+        """Test instantiation of a new `GooglePath` instance."""
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 0
+        )
 
-        db.Path.from_order(order)
+        db.GooglePath.from_order(order)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
     def test_make_the_same_path_instance_from_order_twice(
         self,
         db_session,
         order,
     ):
-        """Test instantiation of a new `Path` instance."""
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 0
+        """Test instantiation of a new `GooglePath` instance."""
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 0
+        )
 
-        db.Path.from_order(order)
+        db.GooglePath.from_order(order)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
-        db.Path.from_order(order)
+        db.GooglePath.from_order(order)
 
-        assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Path)) == 1
+        assert (
+            db_session.scalar(sa.select(sa.func.count()).select_from(db.GooglePath))
+            == 1
+        )
 
     def test_structure_of_return_value_from_order(self, order):
-        """Test instantiation of a new `Path` instance."""
-        result = db.Path.from_order(order)
+        """Test instantiation of a new `GooglePath` instance."""
+        result = db.GooglePath.from_order(order)
 
-        assert isinstance(result, db.Path)
+        assert isinstance(result, db.GooglePath)
 
     def test_sync_instance_from_order_with_google_maps(
         self,
         order,
         monkeypatch,
     ):
-        """Test instantiation of a new `Path` instance."""
+        """Test instantiation of a new `GooglePath` instance."""
 
         def sync(self):
             self.bicycle_distance = 1.25 * self.air_distance
             self.bicycle_duration = 300
 
-        monkeypatch.setattr(db.Path, "sync_with_google_maps", sync)
+        monkeypatch.setattr(db.GooglePath, "sync_with_google_maps", sync)
 
-        result = db.Path.from_order(order, google_maps=True)
+        result = db.GooglePath.from_order(order, google_maps=True)
 
         assert result.bicycle_distance is not None
         assert result.bicycle_duration is not None
@@ -420,7 +456,7 @@ class TestFromAddresses:
 @pytest.mark.db
 @pytest.mark.usefixtures("_fake_google_api", "db_session")
 class TestSyncWithGoogleMaps:
-    """Test the `Path.sync_with_google_maps()` method."""
+    """Test the `GooglePath.sync_with_google_maps()` method."""
 
     @pytest.fixture
     def api_response(self):
@@ -453,7 +489,7 @@ class TestSyncWithGoogleMaps:
         monkeypatch.setattr(requests, "post", post)
 
     def test_sync_instances_with_google_maps(self, path):
-        """Call the method for a `Path` without Google data."""
+        """Call the method for a `GooglePath` without Google data."""
         path.bicycle_distance = None
         path.bicycle_duration = None
         path._directions = None
@@ -511,7 +547,7 @@ class TestSyncWithGoogleMaps:
             path.sync_with_google_maps()
 
     def test_repeated_sync_instances_with_google_maps(self, path, requests_sent):
-        """Call the method for a `Path` with Google data.
+        """Call the method for a `GooglePath` with Google data.
 
         That call should immediately return without changing any data.
 
@@ -532,24 +568,24 @@ class TestSyncWithGoogleMaps:
 
 
 class TestProperties:
-    """Test properties in `Path`."""
+    """Test properties in `GooglePath`."""
 
     def test_waypoints_no_directions(self, path):
-        """Test `Path.waypoints` property."""
+        """Test `GooglePath.waypoints` property."""
         path._directions = None
 
         with pytest.raises(RuntimeError, match="not set"):
             int(path.waypoints)
 
     def test_waypoints_structure(self, path):
-        """Test `Path.waypoints` property."""
+        """Test `GooglePath.waypoints` property."""
         result = path.waypoints
 
         assert isinstance(result, list)
         assert isinstance(result[0], utils.Location)
 
     def test_waypoints_content(self, path):
-        """Test `Path.waypoints` property."""
+        """Test `GooglePath.waypoints` property."""
         result = path.waypoints
 
         # There are 5 inner points, excluding start and end,
@@ -557,7 +593,7 @@ class TestProperties:
         assert len(result) == 5
 
     def test_waypoints_is_cached(self, path):
-        """Test `Path.waypoints` property."""
+        """Test `GooglePath.waypoints` property."""
         result1 = path.waypoints
         result2 = path.waypoints
 

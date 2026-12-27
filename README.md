@@ -132,8 +132,8 @@ erDiagram
     City ||--|{ Grid : ""
     City ||--o{ ReplaySimulation : ""
 
-    Address ||--o{ Path : "first"
-    Address ||--o{ Path : "second"
+    Address ||--o{ GooglePath : "first"
+    Address ||--o{ GooglePath : "second"
     Address ||--o{ Restaurant : ""
     Address ||--o{ Order : "pickup"
     Address ||--o{ Order : "delivery"

@@ -963,15 +963,15 @@ class Order(meta.Base):
         triggers an API call to the Google Maps API and may result in costs.
 
         Returns:
-            `Path.map` for convenience in interactive usage
+            `GooglePath.map` for convenience in interactive usage
         """
-        path = db.Path.from_order(self)
+        path = db.GooglePath.from_order(self)
 
         restaurant_tooltip = f"{self.restaurant.name} (#{self.restaurant.id})"
         customer_tooltip = f"Customer #{self.customer.id}"
 
         # The underlying distance matrix is symmetric (i.e., a database constraint)
-        # => Check if the `.pickup_address` is the couriers' `Path`'s start
+        # => Check if the `.pickup_address` is the couriers' `GooglePath`'s start
         if path.first_address is self.pickup_address:
             reverse = False
             start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip
@@ -979,7 +979,7 @@ class Order(meta.Base):
             reverse = True
             start_tooltip, end_tooltip = customer_tooltip, restaurant_tooltip
 
-        # This triggers `Path.sync_with_google_maps()` behind the scenes
+        # This triggers `GooglePath.sync_with_google_maps()` behind the scenes
         return path.draw(
             reverse=reverse,
             start_tooltip=start_tooltip,

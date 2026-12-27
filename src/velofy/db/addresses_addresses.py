@@ -1,4 +1,4 @@
-"""Provide the ORM's `Path` model."""
+"""Provide the ORM's `GooglePath` model."""
 
 import datetime as dt
 import functools
@@ -36,11 +36,20 @@ def _waypoint(address: db.Address) -> dict[str, t.Any]:
     return {"location": {"latLng": {"latitude": latitude, "longitude": longitude}}}
 
 
-class Path(meta.Base):
-    """Path between two `Address`es.
+class GooglePath(meta.Base):
+    """Path between two `Address`es by Google Maps.
 
     Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
+
+    There is also `routing.Path`, which OSRM calculates on the local machine:
+    It is free and fast, and even knows one-way streets.
+    We use that for the simulations and always use it "on the fly",
+    which means we do not need to store its instances in the database.
+
+    In contrast, a `GooglePath` costs an API call,
+    which is why we always cache it in the database to be able to re-use it.
+    `GooglePlath` is the reference to benchmark OSRM against.
 
     As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
@@ -168,12 +177,12 @@ class Path(meta.Base):
 
     first_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        foreign_keys="[Path.first_address_id, Path.city_id]",
+        foreign_keys="[GooglePath.first_address_id, GooglePath.city_id]",
     )
 
     second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        foreign_keys="[Path.second_address_id, Path.city_id]",
+        foreign_keys="[GooglePath.second_address_id, GooglePath.city_id]",
         # Both relationships copy `Address.city_id` into `.city_id`
         # => They always agree as both `Address`es are in the same `.city`
         overlaps="first_address",
@@ -236,7 +245,7 @@ class Path(meta.Base):
             # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
-            # If there is no `Path` in the database ...
+            # If there is no `GooglePath` in the database ...
             path = db.session.scalars(
                 sa.select(cls)
                 .where(cls.first_address == first)

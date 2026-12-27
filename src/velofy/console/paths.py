@@ -25,9 +25,9 @@ def sync_paths(*, yes: bool) -> None:
     Existing paths are kept, so an interrupted run can be continued.
     """
     paths = db.session.scalars(
-        sa.select(db.Path)
-        .where(db.Path.bicycle_distance.is_(None))
-        .order_by(db.Path.first_address_id, db.Path.second_address_id),
+        sa.select(db.GooglePath)
+        .where(db.GooglePath.bicycle_distance.is_(None))
+        .order_by(db.GooglePath.first_address_id, db.GooglePath.second_address_id),
     ).all()
     click.echo(f"{len(paths)} paths without data from Google Maps")
 
