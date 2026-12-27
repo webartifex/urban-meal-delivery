@@ -10,6 +10,7 @@ from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy import routing
 from velofy.db import meta
 from velofy.db import utils
 
@@ -133,6 +134,14 @@ class City(meta.Base):
         The city borders refer to the Google Maps viewport.
         """
         return self.northeast.northing - self.southwest.northing
+
+    @functools.cached_property
+    def network(self) -> routing.Network:
+        """The streets of the city to find paths with OSRM.
+
+        Cached because loading the streets takes time and memory.
+        """
+        return routing.Network(self.name)
 
     @functools.cached_property  # pragma: no cover
     def map(self) -> folium.Map:

@@ -4,6 +4,7 @@ import pytest
 import sqlalchemy as sa
 
 from velofy import db
+from velofy import routing
 from velofy.db import utils
 
 
@@ -38,6 +39,26 @@ class TestConstraints:
 
 class TestProperties:
     """Test properties in `City`."""
+
+    def test_network(self, city, monkeypatch):
+        """The `Network` is made with the city's name and only once."""
+        city_names = []
+
+        class FakeNetwork:
+            """Record the `city_name` instead of loading any files."""
+
+            def __init__(self, city_name):
+                city_names.append(city_name)
+
+        # The real `Network` needs a map, which the CI does not have
+        monkeypatch.setattr(routing, "Network", FakeNetwork)
+
+        first = city.network
+        second = city.network
+
+        # Without the cache, there would be two `FakeNetwork`s and two names
+        assert first is second
+        assert city_names == [city.name]
 
     def test_center(self, city, city_data):
         """Test `City.center` property."""
