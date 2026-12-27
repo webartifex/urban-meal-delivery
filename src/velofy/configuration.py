@@ -82,6 +82,7 @@ class Config:
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
     NEUTRAL_COLOR = "black"
+    HIGHLIGHT_COLOR = "#d70f64"
 
     # Implementation-specific settings
     # --------------------------------

@@ -991,14 +991,42 @@ class Order(meta.Base):
             waypoints = self.path.waypoints
 
         # First, plot the `.path` so that it is below the `folium.Circle`s
-        line = folium.PolyLine(
-            locations=(
-                self.pickup_address.location.lat_lng,
-                *(point.lat_lng for point in waypoints),
-                self.delivery_address.location.lat_lng,
-            ),
-            color=pkg_config.NEUTRAL_COLOR,
-            weight=2,
+
+        locations = (
+            self.pickup_address.location,
+            *waypoints,
+            self.delivery_address.location,
+        )
+
+        style = {
+            "color": pkg_config.NEUTRAL_COLOR,
+            "opacity": 1,
+            "weight": 2,
+        }
+
+        # In contrast to a `folium.PolyLine`, the entire path lights up
+        # when hovering over any part of it, and stays like that after a click
+        line = folium.GeoJson(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [
+                        (location.longitude, location.latitude)
+                        for location in locations
+                    ],
+                },
+                "properties": {"Order": f"#{self.id}"},
+            },
+            style_function=lambda _: style,
+            highlight_function=lambda _: {
+                "color": pkg_config.HIGHLIGHT_COLOR,
+                "opacity": 1,
+                "weight": 3,
+            },
+            tooltip=f"Order #{self.id}",
+            popup=folium.GeoJsonPopup(fields=["Order"]),
+            popup_keep_highlighted=True,
         )
         line.add_to(self.pickup_address.map)
 
