@@ -1,5 +1,6 @@
 """Provide the ORM's `GooglePath` model."""
 
+import contextlib
 import datetime as dt
 import functools
 import itertools
@@ -196,7 +197,7 @@ class GooglePath(meta.Base):
 
         The returned `Location`s all relate to `.first_address.city.southwest`.
 
-        Cached because the underlying `._directions` never change.
+        Cached until the underlying `._directions` change.
         """
         if not self._directions:
             msg = "`._directions` is not set"
@@ -296,7 +297,30 @@ class GooglePath(meta.Base):
             google_maps=google_maps,
         )[0]
 
-    def sync_with_google_maps(self) -> None:
+    def expire_cache(self) -> None:
+        """Remove the data from Google Maps.
+
+        Resets `.bicycle_distance`, `.bicycle_duration`, `._directions`,
+        and `.fetched_at`, so that the next `.sync_with_google_maps()`
+        fetches them again.
+        """
+        self.bicycle_distance = None
+        self.bicycle_duration = None
+        self._directions = None
+        self.fetched_at = None
+
+        self._forget_waypoints()
+
+        db.session.add(self)
+        db.session.commit()
+
+    def _forget_waypoints(self) -> None:
+        """Reset the `.waypoints` after a change of the `._directions`."""
+        # Without a cached value, there is nothing to delete
+        with contextlib.suppress(AttributeError):
+            del self.waypoints
+
+    def sync_with_google_maps(self, *, force: bool = False) -> None:
         """Query Google Maps for the bicycle path.
 
         Fills in `.bicycle_distance`, `.bicycle_duration`, `._directions`,
@@ -312,6 +336,10 @@ class GooglePath(meta.Base):
         See:
             https://developers.google.com/maps/documentation/routes/compute_route_directions
 
+        Args:
+            force: whether to replace data that are already stored;
+                they are kept if the request fails
+
         Raises:
             RuntimeError: if Google Maps finds no route
         """
@@ -319,7 +347,7 @@ class GooglePath(meta.Base):
         # => Save costs and keep the stored route
         # => Make no API call then
         # Note: `is not None` because a distance of `0` is valid, too
-        if self.bicycle_distance is not None:
+        if self.bicycle_distance is not None and not force:
             return
 
         response = requests.post(
@@ -351,6 +379,7 @@ class GooglePath(meta.Base):
         self.bicycle_duration = round(float(duration.removesuffix("s")))
         points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
         self._directions = [list(point) for point in points]
+        self._forget_waypoints()
         self.fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
         db.session.add(self)

@@ -566,6 +566,46 @@ class TestSyncWithGoogleMaps:
         assert path.fetched_at is old_fetched_at
         assert not requests_sent
 
+    def test_force_sync_with_google_maps(self, path, requests_sent):
+        """Replace the data that are already stored."""
+        old_fetched_at = path.fetched_at
+        assert path.waypoints
+
+        path.sync_with_google_maps(force=True)
+
+        assert len(requests_sent) == 1
+        assert path.bicycle_distance == 9_999
+        assert path._directions == [list(point) for point in POINTS]
+        assert path.fetched_at != old_fetched_at
+        assert "waypoints" not in vars(path)
+
+    def test_keep_the_data_after_a_failed_force_sync(self, path, api_response):
+        """The stored data are only replaced with new ones."""
+        old_distance = path.bicycle_distance
+        api_response.clear()
+
+        with pytest.raises(RuntimeError, match="no route"):
+            path.sync_with_google_maps(force=True)
+
+        assert path.bicycle_distance == old_distance
+
+    def test_expire_cache(self, path, requests_sent):
+        """After `.expire_cache()`, the next sync fetches the data again."""
+        assert path.waypoints
+
+        path.expire_cache()
+
+        assert path.bicycle_distance is None
+        assert path.bicycle_duration is None
+        assert path.fetched_at is None
+        with pytest.raises(RuntimeError, match="not set"):
+            len(path.waypoints)
+
+        path.sync_with_google_maps()
+
+        assert len(requests_sent) == 1
+        assert path.bicycle_distance == 9_999
+
 
 class TestProperties:
     """Test properties in `GooglePath`."""
