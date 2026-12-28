@@ -10,6 +10,7 @@ from geopy import distance as geo_distance
 from sqlalchemy import exc as sa_exc
 
 from velofy import db
+from velofy.db import addresses_addresses
 from velofy.db import utils
 
 
@@ -486,7 +487,7 @@ class TestSyncWithGoogleMaps:
             requests_sent.append(kwargs)
             return FakeResponse(api_response)
 
-        monkeypatch.setattr(requests, "post", post)
+        monkeypatch.setattr(addresses_addresses._ROUTES_API_SESSION, "post", post)
 
     def test_sync_instances_with_google_maps(self, path):
         """Call the method for a `GooglePath` without Google data."""
@@ -547,13 +548,22 @@ class TestSyncWithGoogleMaps:
         """The Routes API answers with an error."""
         path.bicycle_distance = None
         monkeypatch.setattr(
-            requests,
+            addresses_addresses._ROUTES_API_SESSION,
             "post",
             lambda _url, **_kwargs: FakeResponse({}, http.HTTPStatus.FORBIDDEN),
         )
 
         with pytest.raises(requests.HTTPError):
             path.sync_with_google_maps()
+
+    def test_retry_only_if_the_quota_is_exceeded(self):
+        """Other errors would not go away by trying again."""
+        retries = addresses_addresses._ROUTES_API_SESSION.get_adapter(
+            addresses_addresses._ROUTES_API_URL,
+        ).max_retries
+
+        assert retries.is_retry("POST", http.HTTPStatus.TOO_MANY_REQUESTS)
+        assert not retries.is_retry("POST", http.HTTPStatus.FORBIDDEN)
 
     def test_repeated_sync_instances_with_google_maps(self, path, requests_sent):
         """Call the method for a `GooglePath` with Google data.

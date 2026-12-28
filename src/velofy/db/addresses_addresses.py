@@ -8,7 +8,9 @@ import typing as t
 
 import requests
 import sqlalchemy as sa
+import urllib3
 from geopy import distance as geo_distance
+from requests import adapters
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
@@ -28,6 +30,22 @@ _ROUTES_API_FIELDS = (
 
 # Seconds to wait for a response
 _ROUTES_API_TIMEOUT = 30
+
+# If the quota per minute is exceeded, try again: at once, then after 4, 8, ... seconds
+_ROUTES_API_SESSION = requests.Session()
+_ROUTES_API_SESSION.mount(
+    _ROUTES_API_URL,
+    adapters.HTTPAdapter(
+        max_retries=urllib3.Retry(
+            total=6,
+            backoff_factor=2,
+            status_forcelist=[requests.codes.too_many_requests],
+            allowed_methods=["POST"],
+            # Return the last response => It names the exceeded quota
+            raise_on_status=False,
+        ),
+    ),
+)
 
 
 def _waypoint(address: db.Address) -> dict[str, t.Any]:
@@ -344,7 +362,7 @@ class GooglePath(meta.Base):
         if self.bicycle_distance is not None and not force:
             return
 
-        response = requests.post(
+        response = _ROUTES_API_SESSION.post(
             _ROUTES_API_URL,
             headers={
                 "X-Goog-Api-Key": pkg_config.GOOGLE_MAPS_API_KEY,
