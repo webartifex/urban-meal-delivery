@@ -972,6 +972,7 @@ class Order(meta.Base):
         *,
         google_maps: bool = False,
         show_overlaps: bool = False,
+        dotted: bool = False,
     ) -> folium.Map:
         """Draw the path from `.pickup_address` to `.delivery_address`.
 
@@ -981,6 +982,7 @@ class Order(meta.Base):
                 in the database already triggers an API call and results in costs
             show_overlaps: whether to draw a transparent line;
                 the more paths use the same street, the darker it gets
+            dotted: whether to draw a dotted line (e.g., to compare two paths)
 
         Returns:
             `.pickup_address.map` for convenience in interactive usage
@@ -1008,8 +1010,12 @@ class Order(meta.Base):
         style = {
             "color": pkg_config.NEUTRAL_COLOR,
             "opacity": 0.5 if show_overlaps else 1,
-            "weight": 2,
+            "weight": 4 if dotted else 2,
+            # Alternating lengths of lines and gaps in pixels
+            "dashArray": "1 8" if dotted else None,
         }
+
+        label = f"#{self.id} by {'Google Maps' if google_maps else 'OSRM'}"
 
         # In contrast to a `folium.PolyLine`, the entire path lights up
         # when hovering over any part of it, and stays like that after a click
@@ -1023,15 +1029,15 @@ class Order(meta.Base):
                         for location in locations
                     ],
                 },
-                "properties": {"Order": f"#{self.id}"},
+                "properties": {"Order": label},
             },
             style_function=lambda _: style,
             highlight_function=lambda _: {
                 "color": pkg_config.HIGHLIGHT_COLOR,
                 "opacity": 1,
-                "weight": 3,
+                "weight": 5 if dotted else 3,
             },
-            tooltip=f"Order #{self.id}",
+            tooltip=f"Order {label}",
             popup=folium.GeoJsonPopup(fields=["Order"]),
             popup_keep_highlighted=True,
         )
