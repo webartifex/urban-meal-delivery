@@ -514,6 +514,15 @@ class TestSyncWithGoogleMaps:
             "routes.polyline.encodedPolyline" in request["headers"]["X-Goog-FieldMask"]
         )
 
+    def test_distance_below_the_air_distance(self, path, api_response):
+        """Close addresses may be farther apart than Google's points on the road."""
+        path.bicycle_distance = None
+        api_response["routes"][0]["distanceMeters"] = path.air_distance - 1
+
+        path.sync_with_google_maps()
+
+        assert path.bicycle_distance == path.air_distance
+
     def test_zero_distance(self, path, api_response):
         """The Routes API omits fields with default values."""
         path.air_distance = 0

@@ -368,7 +368,10 @@ class GooglePath(meta.Base):
         route = routes[0]
 
         # The JSON omits fields with default values (e.g., a distance of `0`)
-        self.bicycle_distance = route.get("distanceMeters", 0)
+
+        # Google measures between points on the road and not the two addresses
+        # => For close addresses, its distance may be below the air distance
+        self.bicycle_distance = max(route.get("distanceMeters", 0), self.air_distance)
 
         # The duration is a string with seconds (e.g., "596s")
         duration = route.get("duration", "0s")
