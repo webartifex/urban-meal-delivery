@@ -765,6 +765,7 @@ def initialize_project(session: nox.Session) -> None:
     - Install the `pre-commit` hooks
     - Configure `git blame`
     - Check out the papers (i.e., the `git` submodules)
+    - Trust the notebooks
     """
     # Without a ".python-version" file, `uv` picks the newest installed Python
     session.run("uv", "python", "pin", MAIN_PYTHON)
@@ -783,6 +784,15 @@ def initialize_project(session: nox.Session) -> None:
 
     # A clone without "--recurse-submodules" lacks the papers
     session.run("git", "submodule", "update", "--init", external=True)
+
+    # Jupyter only renders the HTML and JavaScript outputs of trusted notebooks
+    session.run(
+        "uv",
+        "run",
+        "jupyter",
+        "trust",
+        *sorted(pathlib.Path("notebooks").glob("*.ipynb")),
+    )
 
 
 @nox.session(name="clean-cwd", python=MAIN_PYTHON, venv_backend="none")
