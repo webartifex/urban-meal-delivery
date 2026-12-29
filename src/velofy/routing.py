@@ -9,8 +9,8 @@ Example:
     >>> notre_dame = db.Address(latitude=48.8530, longitude=2.3499)
     >>> eiffel_tower = db.Address(latitude=48.8584, longitude=2.2945)
     >>> network = Network("Paris")
-    >>> network.path(notre_dame, eiffel_tower)
-    <Path: 5072 meters in 1373 seconds>
+    >>> network.path(notre_dame, eiffel_tower)  # The numbers depend on the map
+    <Path: ... meters in ... seconds>
 
 See:
     https://project-osrm.org/
