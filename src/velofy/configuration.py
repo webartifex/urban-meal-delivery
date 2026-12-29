@@ -102,8 +102,6 @@ class Config:
     ALEMBIC_TABLE = "alembic_version"
     ALEMBIC_TABLE_SCHEMA = "public"
 
-    R_LIBS_PATH = os.getenv("R_LIBS", "")
-
     def __repr__(self) -> str:
         return "<configuration>"
 
@@ -158,14 +156,6 @@ def make_config(env: str = "production") -> Config:
     if not config.DATABASE_URI and not os.getenv("TESTING"):
         warnings.warn(
             'bad configuration: no "DATABASE_URI" set in the environment',
-            stacklevel=2,
-        )
-
-    # The R packages live in a project-local folder for isolation and reproducibility
-    # => Its path must be set in the environment
-    if not config.R_LIBS_PATH and not os.getenv("TESTING"):
-        warnings.warn(
-            'bad configuration: no "R_LIBS" set in the environment',
             stacklevel=2,
         )
 

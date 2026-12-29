@@ -14,9 +14,8 @@ defaults:
 
 env:
 
-  # Same variables as in `.env` on `nehemiah`, the main development machine
+  # Same variable as in `.env` on `nehemiah`, the main development machine
   DATABASE_URI: postgresql://user:password@postgres:5432/db
-  R_LIBS: /usr/lib/R/site-library
 
   # Settings for `git`
   GIT_CONFIG_COUNT: "1"

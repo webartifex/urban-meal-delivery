@@ -12,8 +12,7 @@ def test_r_packages_installed():
     Doing this raises a `PackageNotInstalledError` if the
     mentioned R packages are not importable.
 
-    They must be installed externally. That happens either
-    in the "notebooks/00_r_dependencies.ipynb" notebook or
-    in the Forgejo Actions CI.
+    They come from the system (e.g., via `apt` in the Forgejo Actions CI)
+    or are installed into the project's ".cache/r_libs" folder on first use.
     """
     init_r.load_r_packages()
