@@ -110,6 +110,9 @@ This [notebook](notebooks/13_study_period.ipynb) shows the analysis behind this 
 
 ### Shift & Capacity Planning
 
+This stage is future work:
+The demand forecasts are to be used to plan the couriers' shifts a week ahead.
+
 
 ## Database
 
