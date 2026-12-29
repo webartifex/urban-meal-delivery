@@ -214,7 +214,7 @@ class TestConstraints:
             db_session.commit()
 
     def test_scheduled_order_not_too_early(self, db_session, make_replay_order):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
         11.45 is the only time outside noon to 11 pm when a scheduled order is allowed.
         """
@@ -387,9 +387,9 @@ class TestConstraints:
         ],
     )
     def test_simulated_cancellation(self, db_session, replayed_order, column):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
-        Cancelled orders may have missing timestamps
+        Cancelled orders may have missing timestamps.
         """
         replayed_order.cancelled_at = replayed_order.pickup_at
 

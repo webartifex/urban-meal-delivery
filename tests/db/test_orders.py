@@ -201,7 +201,7 @@ class TestConstraints:
             db_session.commit()
 
     def test_scheduled_order_not_too_early(self, db_session, make_order):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
         11.45 is the only time outside noon to 11 pm when a scheduled order is allowed.
         """
