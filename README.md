@@ -2,7 +2,7 @@
 
 This repository holds code
 analyzing the data of an undisclosed urban meal delivery platform
-operating in France from January 2016 to January 2017.
+operating in France for almost one year.
 The goal is to
 optimize the platform's delivery process involving independent couriers.
 
