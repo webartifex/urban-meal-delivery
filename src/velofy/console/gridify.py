@@ -16,6 +16,8 @@ def gridify() -> None:
 
     The pixels have side lengths of 707, 1000, and 1414 meters.
     Pixels without a pickup address are left out.
+
+    Existing grids are kept, so the command can be run again.
     """
     cities = db.session.scalars(sa.select(db.City)).all()
     click.echo(f"{len(cities)} cities retrieved from the database")
@@ -24,8 +26,17 @@ def gridify() -> None:
         click.echo(f"\nCreating grids for {city.name}")
 
         grids = []
+        existing = {grid.side_length: grid for grid in city.grids}
 
         for side_length in pkg_config.GRID_SIDE_LENGTHS:
+            # A grid in the database is never created again or changed
+            if side_length in existing:
+                click.echo(
+                    f"Grid with a side length of {side_length} meters exists already",
+                )
+                grids.append(existing[side_length])
+                continue
+
             click.echo(f"Creating grid with a side length of {side_length} meters")
 
             grid = db.Grid.gridify(city=city, side_length=side_length)
