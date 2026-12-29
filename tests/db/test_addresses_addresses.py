@@ -372,7 +372,7 @@ class TestFromAddresses:
 
         assert result == 1
 
-    def test_two_paths_for_three_addresses(self, make_address):
+    def test_three_paths_for_three_addresses(self, make_address):
         """Test instantiation of a new `GooglePath` instance."""
         result = len(db.GooglePath.from_addresses(*[make_address() for _ in range(3)]))
 
