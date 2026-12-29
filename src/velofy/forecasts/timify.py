@@ -81,7 +81,7 @@ class OrderHistory:
 
         return self._data
 
-    def aggregate_orders(self) -> pd.DataFrame:  # pragma: no cover
+    def aggregate_orders(self) -> pd.DataFrame:
         """Generate and load all order totals from the database."""
         placed_at = db.Order.placed_at
 

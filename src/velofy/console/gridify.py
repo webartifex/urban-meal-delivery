@@ -11,7 +11,7 @@ from velofy.console import decorators
 @click.command()
 @decorators.help_option
 @decorators.db_revision("c5d8e1f7a402")
-def gridify() -> None:  # pragma: no cover  note:b1f68d24
+def gridify() -> None:
     """Create pixel grids for the cities.
 
     The pixels have side lengths of 707, 1000, and 1414 meters.
