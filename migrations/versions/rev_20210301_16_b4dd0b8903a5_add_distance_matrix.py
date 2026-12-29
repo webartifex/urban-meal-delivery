@@ -55,11 +55,6 @@ def upgrade():
             onupdate="RESTRICT",
             ondelete="RESTRICT",
         ),
-        sa.UniqueConstraint(
-            "first_address_id",
-            "second_address_id",
-            name=op.f("uq_addresses_addresses_on_first_address_id_second_address_id"),
-        ),
         sa.CheckConstraint(
             "first_address_id < second_address_id",
             name=op.f("ck_addresses_addresses_on_distances_are_symmetric_for_bicycles"),
