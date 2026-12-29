@@ -1,4 +1,4 @@
-"""Factory to create `Customers` instances."""
+"""Factory to create `Customer` instances."""
 
 import factory
 from factory import alchemy

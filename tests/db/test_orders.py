@@ -766,7 +766,7 @@ class TestConstraints:
 class TestProperties:
     """Test properties in `Order`.
 
-    The `order` fixture uses the defaults specified in `factories.OrderFactory`
+    The `order` fixture uses the defaults specified in `factories.AdHocOrderFactory`
     and provided by the `make_order` fixture.
     """
 
@@ -851,7 +851,7 @@ class TestProperties:
 
     def test_is_not_corrected(self, order):
         """Test `Order.corrected` property."""
-        # By default, the `OrderFactory` sets all `.*_corrected` attributes to `False`
+        # The `AdHocOrderFactory` sets all `.*_corrected` attributes to `False`
         result = order.corrected
 
         assert result is False
@@ -1145,7 +1145,7 @@ class TestProperties:
 
     def test_ad_hoc_order_cannot_be_early(self, order):
         """Test `Order.delivery_early` property."""
-        # By default, the `OrderFactory` creates ad-hoc orders
+        # The `order` fixture is an ad-hoc order
         with pytest.raises(AttributeError, match="scheduled"):
             int(order.delivery_early)
 
@@ -1187,7 +1187,7 @@ class TestProperties:
 
     def test_ad_hoc_order_cannot_be_late(self, order):
         """Test `Order.delivery_late` property."""
-        # By default, the `OrderFactory` creates ad-hoc orders
+        # The `order` fixture is an ad-hoc order
         with pytest.raises(AttributeError, match="scheduled"):
             int(order.delivery_late)
 
