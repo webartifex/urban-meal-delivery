@@ -380,7 +380,7 @@ class TestConstraints:
             "restaurant_confirmed_at",
             "restaurant_ready_at",
             "dispatch_at",
-            "courier_id",
+            "courier",  # not `.courier_id`
             "courier_notified_at",
             "courier_accepted_at",
             "reached_pickup_at",
@@ -402,6 +402,9 @@ class TestConstraints:
 
         db_session.add(replayed_order)
         db_session.commit()
+
+        # The value is really missing in the database
+        assert getattr(replayed_order, column) is None
 
     @pytest.mark.parametrize(
         "column",
