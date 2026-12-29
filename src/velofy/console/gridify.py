@@ -10,7 +10,6 @@ from velofy.console import decorators
 
 @click.command()
 @decorators.help_option
-@decorators.db_revision("c5d8e1f7a402")
 def gridify() -> None:
     """Create pixel grids for the cities.
 

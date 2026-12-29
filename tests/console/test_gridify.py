@@ -44,13 +44,6 @@ def test_two_pixels_with_two_addresses(
     # Hack the configuration regarding the grids to be created
     monkeypatch.setattr(velofy.config, "GRID_SIDE_LENGTHS", (side_length,))
 
-    # The `gridify` stage is locked to the revision it was carried out at
-    monkeypatch.setattr(
-        gridify.decorators,
-        "current_db_revision",
-        lambda: "c5d8e1f7a402",
-    )
-
     result = cli.invoke(gridify.gridify)
 
     assert result.exit_code == 0
@@ -66,13 +59,6 @@ def test_existing_grids_are_kept(cli, db_session, monkeypatch, city):
     db_session.commit()
 
     monkeypatch.setattr(velofy.config, "GRID_SIDE_LENGTHS", (1000,))
-
-    # The `gridify` stage is locked to the revision it was carried out at
-    monkeypatch.setattr(
-        gridify.decorators,
-        "current_db_revision",
-        lambda: "c5d8e1f7a402",
-    )
 
     first = cli.invoke(gridify.gridify)
     second = cli.invoke(gridify.gridify)
