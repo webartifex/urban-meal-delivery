@@ -1,4 +1,4 @@
-"""Factory to create `Order` and `ReplayedOrder` instances."""
+"""Factory to create `ReplayedOrder` instances."""
 
 import datetime as dt
 
