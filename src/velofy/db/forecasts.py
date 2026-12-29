@@ -150,7 +150,7 @@ class Forecast(meta.Base):
         ),
         sa.CheckConstraint(
             "0 < train_horizon",
-            name="training_horizon_must_be_positive",
+            name="train_horizon_must_be_positive",
         ),
         sa.CheckConstraint(
             "0 <= actual",

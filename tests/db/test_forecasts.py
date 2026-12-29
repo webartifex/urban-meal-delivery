@@ -163,7 +163,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="training_horizon_must_be_positive",
+            match="train_horizon_must_be_positive",
         ):
             db_session.commit()
 
