@@ -46,9 +46,10 @@ The test suite uses three more:
 Settings
 --------
 
-.. These settings come from the environment and may contain passwords
+.. These settings come from the environment
+.. => Their values may contain passwords or differ with every build
 .. automodule:: velofy.configuration
-   :exclude-members: DATABASE_URI, GOOGLE_MAPS_API_KEY
+   :exclude-members: CLEAN_SCHEMA, DATABASE_URI, GOOGLE_MAPS_API_KEY, OSRM_PATH
 
 
 R Packages
