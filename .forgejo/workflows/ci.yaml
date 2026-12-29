@@ -109,7 +109,7 @@ jobs:
     runs-on: debian-13
 
     # Stop hanging jobs (e.g., a stuck download of `uv`)
-    timeout-minutes: 1
+    timeout-minutes: 5
 
     # The "tests" job runs one parallel job per session listed here
     outputs:
