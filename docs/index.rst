@@ -23,10 +23,42 @@ All other Python software, including `Python`_ itself, is automatically installe
 
 In addition, the following must be set up outside of `uv`_:
 
-- `R`_ (its "forecast" and "zoo" packages are installed on first use
-  into the project's ".cache/r_libs" folder, unless the system provides them)
+- `R`_ with its header files (see below)
 - a `PostgreSQL`_ server with the ``createdb`` and ``dropdb`` command line tools
 - the ``DATABASE_URI`` environment variable
+
+
+R
+~
+
+Some forecasting methods are the original functions from R's "forecast" package,
+as cited in the research papers.
+Python calls them via `rpy2`_, which starts R inside the Python process.
+
+`rpy2`_ is compiled against R when `uv`_ installs it.
+So, R must be installed first, for example, on Debian:
+
+.. code-block:: console
+
+   $ sudo apt install r-base r-base-dev libcurl4-openssl-dev libxml2-dev patchelf
+
+The R packages "forecast" and "zoo" need no manual setup.
+R only looks for them in two places:
+
+- the project's ".cache/r_libs" folder
+- the system-level libraries
+
+If they are missing in both, they are compiled from `CRAN`_
+into the ".cache/r_libs" folder the first time they are needed.
+This takes several minutes and happens only once,
+unless the ".cache/" folder is deleted.
+The personal R library in the home folder is never used.
+
+To skip the compiling, install them system-wide, as the CI server does:
+
+.. code-block:: console
+
+   $ sudo apt install r-cran-forecast r-cran-zoo
 
 
 Installation
@@ -92,6 +124,7 @@ You can use them to choose among the different tasks you want to achieve.
    and not before committing or on the CI server.
 
 
+.. _cran: https://cran.r-project.org/
 .. _git: https://git-scm.com/
 .. _nox: https://nox.thea.codes/en/stable/
 .. _pip: https://pip.pypa.io/en/stable/
@@ -100,5 +133,6 @@ You can use them to choose among the different tasks you want to achieve.
 .. _python: https://docs.python.org/3/
 .. _r: https://www.r-project.org/
 .. _repository: https://code.webartifex.de/alexander/velofy
+.. _rpy2: https://rpy2.github.io/
 .. _uv: https://docs.astral.sh/uv/
 .. _virtual environment: https://docs.python.org/3/tutorial/venv.html

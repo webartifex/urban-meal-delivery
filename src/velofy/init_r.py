@@ -75,11 +75,11 @@ def load_r_packages() -> None:
         _install_r_packages(missing)  # pragma: no cover
 
     # The original error does not say how to install the packages
-    # => Point to the notebook with instructions
+    # => Point to the documentation
     try:
         for name in R_PACKAGES:
             r_packages.importr(name)
 
     except r_packages.PackageNotInstalledError:  # pragma: no cover
-        msg = 'see the "notebooks/00_r_dependencies.ipynb" notebook'
+        msg = 'see the "Prerequisites" in the documentation (docs/index.rst)'
         raise r_packages.PackageNotInstalledError(msg) from None
