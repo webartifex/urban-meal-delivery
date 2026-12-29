@@ -31,7 +31,7 @@ VERTICAL_FREQUENCY_LONG = 7 * 12
 VERTICAL_FREQUENCY_SHORT = 7 * 24
 
 # Default training horizons, for example, for
-# `OrderHistory.make_horizontal_time_series()`
+# `OrderHistory.make_horizontal_ts()`
 LONG_TRAIN_HORIZON = 8
 SHORT_TRAIN_HORIZON = 2
 TRAIN_HORIZONS = (SHORT_TRAIN_HORIZON, LONG_TRAIN_HORIZON)
