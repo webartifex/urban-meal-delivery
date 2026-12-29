@@ -128,7 +128,7 @@ jobs:
       - name: List the test sessions in noxfile.py
         id: list
         run: |
-          sessions=$(uvx --with packaging nox -s ci-test-matrix)
+          sessions=$(uvx --with packaging --with platformdirs nox -s ci-test-matrix)
           echo "sessions=$sessions" >> "$FORGEJO_OUTPUT"
 
 

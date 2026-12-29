@@ -82,6 +82,7 @@ repository = "https://code.webartifex.de/alexander/velofy"
 dev = [
     # Task Runners
     "nox (>=2026.10.20)",
+    "platformdirs (>=4.16.0,<5.0.0)",  # Used in the noxfile
     "pre-commit (>=4.7.0,<5.0.0)",
 
     # Code Analyzers

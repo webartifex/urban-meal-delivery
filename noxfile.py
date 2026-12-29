@@ -49,6 +49,7 @@ import typing as t
 import urllib.parse
 
 import nox
+import platformdirs
 from packaging import specifiers as pkg_specifiers
 from packaging import version as pkg_version
 
@@ -766,6 +767,7 @@ def initialize_project(session: nox.Session) -> None:
     - Configure `git blame`
     - Check out the papers (i.e., the `git` submodules)
     - Trust the notebooks
+    - Repair the permissions of the cache `nox` uses to find Pythons
     """
     # Without a ".python-version" file, `uv` picks the newest installed Python
     session.run("uv", "python", "pin", MAIN_PYTHON)
@@ -793,6 +795,16 @@ def initialize_project(session: nox.Session) -> None:
         "trust",
         *sorted(pathlib.Path("notebooks").glob("*.ipynb")),
     )
+
+    # `python-discovery` (used by `nox`) only caches in folders
+    # that neither the group nor others can write to
+    # => Repair folders created with a `umask` like 0002
+    if os.name == "posix":
+        cache = pathlib.Path(platformdirs.user_cache_dir("nox")) / "python-discovery"
+        if cache.is_dir():
+            for path in (cache, *cache.rglob("*")):
+                if not path.is_symlink():
+                    path.chmod(path.stat().st_mode & ~0o022)
 
 
 @nox.session(name="clean-cwd", python=MAIN_PYTHON, venv_backend="none")
