@@ -1079,6 +1079,10 @@ def run_pytest(
         *extra_dependencies,
     )
 
+    # As `pytest-env` does for `pytest`,
+    # keep `velofy` from loading the production configuration
+    session.env["TESTING"] = "true"
+
     # Install missing R packages before the tests
     # => Compiling them would exceed the tests' timeout
     session.run(
