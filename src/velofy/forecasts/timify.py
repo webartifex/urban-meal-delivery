@@ -168,13 +168,13 @@ class OrderHistory:
             "start_at"s with at least one order
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         start_ats = pd.DatetimeIndex(intra_pixel[intra_pixel["n_orders"] > 0].index)
@@ -197,7 +197,7 @@ class OrderHistory:
             minimum "start_at" from when orders take place
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         return self._start_ats_with_orders(pixel_id).min().to_pydatetime()
@@ -212,7 +212,7 @@ class OrderHistory:
             maximum "start_at" from when orders take place
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         return self._start_ats_with_orders(pixel_id).max().to_pydatetime()
@@ -245,14 +245,14 @@ class OrderHistory:
                 (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_at` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
@@ -312,14 +312,14 @@ class OrderHistory:
             training time series, frequency, actual order counts on `predict_day`
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_day` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_day >= pkg_config.CUTOFF_DAY.date():  # pragma: no cover
@@ -386,14 +386,14 @@ class OrderHistory:
                 (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_at` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
