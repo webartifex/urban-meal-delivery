@@ -97,9 +97,6 @@ class Config:
     # speaks of a pixel with "no demand"
     NO_DEMAND_LIMIT = 2.5
 
-    # The demand forecasting methods used in the simulations
-    FORECASTING_METHODS = ("hets", "rtarima")
-
     # Colors for the visualizations in `folium`
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
