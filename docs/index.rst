@@ -75,7 +75,10 @@ which we also refer to as the **local** or the **develop** environment here.
 
 .. code-block:: console
 
-   $ uv sync
+   $ uv sync --all-extras --locked
+
+``--all-extras`` adds what the notebooks with the analyses need,
+and ``--locked`` installs the versions pinned in the "uv.lock" file.
 
 
 First Steps

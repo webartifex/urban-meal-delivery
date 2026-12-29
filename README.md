@@ -223,13 +223,14 @@ with [uv](https://docs.astral.sh/uv/):
 
 and
 
-`uv sync --extra research`
+`uv sync --all-extras --locked`
 
-The `--extra` option is necessary as the non-develop dependencies
+The `--all-extras` option is necessary as the non-develop dependencies
 are structured in the [pyproject.toml](pyproject.toml) file
 into dependencies related to only the `velofy` source code package
 and dependencies used to run the [Jupyter](https://jupyter.org/) environment
 with the analyses.
+The `--locked` option installs the versions pinned in the [uv.lock](uv.lock) file.
 
 Contributions are welcome.
 Use the [issues](https://code.webartifex.de/alexander/velofy/issues) tab.
