@@ -88,7 +88,7 @@ class TestConstraints:
             db_session.execute(stmt)
 
     def test_change_a_referenced_pickup_address(self, db_session, order, make_address):
-        """Remove a record that is referenced with a FK.
+        """Change a record that is referenced with a FK.
 
         Each `Restaurant` may only have one `Address` in the dataset.
         """
