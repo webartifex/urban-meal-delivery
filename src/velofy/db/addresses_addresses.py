@@ -186,7 +186,7 @@ class GooglePath(meta.Base):
             name="google_data_are_complete",
         ),
         sa.CheckConstraint(
-            "json_array_length(directions) >= 2",
+            "2 <= json_array_length(directions)",
             name="directions_have_a_start_and_an_end",
         ),
     )
