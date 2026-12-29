@@ -3,6 +3,7 @@
 import datetime as dt
 
 import pytest
+import requests
 
 from velofy import db
 from velofy.console import paths
@@ -10,7 +11,7 @@ from velofy.console import paths
 
 @pytest.fixture
 def make_path(db_session, make_address):
-    """Factory to create a `Path` without data from Google Maps."""
+    """Factory to create a `GooglePath` without data from Google Maps."""
 
     def func():
         first, second = make_address(), make_address()
@@ -18,7 +19,9 @@ def make_path(db_session, make_address):
         db_session.commit()
         first, second = sorted((first, second), key=lambda address: address.id)
 
-        path = db.Path(first_address=first, second_address=second, air_distance=100)
+        path = db.GooglePath(
+            first_address=first, second_address=second, air_distance=100
+        )
         db_session.add(path)
         db_session.commit()
 
@@ -29,13 +32,13 @@ def make_path(db_session, make_address):
 
 @pytest.fixture
 def synced(monkeypatch):
-    """Patch out `Path.sync_with_google_maps()` and record the synced `Path`s."""
+    """Patch out `GooglePath.sync_with_google_maps()` and record the calls."""
     calls = []
 
     def sync(self):
         calls.append(self)
 
-    monkeypatch.setattr(db.Path, "sync_with_google_maps", sync)
+    monkeypatch.setattr(db.GooglePath, "sync_with_google_maps", sync)
 
     return calls
 
@@ -46,7 +49,7 @@ class TestSyncPaths:
     """Test the `sync-paths` command."""
 
     def test_nothing_to_fetch(self, cli, synced):
-        """Without `Path`s, there is no prompt and no call."""
+        """Without `GooglePath`s, there is no prompt and no call."""
         result = cli.invoke(paths.sync_paths)
 
         assert result.exit_code == 0
@@ -54,7 +57,7 @@ class TestSyncPaths:
         assert not synced
 
     def test_fetch_only_paths_without_data(self, cli, make_path, synced):
-        """`Path`s with data from Google Maps are skipped."""
+        """`GooglePath`s with data from Google Maps are skipped."""
         path = make_path()
         another_path = make_path()
         another_path.bicycle_distance = 150
@@ -84,10 +87,32 @@ class TestSyncPaths:
             msg = "Google Maps found no route"
             raise RuntimeError(msg)
 
-        monkeypatch.setattr(db.Path, "sync_with_google_maps", sync)
+        monkeypatch.setattr(db.GooglePath, "sync_with_google_maps", sync)
 
         result = cli.invoke(paths.sync_paths, ["--yes"])
 
         assert result.exit_code == 1
         assert "no route" in result.output
         assert "1 paths failed" in result.output
+
+    def test_stop_when_the_quota_is_exceeded(self, cli, make_path, monkeypatch):
+        """All further calls would fail as well, so there are none."""
+        make_path()
+        make_path()
+        calls = []
+
+        def sync(self):
+            calls.append(self)
+            response = requests.Response()
+            response.status_code = requests.codes.too_many_requests
+            response._content = b"Quota exceeded"
+            raise requests.HTTPError(response=response)
+
+        monkeypatch.setattr(db.GooglePath, "sync_with_google_maps", sync)
+
+        result = cli.invoke(paths.sync_paths, ["--yes"])
+
+        assert result.exit_code == 1
+        assert "Quota exceeded" in result.output
+        assert "Fetched 0 paths" in result.output
+        assert len(calls) == 1

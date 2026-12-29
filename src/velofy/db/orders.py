@@ -1,6 +1,7 @@
 """Provide the ORM's `Order` model."""
 
 import datetime as dt
+import functools
 
 import folium
 import sqlalchemy as sa
@@ -9,6 +10,7 @@ from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy import routing
 from velofy.db import meta
 
 
@@ -954,37 +956,107 @@ class Order(meta.Base):
             raise RuntimeError(msg)
         return self.delivery_at - self.placed_at
 
+    @functools.cached_property
+    def path(self) -> routing.Path:
+        """The path by OSRM from `.pickup_address` to `.delivery_address`.
+
+        Cached because the underlying addresses never change.
+        """
+        network = self.pickup_address.city.network
+        return network.path(self.pickup_address, self.delivery_address)
+
     # == Methods ==
 
-    def draw(self) -> folium.Map:  # pragma: no cover
-        """Draw the `.waypoints` from `.pickup_address` to `.delivery_address`.
+    def draw(  # pragma: no cover
+        self,
+        *,
+        google_maps: bool = False,
+        show_overlaps: bool = False,
+        dotted: bool = False,
+    ) -> folium.Map:
+        """Draw the path from `.pickup_address` to `.delivery_address`.
 
-        Important: Do not put this in an automated script as a method call
-        triggers an API call to the Google Maps API and may result in costs.
+        Args:
+            google_maps: whether to draw the path by Google Maps and not by OSRM;
+                do not use this in an automated script because a path that is not
+                in the database already triggers an API call and results in costs
+            show_overlaps: whether to draw a transparent line;
+                the more paths use the same street, the darker it gets
+            dotted: whether to draw a dotted line (e.g., to compare two paths)
 
         Returns:
-            `Path.map` for convenience in interactive usage
+            `.pickup_address.map` for convenience in interactive usage
         """
-        path = db.Path.from_order(self)
+        if google_maps:
+            google_path = db.GooglePath.from_order(self, google_maps=True)
+            waypoints = google_path.waypoints
 
-        restaurant_tooltip = f"{self.restaurant.name} (#{self.restaurant.id})"
-        customer_tooltip = f"Customer #{self.customer.id}"
+            # A `GooglePath` is the same in both directions
+            # => It may start at the `.delivery_address`
+            if google_path.first_address is not self.pickup_address:
+                waypoints = waypoints[::-1]
 
-        # The underlying distance matrix is symmetric (i.e., a database constraint)
-        # => Check if the `.pickup_address` is the couriers' `Path`'s start
-        if path.first_address is self.pickup_address:
-            reverse = False
-            start_tooltip, end_tooltip = restaurant_tooltip, customer_tooltip
         else:
-            reverse = True
-            start_tooltip, end_tooltip = customer_tooltip, restaurant_tooltip
+            waypoints = self.path.waypoints
 
-        # This triggers `Path.sync_with_google_maps()` behind the scenes
-        return path.draw(
-            reverse=reverse,
-            start_tooltip=start_tooltip,
-            end_tooltip=end_tooltip,
-            start_color=pkg_config.RESTAURANT_COLOR,
-            end_color=pkg_config.CUSTOMER_COLOR,
-            path_color=pkg_config.NEUTRAL_COLOR,
+        # First, plot the `.path` so that it is below the `folium.Circle`s
+
+        locations = (
+            self.pickup_address.location,
+            *waypoints,
+            self.delivery_address.location,
         )
+
+        style = {
+            "color": pkg_config.NEUTRAL_COLOR,
+            "opacity": 0.5 if show_overlaps else 1,
+            "weight": 4 if dotted else 2,
+            # Alternating lengths of lines and gaps in pixels
+            "dashArray": "1 8" if dotted else None,
+        }
+
+        label = f"#{self.id} by {'Google Maps' if google_maps else 'OSRM'}"
+
+        # In contrast to a `folium.PolyLine`, the entire path lights up
+        # when hovering over any part of it, and stays like that after a click
+        line = folium.GeoJson(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [
+                        (location.longitude, location.latitude)
+                        for location in locations
+                    ],
+                },
+                "properties": {"Order": label},
+            },
+            style_function=lambda _: style,
+            highlight_function=lambda _: {
+                "color": pkg_config.HIGHLIGHT_COLOR,
+                "opacity": 1,
+                "weight": 5 if dotted else 3,
+            },
+            tooltip=f"Order {label}",
+            popup=folium.GeoJsonPopup(fields=["Order"]),
+            popup_keep_highlighted=True,
+        )
+        line.add_to(self.pickup_address.map)
+
+        self.pickup_address.draw(
+            radius=5,
+            color=pkg_config.RESTAURANT_COLOR,
+            fill_color=pkg_config.RESTAURANT_COLOR,
+            fill_opacity=1,
+            tooltip=f"{self.restaurant.name} (#{self.restaurant.id})",
+        )
+
+        self.delivery_address.draw(
+            radius=5,
+            color=pkg_config.CUSTOMER_COLOR,
+            fill_color=pkg_config.CUSTOMER_COLOR,
+            fill_opacity=1,
+            tooltip=f"Customer #{self.customer.id}",
+        )
+
+        return self.pickup_address.map

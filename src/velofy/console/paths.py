@@ -25,9 +25,9 @@ def sync_paths(*, yes: bool) -> None:
     Existing paths are kept, so an interrupted run can be continued.
     """
     paths = db.session.scalars(
-        sa.select(db.Path)
-        .where(db.Path.bicycle_distance.is_(None))
-        .order_by(db.Path.first_address_id, db.Path.second_address_id),
+        sa.select(db.GooglePath)
+        .where(db.GooglePath.bicycle_distance.is_(None))
+        .order_by(db.GooglePath.first_address_id, db.GooglePath.second_address_id),
     ).all()
     click.echo(f"{len(paths)} paths without data from Google Maps")
 
@@ -38,6 +38,7 @@ def sync_paths(*, yes: bool) -> None:
         click.confirm(f"Make {len(paths)} calls to the Routes API?", abort=True)
 
     failures = []
+    n_fetched = 0
 
     for path in paths:
         # A rollback expires the `path` => Keep its ids for the report
@@ -50,7 +51,18 @@ def sync_paths(*, yes: bool) -> None:
             db.session.rollback()
             failures.append((ids, exc))
 
-    click.echo(f"=> Fetched {len(paths) - len(failures)} paths")
+            # The quota is exceeded => All further calls would fail as well
+            if (
+                isinstance(exc, requests.HTTPError)
+                and exc.response.status_code == requests.codes.too_many_requests
+            ):
+                # Google's response names the exceeded quota
+                click.echo(exc.response.text, err=True)
+                break
+        else:
+            n_fetched += 1
+
+    click.echo(f"=> Fetched {n_fetched} paths")
 
     for (first_id, second_id), exc in failures:
         click.echo(f"Path from {first_id} to {second_id} failed: {exc}", err=True)

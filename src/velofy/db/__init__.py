@@ -51,7 +51,7 @@ Methods that several models have keep the same order:
 """
 
 from velofy.db.addresses import Address
-from velofy.db.addresses_addresses import Path
+from velofy.db.addresses_addresses import GooglePath
 from velofy.db.addresses_pixels import AddressPixelAssociation
 from velofy.db.cities import City
 from velofy.db.connection import session
@@ -75,9 +75,9 @@ __all__ = [
     "Courier",
     "Customer",
     "Forecast",
+    "GooglePath",
     "Grid",
     "Order",
-    "Path",
     "Pixel",
     "ReplaySimulation",
     "ReplayedOrder",

@@ -10,6 +10,7 @@ from sqlalchemy.dialects import postgresql as psql
 
 from velofy import config as pkg_config
 from velofy import db
+from velofy import routing
 from velofy.db import meta
 from velofy.db import utils
 
@@ -134,6 +135,14 @@ class City(meta.Base):
         """
         return self.northeast.northing - self.southwest.northing
 
+    @functools.cached_property
+    def network(self) -> routing.Network:
+        """The streets of the city to find paths with OSRM.
+
+        Cached because loading the streets takes time and memory.
+        """
+        return routing.Network(self.name)
+
     @functools.cached_property  # pragma: no cover
     def map(self) -> folium.Map:
         """A `folium.Map` aligned with the city's viewport.
@@ -141,10 +150,26 @@ class City(meta.Base):
         The map is mutable and changed from various locations in the code base.
         Use `.clear_map()` to start over with an empty map.
         """
-        return folium.Map(
+        folium_map = folium.Map(
             location=[self.center_latitude, self.center_longitude],
             zoom_start=self.initial_zoom,
         )
+
+        # Make the boxes that open after a click smaller
+        # and remove the frame that the browser draws around a clicked path
+        style = folium.Element("""
+            <style>
+                .leaflet-container .leaflet-popup-content {
+                    margin: 4px 22px 4px 8px;
+                    font-size: 10px;
+                }
+                .leaflet-container path:focus { outline: none; }
+            </style>
+        """)
+        figure = t.cast("folium.Figure", folium_map.get_root())
+        figure.header.add_child(style)
+
+        return folium_map
 
     # == Methods ==
 

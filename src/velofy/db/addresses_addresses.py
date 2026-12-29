@@ -1,14 +1,16 @@
-"""Provide the ORM's `Path` model."""
+"""Provide the ORM's `GooglePath` model."""
 
+import contextlib
 import datetime as dt
 import functools
 import itertools
 import typing as t
 
-import folium
 import requests
 import sqlalchemy as sa
+import urllib3
 from geopy import distance as geo_distance
+from requests import adapters
 from sqlalchemy import orm
 from sqlalchemy.dialects import postgresql as psql
 
@@ -29,6 +31,22 @@ _ROUTES_API_FIELDS = (
 # Seconds to wait for a response
 _ROUTES_API_TIMEOUT = 30
 
+# If the quota per minute is exceeded, try again: at once, then after 4, 8, ... seconds
+_ROUTES_API_SESSION = requests.Session()
+_ROUTES_API_SESSION.mount(
+    _ROUTES_API_URL,
+    adapters.HTTPAdapter(
+        max_retries=urllib3.Retry(
+            total=6,
+            backoff_factor=2,
+            status_forcelist=[requests.codes.too_many_requests],
+            allowed_methods=["POST"],
+            # Return the last response => It names the exceeded quota
+            raise_on_status=False,
+        ),
+    ),
+)
+
 
 def _waypoint(address: db.Address) -> dict[str, t.Any]:
     """Represent an `Address` as a waypoint for the Routes API."""
@@ -36,11 +54,20 @@ def _waypoint(address: db.Address) -> dict[str, t.Any]:
     return {"location": {"latLng": {"latitude": latitude, "longitude": longitude}}}
 
 
-class Path(meta.Base):
-    """Path between two `Address`es.
+class GooglePath(meta.Base):
+    """Path between two `Address`es by Google Maps.
 
     Models the path between two `Address`es, including directions
     for a `Courier` to get from one `Address` to another.
+
+    There is also `routing.Path`, which OSRM calculates on the local machine:
+    It is free and fast, and even knows one-way streets.
+    We use that for the simulations and always use it "on the fly",
+    which means we do not need to store its instances in the database.
+
+    In contrast, a `GooglePath` costs an API call,
+    which is why we always cache it in the database to be able to re-use it.
+    `GooglePlath` is the reference to benchmark OSRM against.
 
     As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
@@ -168,12 +195,12 @@ class Path(meta.Base):
 
     first_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        foreign_keys="[Path.first_address_id, Path.city_id]",
+        foreign_keys="[GooglePath.first_address_id, GooglePath.city_id]",
     )
 
     second_address: orm.Mapped[db.Address] = orm.relationship(
         "Address",
-        foreign_keys="[Path.second_address_id, Path.city_id]",
+        foreign_keys="[GooglePath.second_address_id, GooglePath.city_id]",
         # Both relationships copy `Address.city_id` into `.city_id`
         # => They always agree as both `Address`es are in the same `.city`
         overlaps="first_address",
@@ -187,7 +214,7 @@ class Path(meta.Base):
 
         The returned `Location`s all relate to `.first_address.city.southwest`.
 
-        Cached because the underlying `._directions` never change.
+        Cached until the underlying `._directions` change.
         """
         if not self._directions:
             msg = "`._directions` is not set"
@@ -198,11 +225,6 @@ class Path(meta.Base):
             point.relate_to(self.first_address.city.southwest)
 
         return points
-
-    @property  # pragma: no cover
-    def map(self) -> folium.Map:
-        """Alias of `.first_address.city.map`."""
-        return self.first_address.city.map
 
     # == Methods ==
 
@@ -236,7 +258,7 @@ class Path(meta.Base):
             # ... which a precedence constraint for the `.id`s enforces
             first, second = sorted(pair, key=lambda address: address.id)
 
-            # If there is no `Path` in the database ...
+            # If there is no `GooglePath` in the database ...
             path = db.session.scalars(
                 sa.select(cls)
                 .where(cls.first_address == first)
@@ -287,7 +309,30 @@ class Path(meta.Base):
             google_maps=google_maps,
         )[0]
 
-    def sync_with_google_maps(self) -> None:
+    def expire_cache(self) -> None:
+        """Remove the data from Google Maps.
+
+        Resets `.bicycle_distance`, `.bicycle_duration`, `._directions`,
+        and `.fetched_at`, so that the next `.sync_with_google_maps()`
+        fetches them again.
+        """
+        self.bicycle_distance = None
+        self.bicycle_duration = None
+        self._directions = None
+        self.fetched_at = None
+
+        self._forget_waypoints()
+
+        db.session.add(self)
+        db.session.commit()
+
+    def _forget_waypoints(self) -> None:
+        """Reset the `.waypoints` after a change of the `._directions`."""
+        # Without a cached value, there is nothing to delete
+        with contextlib.suppress(AttributeError):
+            del self.waypoints
+
+    def sync_with_google_maps(self, *, force: bool = False) -> None:
         """Query Google Maps for the bicycle path.
 
         Fills in `.bicycle_distance`, `.bicycle_duration`, `._directions`,
@@ -303,6 +348,10 @@ class Path(meta.Base):
         See:
             https://developers.google.com/maps/documentation/routes/compute_route_directions
 
+        Args:
+            force: whether to replace data that are already stored;
+                they are kept if the request fails
+
         Raises:
             RuntimeError: if Google Maps finds no route
         """
@@ -310,10 +359,10 @@ class Path(meta.Base):
         # => Save costs and keep the stored route
         # => Make no API call then
         # Note: `is not None` because a distance of `0` is valid, too
-        if self.bicycle_distance is not None:
+        if self.bicycle_distance is not None and not force:
             return
 
-        response = requests.post(
+        response = _ROUTES_API_SESSION.post(
             _ROUTES_API_URL,
             headers={
                 "X-Goog-Api-Key": pkg_config.GOOGLE_MAPS_API_KEY,
@@ -333,83 +382,25 @@ class Path(meta.Base):
         if not routes:
             msg = "Google Maps found no route"
             raise RuntimeError(msg)
+
         route = routes[0]
 
         # The JSON omits fields with default values (e.g., a distance of `0`)
-        self.bicycle_distance = route.get("distanceMeters", 0)
+
+        # Google measures between points on the road and not the two addresses
+        # => For close addresses, its distance may be below the air distance
+        self.bicycle_distance = max(route.get("distanceMeters", 0), self.air_distance)
+
         # The duration is a string with seconds (e.g., "596s")
         duration = route.get("duration", "0s")
         self.bicycle_duration = round(float(duration.removesuffix("s")))
+
         points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
         self._directions = [list(point) for point in points]
+
+        self._forget_waypoints()
+
         self.fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
         db.session.add(self)
         db.session.commit()
-
-    def draw(  # noqa: PLR0913  # pragma: no cover
-        self,
-        *,
-        reverse: bool = False,
-        start_tooltip: str = "Start",
-        end_tooltip: str = "End",
-        start_color: str = "green",
-        end_color: str = "red",
-        path_color: str = "black",
-    ) -> folium.Map:
-        """Draw the `.waypoints` from `.first_address` to `.second_address`.
-
-        Args:
-            reverse: by default, `.first_address` is used as the start;
-                set to `True` to make `.second_address` the start
-            start_tooltip: text shown on marker at the path's start
-            end_tooltip: text shown on marker at the path's end
-            start_color: `folium` color for the path's start
-            end_color: `folium` color for the path's end
-            path_color: `folium` color along the path, which
-                is the line between the `.waypoints`
-
-        Returns:
-            `.map` for convenience in interactive usage
-        """
-        # Without `self._directions` synced from Google Maps,
-        # the `.waypoints` are not available
-        self.sync_with_google_maps()
-
-        # First, plot the couriers' path between the start and end locations,
-        # so that it is below the `folium.Circle`s
-        line = folium.PolyLine(
-            locations=(
-                self.first_address.location.lat_lng,
-                *(point.lat_lng for point in self.waypoints),
-                self.second_address.location.lat_lng,
-            ),
-            color=path_color,
-            weight=2,
-        )
-        line.add_to(self.map)
-
-        # Draw the path's start and end locations, possibly reversed,
-        # on top of the couriers' path
-
-        if reverse:
-            start, end = self.second_address, self.first_address
-        else:
-            start, end = self.first_address, self.second_address
-
-        start.draw(
-            radius=5,
-            color=start_color,
-            fill_color=start_color,
-            fill_opacity=1,
-            tooltip=start_tooltip,
-        )
-        end.draw(
-            radius=5,
-            color=end_color,
-            fill_color=end_color,
-            fill_opacity=1,
-            tooltip=end_tooltip,
-        )
-
-        return self.map

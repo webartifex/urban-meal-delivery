@@ -82,12 +82,16 @@ class Config:
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
     NEUTRAL_COLOR = "black"
+    HIGHLIGHT_COLOR = "#d70f64"
 
     # Implementation-specific settings
     # --------------------------------
 
     DATABASE_URI = os.getenv("DATABASE_URI", "")
     GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
+
+    # The folder with the street maps and the networks for the routing
+    OSRM_PATH = os.getenv("OSRM_PATH", "")
 
     # The PostgreSQL schema that holds the tables with the original data
     ORIGINAL_SCHEMA = os.getenv("ORIGINAL_SCHEMA") or "public"

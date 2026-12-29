@@ -132,8 +132,8 @@ erDiagram
     City ||--|{ Grid : ""
     City ||--o{ ReplaySimulation : ""
 
-    Address ||--o{ Path : "first"
-    Address ||--o{ Path : "second"
+    Address ||--o{ GooglePath : "first"
+    Address ||--o{ GooglePath : "second"
     Address ||--o{ Restaurant : ""
     Address ||--o{ Order : "pickup"
     Address ||--o{ Order : "delivery"
@@ -177,6 +177,7 @@ or from an `.env` file in the project's root folder:
 - `R_LIBS`: the folder with the [R](https://www.r-project.org/) packages,
   which are needed for the forecasts (see [notebook](notebooks/00_r_dependencies.ipynb))
 - `GOOGLE_MAPS_API_KEY`: needed to fetch the paths
+- `OSRM_PATH`: the folder with the street maps for the routing
 
 The tables with the cleaned data are defined
     with [sqlalchemy](https://www.sqlalchemy.org/)
