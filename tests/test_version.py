@@ -17,7 +17,7 @@ from packaging import version as pkg_version
 import velofy
 
 
-class TestPEP404Compliance:
+class TestPEP440Compliance:
     """Packaged version identifier is PEP440 compliant."""
 
     @pytest.fixture

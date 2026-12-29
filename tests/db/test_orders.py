@@ -32,7 +32,7 @@ class TestSpecialMethods:
 class TestConstraints:
     """Test the database constraints defined in `Order`."""
 
-    def test_insert_ad_hoc_order_into_into_database(self, db_session, order):
+    def test_insert_ad_hoc_order_into_database(self, db_session, order):
         """Insert an instance into the (empty) database."""
         assert order.ad_hoc is True
 
@@ -43,7 +43,7 @@ class TestConstraints:
 
         assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
 
-    def test_insert_scheduled_order_into_into_database(self, db_session, pre_order):
+    def test_insert_scheduled_order_into_database(self, db_session, pre_order):
         """Insert an instance into the (empty) database."""
         assert pre_order.ad_hoc is False
 

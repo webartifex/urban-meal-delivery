@@ -29,7 +29,7 @@ class TestSpecialMethods:
 class TestConstraints:
     """Test the database constraints defined in `ReplayedOrder`."""
 
-    def test_insert_into_into_database(self, db_session, replayed_order):
+    def test_insert_into_database(self, db_session, replayed_order):
         """Insert an instance into the (empty) database."""
         assert (
             db_session.scalar(sa.select(sa.func.count()).select_from(db.ReplayedOrder))
