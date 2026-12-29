@@ -149,7 +149,7 @@ def find_existing(
     help="Use only this model",
 )
 @decorators.help_option
-def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
+def tactical_heuristic(  # noqa: C901,DOC001,PLR0912,PLR0913
     *,
     city: str,
     side_length: int,
@@ -220,9 +220,22 @@ def tactical_heuristic(  # noqa: C901,DOC001,PLR0913
         n_days = 0
         existing = find_existing(pixel, time_step, train_horizon)
 
+        # Only ad-hoc `Order`s count as demand
+        # => A `Pixel` with only scheduled ones is not in the `order_history`
+        try:
+            first_order_at = order_history.first_order_at(pixel_id=pixel.id)
+        except LookupError:
+            logger.info(
+                "%s: skipped pixel #%d (%d of %d) without ad-hoc orders",
+                label,
+                pixel.id,
+                index,
+                len(grid.pixels),
+            )
+            continue
+
         # Start `train_horizon` weeks after the first `Order`
-        first_day = order_history.first_order_at(pixel_id=pixel.id).date()
-        first_day += dt.timedelta(weeks=train_horizon)
+        first_day = first_order_at.date() + dt.timedelta(weeks=train_horizon)
         last_day = order_history.last_order_at(pixel_id=pixel.id).date()
 
         # The options can only make this time span shorter

@@ -218,6 +218,34 @@ class TestTacticalHeuristic:
         assert result.exit_code == 0
         assert not load_forecasts()
 
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    def test_pixel_with_only_pre_orders(
+        self,
+        cli,
+        db_session,
+        grid,
+        make_address,
+        make_restaurant,
+        make_order,
+        load_forecasts,
+    ):
+        """Scheduled `Order`s are no demand, so there is nothing to predict."""
+        pre_order_pixel = db.Pixel(id=3, grid=grid, n_x=2, n_y=0)
+        db_session.add(pre_order_pixel)
+        address = make_address()
+        address.pixels.append(pre_order_pixel)
+        restaurant = make_restaurant(address=address)
+        db_session.add(make_order(restaurant=restaurant, scheduled=True))
+        db_session.commit()
+
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--model", "hsma"],
+        )
+
+        assert result.exit_code == 0
+        assert {row.pixel_id for row in load_forecasts()} == {1}
+
     def test_from_after_to(self, cli):
         """The first day must not be after the last one."""
         result = cli.invoke(
