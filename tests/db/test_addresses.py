@@ -93,7 +93,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    @pytest.mark.parametrize("zip_code", [-1, 0, 9999, 100000])
+    @pytest.mark.parametrize("zip_code", [-1, 0, 29999, 100000])
     def test_invalid_zip_code(self, db_session, address, zip_code):
         """Insert an instance with invalid data."""
         address.zip_code = zip_code
