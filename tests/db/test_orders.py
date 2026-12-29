@@ -702,7 +702,7 @@ class TestConstraints:
         """
         smaller, bigger = comparison.split(" < ")
 
-        assert smaller is not None
+        assert getattr(order, smaller) is not None
 
         violating_timestamp = getattr(order, smaller) - dt.timedelta(seconds=1)
         setattr(order, bigger, violating_timestamp)

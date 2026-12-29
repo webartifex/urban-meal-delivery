@@ -584,7 +584,7 @@ class TestConstraints:
         """
         smaller, bigger = comparison.split(" < ")
 
-        assert smaller is not None
+        assert getattr(replayed_order, smaller) is not None
 
         violating_timestamp = getattr(replayed_order, smaller) - dt.timedelta(seconds=1)
         setattr(replayed_order, bigger, violating_timestamp)
