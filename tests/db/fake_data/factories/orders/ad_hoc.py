@@ -210,10 +210,12 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
             ).meters
         ),
     )
+    # In km/h, like the column in the model => 3.6 converts from m/s
     logged_avg_speed = factory.LazyAttribute(
         lambda obj: round(
             (
-                obj.logged_avg_speed_distance
+                3.6
+                * obj.logged_avg_speed_distance
                 / (obj.delivery_at - obj.pickup_at).total_seconds()
             ),
             2,
