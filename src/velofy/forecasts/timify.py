@@ -8,7 +8,6 @@ import sqlalchemy as sa
 
 from velofy import config as pkg_config
 from velofy import db
-from velofy.forecasts import models
 
 
 class OrderHistory:
@@ -476,52 +475,3 @@ class OrderHistory:
         n_days = 7 * train_horizon
 
         return round(float(training_ts.sum()) / n_days, 1)
-
-    def choose_tactical_model(
-        self,
-        pixel_id: int,
-        *,
-        predict_day: dt.date,
-        train_horizon: int,
-    ) -> models.ForecastingModelABC:
-        """Choose the most promising forecasting `*Model` for tactical purposes.
-
-        The best model depends on the average daily demand (ADD)
-        and the length of the training horizon.
-        The rules are deduced from "Table 1: Top-3 models by ..." in the article
-        "Real-time demand forecasting for an urban delivery platform".
-        It is the first research paper published for this `velofy` project.
-
-        See:
-            https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
-            https://www.sciencedirect.com/science/article/pii/S1366554520307936
-
-        Args:
-            pixel_id: pixel for which a forecasting `*Model` is chosen
-            predict_day: day for which demand is to be predicted with the `*Model`
-            train_horizon: weeks available for training the `*Model`
-
-        Returns:
-            most promising forecasting `*Model`
-
-        Raises:
-            RuntimeError: if no rule matches the ADD and the `train_horizon`
-        """
-        add = self.avg_daily_demand(
-            pixel_id=pixel_id,
-            predict_day=predict_day,
-            train_horizon=train_horizon,
-        )
-
-        # The rules below hold for 7 and 8 weeks only
-        if train_horizon in {7, 8}:
-            if add >= 10:  # = "high" or "medium demand"
-                return models.HorizontalETSModel(order_history=self)
-            elif add >= pkg_config.NO_DEMAND_LIMIT:  # = "low demand"
-                return models.HorizontalSMAModel(order_history=self)
-
-            # = "no demand"
-            return models.TrivialModel(order_history=self)
-
-        msg = "no rule for the given average daily demand and training horizon"
-        raise RuntimeError(msg)

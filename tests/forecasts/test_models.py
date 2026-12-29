@@ -200,3 +200,118 @@ class TestGenericForecastingModelProperties:
         )
 
         assert result1 == result2
+
+
+class TestChooseTacticalModel:
+    """Tests for the `models.choose_tactical_model()` function."""
+
+    def test_best_model_with_high_demand(
+        self,
+        order_history,
+        good_pixel_id,
+        predict_at,
+    ):
+        """With high demand, the average daily demand is `.>= 25.0`."""
+        # With 12 time steps per day, the ADD becomes `36.0`
+        order_history._data.loc[:, "n_orders"] = 3
+
+        result = models.choose_tactical_model(
+            order_history,
+            pixel_id=good_pixel_id,
+            predict_day=predict_at.date(),
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        assert isinstance(result, models.HorizontalETSModel)
+
+    def test_best_model_with_medium_demand(
+        self,
+        order_history,
+        good_pixel_id,
+        predict_at,
+    ):
+        """With medium demand, the average daily demand is `>= 10.0` and `< 25.0`."""
+        # With 12 time steps per day, the ADD becomes `24.0`
+        order_history._data.loc[:, "n_orders"] = 2
+
+        result = models.choose_tactical_model(
+            order_history,
+            pixel_id=good_pixel_id,
+            predict_day=predict_at.date(),
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        assert isinstance(result, models.HorizontalETSModel)
+
+    def test_best_model_with_low_demand(
+        self,
+        order_history,
+        good_pixel_id,
+        predict_at,
+    ):
+        """With low demand, the average daily demand is `>= 2.5` and `< 10.0`."""
+        # With 12 time steps per day, the ADD becomes `12.0` ...
+        data = order_history._data
+        data.loc[:, "n_orders"] = 1
+
+        # ... and set three additional time steps per day to `0`
+        data.loc[
+            # all `Pixel`s, all `Order`s in time steps starting at 11 am
+            (slice(None), slice(data.index.levels[1][0], None, 12)),
+            "n_orders",
+        ] = 0
+        data.loc[
+            # all `Pixel`s, all `Order`s in time steps starting at 12 am
+            (slice(None), slice(data.index.levels[1][1], None, 12)),
+            "n_orders",
+        ] = 0
+        data.loc[
+            # all `Pixel`s, all `Order`s in time steps starting at 1 pm
+            (slice(None), slice(data.index.levels[1][2], None, 12)),
+            "n_orders",
+        ] = 0
+
+        result = models.choose_tactical_model(
+            order_history,
+            pixel_id=good_pixel_id,
+            predict_day=predict_at.date(),
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        assert isinstance(result, models.HorizontalSMAModel)
+
+    def test_best_model_with_no_demand(
+        self,
+        order_history,
+        good_pixel_id,
+        predict_at,
+    ):
+        """Without demand, the average daily demand is `< 2.5`."""
+        order_history._data.loc[:, "n_orders"] = 0
+
+        result = models.choose_tactical_model(
+            order_history,
+            pixel_id=good_pixel_id,
+            predict_day=predict_at.date(),
+            train_horizon=test_config.LONG_TRAIN_HORIZON,
+        )
+
+        assert isinstance(result, models.TrivialModel)
+
+    def test_best_model_for_unknown_train_horizon(
+        self,
+        order_history,
+        good_pixel_id,
+        predict_at,
+    ):
+        """For `train_horizon` values not included in the rule-based system ...
+
+        ... the function raises a `RuntimeError`.
+        """
+        with pytest.raises(RuntimeError, match="no rule"):
+            models.choose_tactical_model(
+                order_history,
+                pixel_id=good_pixel_id,
+                predict_day=predict_at.date(),
+                train_horizon=test_config.SHORT_TRAIN_HORIZON,
+            )

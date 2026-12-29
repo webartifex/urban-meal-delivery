@@ -44,7 +44,8 @@ def choose_model(
         the `*Model`; `None` if it does not apply to the demand level
     """
     if model is None:
-        best_model = order_history.choose_tactical_model(
+        best_model = models.choose_tactical_model(
+            order_history,
             pixel_id=pixel_id,
             predict_day=predict_day,
             train_horizon=train_horizon,
