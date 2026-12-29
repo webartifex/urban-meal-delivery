@@ -21,7 +21,7 @@ class TestPEP404Compliance:
     """Packaged version identifier is PEP440 compliant."""
 
     @pytest.fixture
-    def parsed_version(self) -> str:
+    def parsed_version(self) -> pkg_version.Version:
         """The packaged version."""
         return pkg_version.Version(velofy.__version__)
 
