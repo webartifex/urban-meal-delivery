@@ -211,7 +211,7 @@ class TestChooseTacticalModel:
         good_pixel_id,
         predict_at,
     ):
-        """With high demand, the average daily demand is `.>= 25.0`."""
+        """With high demand, the average daily demand is `>= 25.0`."""
         # With 12 time steps per day, the ADD becomes `36.0`
         order_history._data.loc[:, "n_orders"] = 3
 
@@ -261,7 +261,7 @@ class TestChooseTacticalModel:
             "n_orders",
         ] = 0
         data.loc[
-            # all `Pixel`s, all `Order`s in time steps starting at 12 am
+            # all `Pixel`s, all `Order`s in time steps starting at 12 pm
             (slice(None), slice(data.index.levels[1][1], None, 12)),
             "n_orders",
         ] = 0
