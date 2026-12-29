@@ -207,7 +207,7 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="realistic_bicycle_distance"):
             db_session.commit()
 
-    def test_air_distance_shorter_than_bicycle_distance(self, db_session, path):
+    def test_bicycle_distance_shorter_than_air_distance(self, db_session, path):
         """Insert an instance with invalid data."""
         path.bicycle_distance = round(0.75 * path.air_distance)
         db_session.add(path)
