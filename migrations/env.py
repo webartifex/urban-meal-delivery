@@ -1,6 +1,5 @@
 """Configure `alembic`'s migration environment."""
 
-import os
 from logging import config as log_config
 
 import sqlalchemy as sa
@@ -50,7 +49,7 @@ engine = sa.create_engine(pkg_config.DATABASE_URI, poolclass=sa.pool.NullPool)
 
 # Tests keep their own version table to not touch the real one
 # => tests/conftest.py drops it after the test run
-version_table_suffix = f"_{pkg_config.CLEAN_SCHEMA}" if os.getenv("TESTING") else ""
+version_table_suffix = f"_{pkg_config.CLEAN_SCHEMA}" if pkg_config.TESTING else ""
 
 with engine.connect() as connection:
     context.configure(

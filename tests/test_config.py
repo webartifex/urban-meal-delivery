@@ -65,6 +65,34 @@ def test_no_database_uri_set_without_testing_env_var(env, monkeypatch):
         configuration.make_config(env)
 
 
+@pytest.mark.parametrize("value", ["true", "True", " TRUE ", "yes", "1"])
+def test_testing_switched_on(value, monkeypatch):
+    """The "TESTING" variable is on for "true", "yes", and "1"."""
+    monkeypatch.setenv("TESTING", value)
+
+    assert configuration.is_testing() is True
+
+
+@pytest.mark.parametrize("value", ["false", "False", "FALSE", "no", "0", "", None])
+def test_testing_switched_off(value, monkeypatch):
+    """The "TESTING" variable is off for "false", "no", "0", or if empty or not set."""
+    if value is None:
+        monkeypatch.delenv("TESTING", raising=False)
+    else:
+        monkeypatch.setenv("TESTING", value)
+
+    assert configuration.is_testing() is False
+
+
+@pytest.mark.parametrize("value", ["on", "off", "ture", "2"])
+def test_testing_with_an_unknown_value(value, monkeypatch):
+    """A typo must not silently select the wrong configuration."""
+    monkeypatch.setenv("TESTING", value)
+
+    with pytest.raises(ValueError, match='"TESTING" must be'):
+        configuration.is_testing()
+
+
 def test_random_testing_schema():
     """CLEAN_SCHEMA is randomized if not set explicitly."""
     result = configuration.random_schema_name()
