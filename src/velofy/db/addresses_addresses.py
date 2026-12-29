@@ -396,6 +396,12 @@ class GooglePath(meta.Base):
         self.bicycle_duration = round(float(duration.removesuffix("s")))
 
         points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
+
+        # A route of 0 meters has only one point
+        # => It is both the start and the end
+        if len(points) == 1:
+            points *= 2
+
         self._directions = [list(point) for point in points]
 
         self._forget_waypoints()

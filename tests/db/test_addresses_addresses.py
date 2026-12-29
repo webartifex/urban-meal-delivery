@@ -530,11 +530,16 @@ class TestSyncWithGoogleMaps:
         path.bicycle_distance = None
         del api_response["routes"][0]["distanceMeters"]
         del api_response["routes"][0]["duration"]
+        # A route of 0 meters comes with only one point
+        api_response["routes"][0]["polyline"]["encodedPolyline"] = (
+            utils.encode_polyline(POINTS[:1])
+        )
 
         path.sync_with_google_maps()
 
         assert path.bicycle_distance == 0
         assert path.bicycle_duration == 0
+        assert path._directions == [list(POINTS[0]), list(POINTS[0])]
 
     def test_no_route(self, path, api_response):
         """Google Maps finds no route."""
