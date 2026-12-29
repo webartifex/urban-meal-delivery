@@ -960,10 +960,19 @@ class Order(meta.Base):
     def path(self) -> routing.Path:
         """The path by OSRM from `.pickup_address` to `.delivery_address`.
 
+        Like the ones of a `GooglePath`, its `.waypoints`
+        relate to `.pickup_address.city.southwest`.
+
         Cached because the underlying addresses never change.
         """
-        network = self.pickup_address.city.network
-        return network.path(self.pickup_address, self.delivery_address)
+        city = self.pickup_address.city
+        path = city.network.path(self.pickup_address, self.delivery_address)
+
+        # OSRM knows nothing about the `city` => Set the origin here
+        for waypoint in path.waypoints:
+            waypoint.relate_to(city.southwest)
+
+        return path
 
     # == Methods ==
 

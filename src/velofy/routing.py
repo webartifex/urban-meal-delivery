@@ -48,6 +48,8 @@ class Path:
     duration: float
 
     # Along the streets, from the start to the end
+    # => Without an origin, so `Location.relate_to()` must set one first
+    #    before their `.x` and `.y` can be used
     waypoints: list[utils.Location]
 
     def __repr__(self) -> str:

@@ -10,6 +10,7 @@ from sqlalchemy import exc as sa_exc
 from tests import config as test_config
 from velofy import db
 from velofy import routing
+from velofy.db import utils
 
 
 class TestSpecialMethods:
@@ -788,7 +789,7 @@ class TestProperties:
                 return routing.Path(
                     distance=1000,
                     duration=300,
-                    waypoints=[],
+                    waypoints=[utils.Location(48.85, 2.35)],
                 )
 
         # The real `Network` needs a map, which the CI does not have
@@ -802,6 +803,10 @@ class TestProperties:
 
         # The order matters because of one-way streets
         assert calls == [(order.pickup_address, order.delivery_address)]
+
+        # Like the ones of a `GooglePath`, the waypoints relate to the city
+        assert first.waypoints[0].x > 0
+        assert first.waypoints[0].y > 0
 
     def test_is_ad_hoc(self, order):
         """Test `Order.scheduled` property."""
