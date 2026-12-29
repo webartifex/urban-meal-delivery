@@ -43,7 +43,7 @@ def test_database_uri_set(env, monkeypatch):
 
 @pytest.mark.parametrize("env", envs)
 def test_no_database_uri_set_with_testing_env_var(env, monkeypatch):
-    """Package does not work without DATABASE_URI set in the environment."""
+    """Package does NOT emit a warning without `DATABASE_URI` if `TESTING` is set."""
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", None)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", None)
 
@@ -58,7 +58,7 @@ def test_no_database_uri_set_with_testing_env_var(env, monkeypatch):
 
 @pytest.mark.parametrize("env", envs)
 def test_no_database_uri_set_without_testing_env_var(env, monkeypatch):
-    """Package does not work without DATABASE_URI set in the environment."""
+    """Package emits a warning without `DATABASE_URI` if `TESTING` is not set."""
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", None)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", None)
 
