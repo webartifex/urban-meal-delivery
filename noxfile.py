@@ -18,7 +18,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-check-uv-versions": Ensure all places specify the same `uv` version
-- "ci-docs": Build the documentation with `spinx` for publication
+- "ci-docs": Build the documentation with `sphinx` for publication
 - "ci-install-pythons": Install all supported Pythons and pin the main one
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -164,7 +164,7 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 # of this file, and satisfy "requires-python" in pyproject.toml
 MAIN_PYTHON = "3.14"
 
-# All `SUPPORTED_VERSIONS` except the `MAIN_PYTHON`
+# All `SUPPORTED_PYTHONS` except the `MAIN_PYTHON`
 # => One "test-with" session each, also used in the "ci-test-matrix" session
 NON_MAIN_PYTHONS = tuple(py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
 
@@ -485,7 +485,7 @@ def audit_dependencies(session: nox.Session) -> None:
 
 @nox.session(name="ci-docs", python=MAIN_PYTHON)
 def build_docs_for_ci(session: nox.Session) -> None:
-    """Build the documentation with `spinx` for publication.
+    """Build the documentation with `sphinx` for publication.
 
     Unlike the "docs" session, external links are not checked
     and Sphinx's internal files go elsewhere.
