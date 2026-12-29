@@ -652,8 +652,8 @@ class TestProperties:
         """Test `GooglePath.waypoints` property."""
         result = path.waypoints
 
-        # There are 5 inner points, excluding start and end,
-        # i.e., the `.first_address` and `second_address`
+        # The 5 points of the `path` fixture, with its start and end,
+        # which are not the `.first_address` and `.second_address` themselves
         assert len(result) == 5
 
     def test_waypoints_is_cached(self, path):
