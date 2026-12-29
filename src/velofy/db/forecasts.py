@@ -123,11 +123,11 @@ class Forecast(meta.Base):
         ),
         # -- Check constraints --
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
-                EXTRACT(HOUR FROM start_at) < 11
+                EXTRACT(HOUR FROM start_at) < {meta.FIRST_HOUR}
                 OR
-                22 < EXTRACT(HOUR FROM start_at)
+                {meta.LAST_HOUR} < EXTRACT(HOUR FROM start_at)
             )
             """,
             name="start_at_must_be_within_operating_hours",

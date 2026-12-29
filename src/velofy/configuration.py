@@ -73,6 +73,8 @@ class Config:
     STUDY_END = dt.date(2016, 12, 4)
 
     # Operating hours of the platform
+    # => `CHECK` constraints in the database enforce them as well;
+    #    so, a change needs a migration (see `nox -s verify-db-objects`)
     SERVICE_START = 11
     SERVICE_END = 23
 

@@ -304,14 +304,14 @@ class Order(meta.Base):
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS TRUE
                 AND
                 (
-                    EXTRACT(HOUR FROM placed_at) < 11
+                    EXTRACT(HOUR FROM placed_at) < {meta.FIRST_HOUR}
                     OR
-                    22 < EXTRACT(HOUR FROM placed_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM placed_at)
                 )
             )
             """,
@@ -319,22 +319,22 @@ class Order(meta.Base):
         ),
         # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS FALSE
                 AND
                 (
                     (
-                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= {meta.FIRST_HOUR}
                         AND
                         NOT (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = {meta.FIRST_HOUR}
                             AND
                             EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
                         )
                     )
                     OR
-                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM scheduled_delivery_at)
                 )
             )
             """,
