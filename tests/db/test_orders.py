@@ -102,7 +102,7 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="fk_orders_to_restaurants"):
             db_session.commit()
 
-    # No test for "fk_orders_to_addresses_on_pickup_address_id" as the
+    # No test for "fk_orders_to_addresses_via_pickup_address_id" as the
     # "fk_orders_to_restaurants_..." constraint already ensures its integrity
 
     def test_delete_a_referenced_delivery_address(self, db_session, order):
