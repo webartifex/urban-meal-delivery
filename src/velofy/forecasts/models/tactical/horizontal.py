@@ -24,6 +24,7 @@ class HorizontalETSModel(base.ForecastingModelABC):
     def predict(
         self,
         pixel: db.Pixel,
+        *,
         predict_at: dt.datetime,
         train_horizon: int,
     ) -> pd.DataFrame:
@@ -84,6 +85,7 @@ class HorizontalSMAModel(base.ForecastingModelABC):
     def predict(
         self,
         pixel: db.Pixel,
+        *,
         predict_at: dt.datetime,
         train_horizon: int,
     ) -> pd.DataFrame:
