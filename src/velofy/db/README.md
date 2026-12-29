@@ -11,7 +11,7 @@ The project's [README](../../../README.md#database) shows the big picture.
 |-----------------------------|-----------------------|----------------------------------------------|
 | [`City`]                    | `cities`              | a city in which the platform operates        |
 | [`Address`]                 | `addresses`           | an address of a customer or restaurant       |
-| [`Path`]                    | `addresses_addresses` | the distance and route between two addresses |
+| [`GooglePath`]              | `addresses_addresses` | the distance and route between two addresses |
 | [`Restaurant`]              | `restaurants`         | a restaurant with its pickup address         |
 | [`Customer`]                | `customers`           | a customer buying meals                      |
 | [`Courier`]                 | `couriers`            | a courier delivering meals                   |
@@ -25,7 +25,7 @@ The project's [README](../../../README.md#database) shows the big picture.
 
 
 All times are in the "Europe/Paris" time zone,
-    except for [`Path.fetched_at`][`Path`], which is in UTC.
+    except for [`GooglePath.fetched_at`][`GooglePath`], which is in UTC.
 
 Prices and pay are in cents,
     durations in seconds,
@@ -52,7 +52,7 @@ erDiagram
         int city_id FK
     }
 
-    Path {
+    GooglePath {
         int first_address_id PK, FK
         int second_address_id PK, FK
     }
@@ -115,8 +115,8 @@ erDiagram
     City ||--o{ ReplaySimulation : ""
 
     Address ||--o{ Address : "primary"
-    Address ||--o{ Path : "first"
-    Address ||--o{ Path : "second"
+    Address ||--o{ GooglePath : "first"
+    Address ||--o{ GooglePath : "second"
     Address ||--o{ Restaurant : ""
     Address ||--o{ Order : "pickup"
     Address ||--o{ Order : "delivery"
@@ -138,13 +138,13 @@ erDiagram
 Each line is one foreign key.
 Columns that only ensure consistency are left out
     (i.e., `.city_id` and `.grid_id` in [`AddressPixelAssociation`],
-           `.city_id` in [`Path`], and
+           `.city_id` in [`GooglePath`], and
            `.ad_hoc` in [`ReplayedOrder`]).
 
 The database enforces "exactly one" and "none or one"
     while "at least one" is a result of the data cleaning and the gridification.
 
-[`AddressPixelAssociation`], [`Path`], and [`ReplayedOrder`]
+[`AddressPixelAssociation`], [`GooglePath`], and [`ReplayedOrder`]
     are identified by the entries they connect.
 As [`AddressPixelAssociation`] holds no data on its own,
     all other diagrams show it as a many-to-many connection.
@@ -254,15 +254,15 @@ erDiagram
 
 ## Paths
 
-There is only one [`Path`] for two [`Address`]es,
+There is only one [`GooglePath`] for two [`Address`]es,
     no matter in which direction it is used.
 
 
 ```mermaid
 erDiagram
     City ||--|{ Address : ""
-    Address ||--o{ Path : "first"
-    Address ||--o{ Path : "second"
+    Address ||--o{ GooglePath : "first"
+    Address ||--o{ GooglePath : "second"
 ```
 
 
@@ -284,7 +284,7 @@ erDiagram
 
 [`City`]: cities.py
 [`Address`]: addresses.py
-[`Path`]: addresses_addresses.py
+[`GooglePath`]: addresses_addresses.py
 [`Restaurant`]: restaurants.py
 [`Customer`]: customers.py
 [`Courier`]: couriers.py
