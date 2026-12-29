@@ -91,7 +91,7 @@ class Network:
 
         # OSRM only says that some files are missing
         if not path.with_suffix(".osrm.mldgr").exists():
-            msg = f'no network for {city_name} in the "OSRM_PATH" folder'
+            msg = f"no network for {city_name} in the `OSRM_PATH` folder"
             raise FileNotFoundError(msg)
 
         self._city_name = city_name

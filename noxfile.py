@@ -413,7 +413,7 @@ def create_develop_environment(session: nox.Session) -> None:
     it is used as the location of the environment instead of ".venv".
 
     Then, `uv run` only uses that environment
-    with "UV_PROJECT_ENVIRONMENT" set to the same location.
+    with `UV_PROJECT_ENVIRONMENT` set to the same location.
     """
     location, *further_args = session.posargs or (".venv",)
 
@@ -877,10 +877,10 @@ def verify_database_objects(session: nox.Session) -> None:
     should be, possibly after applying some `alembic` migrations.
 
     The "live" database is specified either with the environment
-    variable "DATABASE_URI" or as the only positional argument:
+    variable `DATABASE_URI` or as the only positional argument:
     `uv run nox -s verify-db-objects -- DATABASE_URI`
 
-    An argument stays in the history of the shell. So, a "DATABASE_URI"
+    An argument stays in the history of the shell. So, a `DATABASE_URI`
     with a password should come from the environment or the ".env" file,
     or the password from a "~/.pgpass" file.
     """
@@ -889,7 +889,7 @@ def verify_database_objects(session: nox.Session) -> None:
     live_db_uri, *further_args = session.posargs or (os.getenv("DATABASE_URI"),)
 
     if not live_db_uri or further_args:
-        session.error('must provide "DATABASE_URI" and nothing else')
+        session.error("must provide `DATABASE_URI` and nothing else")
 
     install_pinned(session, ".", "sqlalchemy-diff")
 

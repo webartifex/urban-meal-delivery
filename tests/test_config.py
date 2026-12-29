@@ -26,12 +26,12 @@ def test_invalid_config():
 
 @pytest.mark.parametrize("env", envs)
 def test_database_uri_set(env, monkeypatch):
-    """Package does NOT emit warning if DATABASE_URI is set."""
+    """Package does NOT emit warning if `DATABASE_URI` is set."""
     uri = "postgresql://user:password@localhost/db"
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", uri)
 
-    # `pytest-env` sets "TESTING", which silences the warning in any case
+    # `pytest-env` sets `TESTING`, which silences the warning in any case
     monkeypatch.delenv("TESTING", raising=False)
 
     with warnings.catch_warnings(record=True) as record:
@@ -64,13 +64,13 @@ def test_no_database_uri_set_without_testing_env_var(env, monkeypatch):
 
     monkeypatch.delenv("TESTING", raising=False)
 
-    with pytest.warns(UserWarning, match='no "DATABASE_URI"'):
+    with pytest.warns(UserWarning, match="no `DATABASE_URI`"):
         configuration.make_config(env)
 
 
 @pytest.mark.parametrize("value", ["true", "True", " TRUE ", "yes", "1"])
 def test_testing_switched_on(value, monkeypatch):
-    """The "TESTING" variable is on for "true", "yes", and "1"."""
+    """The `TESTING` variable is on for "true", "yes", and "1"."""
     monkeypatch.setenv("TESTING", value)
 
     assert configuration.is_testing() is True
@@ -78,7 +78,7 @@ def test_testing_switched_on(value, monkeypatch):
 
 @pytest.mark.parametrize("value", ["false", "False", "FALSE", "no", "0", "", None])
 def test_testing_switched_off(value, monkeypatch):
-    """The "TESTING" variable is off for "false", "no", "0", or if empty or not set."""
+    """The `TESTING` variable is off for "false", "no", "0", or if empty or not set."""
     if value is None:
         monkeypatch.delenv("TESTING", raising=False)
     else:
@@ -92,7 +92,7 @@ def test_testing_with_an_unknown_value(value, monkeypatch):
     """A typo must not silently select the wrong configuration."""
     monkeypatch.setenv("TESTING", value)
 
-    with pytest.raises(ValueError, match='"TESTING" must be'):
+    with pytest.raises(ValueError, match="`TESTING` must be"):
         configuration.is_testing()
 
 

@@ -81,7 +81,7 @@ class TestNetwork:
         """The error tells where the network is missing."""
         monkeypatch.setattr(pkg_config, "OSRM_PATH", str(osrm_path))
 
-        with pytest.raises(FileNotFoundError, match='Lyon in the "OSRM_PATH" folder'):
+        with pytest.raises(FileNotFoundError, match="Lyon in the `OSRM_PATH` folder"):
             routing.Network("Lyon")
 
     def test_text_representation(self, network):

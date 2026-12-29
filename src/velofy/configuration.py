@@ -29,14 +29,14 @@ def random_schema_name() -> str:
 
 
 def is_testing() -> bool:
-    """Check if the "TESTING" environment variable is switched on.
+    """Check if the `TESTING` environment variable is switched on.
 
     Returns:
         testing: `True` for "true", "yes", or "1";
             `False` for "false", "no", "0", or if not set
 
     Raises:
-        ValueError: if "TESTING" has another value
+        ValueError: if `TESTING` has another value
     """
     value = os.getenv("TESTING", "").strip().lower()
 
@@ -46,7 +46,7 @@ def is_testing() -> bool:
     if value in {"0", "false", "no", ""}:
         return False
 
-    msg = '"TESTING" must be either "true" or "false"'
+    msg = '`TESTING` must be either "true" or "false"'
     raise ValueError(msg)
 
 
@@ -176,7 +176,7 @@ def make_config(env: str = "production") -> Config:
     # => Warn only outside `pytest`
     if not config.DATABASE_URI and not is_testing():
         warnings.warn(
-            'bad configuration: no "DATABASE_URI" set in the environment',
+            "bad configuration: no `DATABASE_URI` set in the environment",
             stacklevel=2,
         )
 
