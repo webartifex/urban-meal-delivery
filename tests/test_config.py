@@ -31,6 +31,9 @@ def test_database_uri_set(env, monkeypatch):
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", uri)
 
+    # `pytest-env` sets "TESTING", which silences the warning in any case
+    monkeypatch.delenv("TESTING", raising=False)
+
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always")
         configuration.make_config(env)
