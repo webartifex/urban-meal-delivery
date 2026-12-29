@@ -879,6 +879,10 @@ def verify_database_objects(session: nox.Session) -> None:
     The "live" database is specified either with the environment
     variable "DATABASE_URI" or as the only positional argument:
     `uv run nox -s verify-db-objects -- DATABASE_URI`
+
+    An argument stays in the history of the shell. So, a "DATABASE_URI"
+    with a password should come from the environment or the ".env" file,
+    or the password from a "~/.pgpass" file.
     """
     start(session)
 
@@ -1000,7 +1004,12 @@ def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
 def start(session: nox.Session) -> None:
     """Show generic info about a session."""
     if session.posargs:
-        session.debug(f"Received extra arguments: {session.posargs}")
+        # An argument may be a database URI with a password => Never show it
+        shown = [
+            re.sub(r"(://[^:/@\s]+):[^@/\s]+@", r"\1:***@", arg)
+            for arg in session.posargs
+        ]
+        session.debug(f"Received extra arguments: {shown}")
 
     session.debug("Some generic information about the environment")
 
