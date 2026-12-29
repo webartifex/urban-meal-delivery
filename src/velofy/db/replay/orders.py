@@ -305,11 +305,11 @@ class ReplayedOrder(meta.Base):
         # Same range as the `Order.utilization`
         sa.CheckConstraint(
             """
-            0 <= utilization
+            1 <= utilization
             AND
             utilization <= 100
             """,
-            name="utilization_from_0_to_100",
+            name="utilization_from_1_to_100",
         ),
         # The platform operates from 11 am to 11 pm
         # => All orders are dispatched between 11 am and midnight

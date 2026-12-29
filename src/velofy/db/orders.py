@@ -407,11 +407,11 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-            0 <= utilization
+            1 <= utilization
             AND
             utilization <= 100
             """,
-            name="utilization_from_0_to_100",
+            name="utilization_from_1_to_100",
         ),
         # A set value always has its `*_corrected` flag
         # => A missing value may only be flagged as corrected

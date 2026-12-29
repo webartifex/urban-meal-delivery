@@ -393,7 +393,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    @pytest.mark.parametrize("utilization", [-1, 101])
+    @pytest.mark.parametrize("utilization", [0, 101])
     def test_utilization_out_of_range(self, db_session, order, utilization):
         """Insert an instance with invalid data."""
         order.utilization = utilization
@@ -401,7 +401,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="utilization_from_0_to_100",
+            match="utilization_from_1_to_100",
         ):
             db_session.commit()
 
