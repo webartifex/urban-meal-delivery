@@ -15,8 +15,7 @@ runs:
         apt-get update
         apt-get install --no-install-recommends \
             r-base-dev \
-            r-cran-forecast \
-            r-cran-zoo \
+            r-recommended \
             -y
 
     # The only definition of the cached paths

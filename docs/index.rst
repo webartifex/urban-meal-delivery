@@ -42,23 +42,20 @@ So, R must be installed first, for example, on Debian:
 
    $ sudo apt install r-base r-base-dev libcurl4-openssl-dev libxml2-dev patchelf
 
-The R packages "forecast" and "zoo" need no manual setup.
-R only looks for them in two places:
+The R package "forecast" needs no manual setup.
+Its version is pinned (see ``R_PACKAGES`` in "src/velofy/init_r.py").
+R only looks for it in the project's ".cache/r_libs" folder.
 
-- the project's ".cache/r_libs" folder
-- the system-level libraries
-
-If they are missing in both, they are compiled from `CRAN`_
-into the ".cache/r_libs" folder the first time they are needed.
+If it is missing there or has another version,
+it is compiled into that folder the first time it is needed,
+together with all the R packages it needs.
+They all come from a copy of `CRAN`_ as of a fixed day.
 This takes several minutes and happens only once,
 unless the ".cache/" folder is deleted.
-The personal R library in the home folder is never used.
 
-To skip the compiling, install them system-wide, as the CI server does:
-
-.. code-block:: console
-
-   $ sudo apt install r-cran-forecast r-cran-zoo
+R packages installed system-wide (e.g., via ``apt``)
+or in the personal R library in the home folder are never used.
+Only the packages that are a part of R itself come from the system.
 
 
 Installation

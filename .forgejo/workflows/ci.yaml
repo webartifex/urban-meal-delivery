@@ -104,6 +104,49 @@ jobs:
           key: ${{ env.CACHE_KEY }}
 
 
+  r-packages:
+    name: Compile the R packages
+    runs-on: debian-13
+
+    # Stop hanging jobs (e.g., a stuck download of an R package)
+    timeout-minutes: 20
+
+    # The "tests" job restores the R packages with this key
+    outputs:
+      key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    steps:
+
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # The pins of the R packages are in src/velofy/init_r.py
+      # => Only look if the cache has them, without a download
+      - name: Look for the R packages in the cache
+        id: cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .cache/r_libs
+          key: r-packages-${{ runner.os }}-${{ hashFiles('src/velofy/init_r.py') }}
+          lookup-only: true
+
+      - name: Set up R, `uv`, `nox`, and `pre-commit`
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: ./.forgejo/actions/setup
+
+      # The session compiles the R packages before it runs the tests
+      - name: Compile the R packages
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: uv run nox -s test -- tests/test_init_r.py
+
+      - name: Save the R packages
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .cache/r_libs
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+
   sessions:
     name: List the test sessions
     runs-on: debian-13
@@ -136,7 +179,7 @@ jobs:
     # Forgejo appends the matrix values in parentheses to the name
     name: Run the tests
     runs-on: debian-13
-    needs: sessions
+    needs: [sessions, r-packages]
 
     # Stop hanging jobs (e.g., a test waiting for a database lock)
     timeout-minutes: 20
@@ -160,6 +203,13 @@ jobs:
 
       - name: Set up R, `uv`, `nox`, and `pre-commit`
         uses: ./.forgejo/actions/setup
+
+      # Without them, the `nox` session would compile the R packages itself
+      - name: Restore the R packages
+        uses: actions/cache/restore@v5
+        with:
+          path: .cache/r_libs
+          key: ${{ needs.r-packages.outputs.key }}
 
       - name: Run the `nox` session
         run: uv run nox -s ${{ matrix.session }}
