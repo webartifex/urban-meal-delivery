@@ -52,9 +52,18 @@ def gridify() -> None:
             .select_from(db.AddressPixelAssociation)
             .where(db.AddressPixelAssociation.grid_id == last_grid_id),
         ).scalar_one()
+
+        # Only pickup `Address`es are assigned to `Pixel`s
+        # => Compare with them and not with all `Address`es in the `city`
+        n_pickup_addresses = db.session.execute(
+            sa.select(sa.func.count(sa.distinct(db.Order.pickup_address_id)))
+            .join(db.Address, db.Address.id == db.Order.pickup_address_id)
+            .where(db.Address.city == city),
+        ).scalar_one()
+
         click.echo(
-            f"=> Assigned {n_assigned} out of {len(city.addresses)}"
-            f" addresses in {city.name}",
+            f"=> Assigned {n_assigned} out of {n_pickup_addresses}"
+            f" pickup addresses in {city.name}",
         )
 
     db.session.commit()

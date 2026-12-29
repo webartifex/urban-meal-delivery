@@ -51,6 +51,9 @@ def test_two_pixels_with_two_addresses(
     assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Grid)) == 1
     assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Pixel)) == 2
 
+    # The two delivery `Address`es are not counted
+    assert "Assigned 2 out of 2 pickup addresses" in result.output
+
 
 @pytest.mark.db
 def test_existing_grids_are_kept(cli, db_session, monkeypatch, city):
