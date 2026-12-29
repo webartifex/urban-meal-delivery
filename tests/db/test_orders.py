@@ -1186,13 +1186,13 @@ class TestProperties:
             int(order.delivery_early)
 
     def test_ad_hoc_order_cannot_be_late(self, order):
-        """Test Order.delivery_late property."""
+        """Test `Order.delivery_late` property."""
         # By default, the `OrderFactory` creates ad-hoc orders
         with pytest.raises(AttributeError, match="scheduled"):
             int(order.delivery_late)
 
     def test_scheduled_order_delivered_late(self, make_order):
-        """Test `Order.delivery_early` property."""
+        """Test `Order.delivery_late` property."""
         order = make_order(scheduled=True)
         # Schedule the order to a lot earlier
         order.scheduled_delivery_at -= dt.timedelta(hours=2)
@@ -1202,7 +1202,7 @@ class TestProperties:
         assert bool(result) is True
 
     def test_scheduled_order_not_delivered_late(self, make_order):
-        """Test `Order.delivery_early` property."""
+        """Test `Order.delivery_late` property."""
         order = make_order(scheduled=True)
         # Schedule the order to a lot later
         order.scheduled_delivery_at += dt.timedelta(hours=2)
