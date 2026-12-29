@@ -179,7 +179,8 @@ class OrderHistory:
 
         start_ats = pd.DatetimeIndex(intra_pixel[intra_pixel["n_orders"] > 0].index)
 
-        # Sanity check: Without an `Order`, the `Pixel` should not exist
+        # Sanity check: `.totals` only has `Pixel`s with an ad-hoc `Order`
+        # => A `Pixel` with only pre-orders fails the lookup above already
         if start_ats.empty:  # pragma: no cover
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
