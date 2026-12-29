@@ -371,7 +371,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci80_upper_bound_greater_than_lower_bound(self, db_session, forecast):
+    def test_ci80_lower_bound_above_upper_bound(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low80 is not None
         assert forecast.high80 is not None
@@ -393,7 +393,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_upper_bound_greater_than_lower_bound(self, db_session, forecast):
+    def test_ci95_lower_bound_above_upper_bound(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low95 is not None
         assert forecast.high95 is not None
@@ -415,7 +415,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_is_wider_than_ci80_at_low_end(self, db_session, forecast):
+    def test_ci95_narrower_than_ci80_at_low_end(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low80 is not None
         assert forecast.low95 is not None
@@ -430,7 +430,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_is_wider_than_ci80_at_high_end(self, db_session, forecast):
+    def test_ci95_narrower_than_ci80_at_high_end(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.high80 is not None
         assert forecast.high95 is not None
