@@ -82,7 +82,7 @@ class Courier(meta.Base):
             AND
             capacity <= 200
             """,
-            name="capacity_under_200_liters",
+            name="capacity_up_to_200_liters",
         ),
         sa.CheckConstraint(
             """

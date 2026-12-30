@@ -165,14 +165,14 @@ class ReplayedOrder(meta.Base):
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS TRUE
                 AND
                 (
-                    EXTRACT(HOUR FROM placed_at) < 11
+                    EXTRACT(HOUR FROM placed_at) < {meta.FIRST_HOUR}
                     OR
-                    22 < EXTRACT(HOUR FROM placed_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM placed_at)
                 )
             )
             """,
@@ -180,22 +180,22 @@ class ReplayedOrder(meta.Base):
         ),
         # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS FALSE
                 AND
                 (
                     (
-                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= {meta.FIRST_HOUR}
                         AND
                         NOT (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = {meta.FIRST_HOUR}
                             AND
                             EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
                         )
                     )
                     OR
-                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM scheduled_delivery_at)
                 )
             )
             """,
@@ -305,20 +305,20 @@ class ReplayedOrder(meta.Base):
         # Same range as the `Order.utilization`
         sa.CheckConstraint(
             """
-            0 <= utilization
+            1 <= utilization
             AND
             utilization <= 100
             """,
-            name="utilization_from_0_to_100",
+            name="utilization_from_1_to_100",
         ),
         # The platform operates from 11 am to 11 pm
         # => All orders are dispatched between 11 am and midnight
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
-                EXTRACT(HOUR FROM restaurant_notified_at) < 11
+                EXTRACT(HOUR FROM restaurant_notified_at) < {meta.FIRST_HOUR}
                 OR
-                EXTRACT(HOUR FROM dispatch_at) < 11
+                EXTRACT(HOUR FROM dispatch_at) < {meta.FIRST_HOUR}
             )
             """,
             name="orders_dispatched_in_operating_hours",

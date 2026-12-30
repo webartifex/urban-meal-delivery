@@ -16,7 +16,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
     """Create instances of the `db.Order` model.
 
     This factory creates ad-hoc `Order`s while the `ScheduledOrderFactory`
-    below creates pre-orders. They are split into two classes mainly
+    creates pre-orders. They are split into two classes mainly
     because the logic regarding how the timestamps are calculated from
     each other differs.
 
@@ -32,7 +32,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
         """Define flags that overwrite some attributes.
 
         The `factory.Trait`s in this class are executed after all
-        the normal attributes in the `OrderFactory` classes were evaluated.
+        the normal attributes in the `*OrderFactory` classes were evaluated.
 
         Flags:
             cancel_before_pickup
@@ -40,7 +40,7 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
         """
 
         # Timestamps after `cancelled_at` are discarded
-        # by the `post_generation` hook at the end of the `OrderFactory`
+        # by the `post_generation` hook at the end of the `AdHocOrderFactory`
         cancel_ = factory.Trait(  # -> leading underscore does not work
             cancelled=True,
             cancelled_at_corrected=False,
@@ -210,10 +210,12 @@ class AdHocOrderFactory(alchemy.SQLAlchemyModelFactory):
             ).meters
         ),
     )
+    # In km/h, like the column in the model => 3.6 converts from m/s
     logged_avg_speed = factory.LazyAttribute(
         lambda obj: round(
             (
-                obj.logged_avg_speed_distance
+                3.6
+                * obj.logged_avg_speed_distance
                 / (obj.delivery_at - obj.pickup_at).total_seconds()
             ),
             2,

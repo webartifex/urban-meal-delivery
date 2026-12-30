@@ -207,7 +207,7 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="realistic_bicycle_distance"):
             db_session.commit()
 
-    def test_air_distance_shorter_than_bicycle_distance(self, db_session, path):
+    def test_bicycle_distance_shorter_than_air_distance(self, db_session, path):
         """Insert an instance with invalid data."""
         path.bicycle_distance = round(0.75 * path.air_distance)
         db_session.add(path)
@@ -372,7 +372,7 @@ class TestFromAddresses:
 
         assert result == 1
 
-    def test_two_paths_for_three_addresses(self, make_address):
+    def test_three_paths_for_three_addresses(self, make_address):
         """Test instantiation of a new `GooglePath` instance."""
         result = len(db.GooglePath.from_addresses(*[make_address() for _ in range(3)]))
 
@@ -530,11 +530,16 @@ class TestSyncWithGoogleMaps:
         path.bicycle_distance = None
         del api_response["routes"][0]["distanceMeters"]
         del api_response["routes"][0]["duration"]
+        # A route of 0 meters comes with only one point
+        api_response["routes"][0]["polyline"]["encodedPolyline"] = (
+            utils.encode_polyline(POINTS[:1])
+        )
 
         path.sync_with_google_maps()
 
         assert path.bicycle_distance == 0
         assert path.bicycle_duration == 0
+        assert path._directions == [list(POINTS[0]), list(POINTS[0])]
 
     def test_no_route(self, path, api_response):
         """Google Maps finds no route."""
@@ -647,8 +652,8 @@ class TestProperties:
         """Test `GooglePath.waypoints` property."""
         result = path.waypoints
 
-        # There are 5 inner points, excluding start and end,
-        # i.e., the `.first_address` and `second_address`
+        # The 5 points of the `path` fixture, with its start and end,
+        # which are not the `.first_address` and `.second_address` themselves
         assert len(result) == 5
 
     def test_waypoints_is_cached(self, path):

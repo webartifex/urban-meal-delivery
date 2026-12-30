@@ -7,7 +7,7 @@ Revises: #26711cd3f9b9
 
 1) Remove orders
 
-Some restaurants have orders to be picked up at an address that
+Some restaurants have orders to be picked up at an address that is
 not their primary address. That is ok if that address is the location
 of a second franchise. However, for a small number of restaurants
 there is only exactly one order at that other address that often is
@@ -118,7 +118,7 @@ WHERE
 
 4) Ensure every `Restaurant` has exactly one `Address`.
 
-Replace the current `ForeignKeyConstraint` to from `Order` to `Restaurant`
+Replace the current `ForeignKeyConstraint` from `Order` to `Restaurant`
 with one that also includes the `Order.pickup_address_id`.
 """
 

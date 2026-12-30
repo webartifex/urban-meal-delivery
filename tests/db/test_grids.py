@@ -179,6 +179,26 @@ class TestGridification:
         assert len(result.pixels) == 0
 
     @pytest.mark.no_cover
+    def test_no_pixel_with_one_address_in_another_utm_zone(
+        self,
+        city,
+        order,
+        addresses_mock,
+    ):
+        """An `address` in another UTM zone is discarded as well."""
+        # The UTM bands change at 48 degrees north => "31T" instead of "31U"
+        order.pickup_address.latitude = 47.99
+        addresses_mock.return_value = [order.pickup_address]
+
+        # `+1` as otherwise there would be a second pixel in one direction
+        side_length = max(city.total_x, city.total_y) + 1
+
+        result = db.Grid.gridify(city=city, side_length=side_length)
+
+        assert isinstance(result, db.Grid)
+        assert len(result.pixels) == 0
+
+    @pytest.mark.no_cover
     def test_no_pixel_with_one_address_too_far_west(self, city, order, addresses_mock):
         """An `address` outside the `city`'s viewport is discarded.
 

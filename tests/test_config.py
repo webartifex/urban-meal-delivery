@@ -26,13 +26,13 @@ def test_invalid_config():
 
 @pytest.mark.parametrize("env", envs)
 def test_database_uri_set(env, monkeypatch):
-    """Package does NOT emit warning if DATABASE_URI is set."""
+    """Package does NOT emit warning if `DATABASE_URI` is set."""
     uri = "postgresql://user:password@localhost/db"
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", uri)
 
-    # Prevent that a warning is emitted for a missing `R_LIBS_PATH`
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", ".cache/r_libs")
+    # `pytest-env` sets `TESTING`, which silences the warning in any case
+    monkeypatch.delenv("TESTING", raising=False)
 
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always")
@@ -43,14 +43,11 @@ def test_database_uri_set(env, monkeypatch):
 
 @pytest.mark.parametrize("env", envs)
 def test_no_database_uri_set_with_testing_env_var(env, monkeypatch):
-    """Package does not work without DATABASE_URI set in the environment."""
+    """Package does NOT emit a warning without `DATABASE_URI` if `TESTING` is set."""
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", None)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", None)
 
     monkeypatch.setenv("TESTING", "true")
-
-    # Prevent that a warning is emitted for a missing `R_LIBS_PATH`
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", ".cache/r_libs")
 
     with warnings.catch_warnings(record=True) as record:
         warnings.simplefilter("always")
@@ -61,70 +58,42 @@ def test_no_database_uri_set_with_testing_env_var(env, monkeypatch):
 
 @pytest.mark.parametrize("env", envs)
 def test_no_database_uri_set_without_testing_env_var(env, monkeypatch):
-    """Package does not work without DATABASE_URI set in the environment."""
+    """Package emits a warning without `DATABASE_URI` if `TESTING` is not set."""
     monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", None)
     monkeypatch.setattr(configuration.TestingConfig, "DATABASE_URI", None)
 
     monkeypatch.delenv("TESTING", raising=False)
 
-    # Prevent that a warning is emitted for a missing `R_LIBS_PATH`
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", ".cache/r_libs")
-
-    with pytest.warns(UserWarning, match='no "DATABASE_URI"'):
+    with pytest.warns(UserWarning, match="no `DATABASE_URI`"):
         configuration.make_config(env)
 
 
-@pytest.mark.parametrize("env", envs)
-def test_r_libs_path_set(env, monkeypatch):
-    """Package does NOT emit a warning if R_LIBS is set in the environment."""
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", ".cache/r_libs")
+@pytest.mark.parametrize("value", ["true", "True", " TRUE ", "yes", "1"])
+def test_testing_switched_on(value, monkeypatch):
+    """The `TESTING` variable is on for "true", "yes", and "1"."""
+    monkeypatch.setenv("TESTING", value)
 
-    # Prevent that a warning is emitted for a missing `DATABASE_URI`
-    uri = "postgresql://user:password@localhost/db"
-    monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
-
-    with warnings.catch_warnings(record=True) as record:
-        warnings.simplefilter("always")
-        configuration.make_config(env)
-
-    assert len(record) == 0
+    assert configuration.is_testing() is True
 
 
-@pytest.mark.parametrize("env", envs)
-def test_no_r_libs_path_set_with_testing_env_var(env, monkeypatch):
-    """Package emits a warning if no R_LIBS is set in the environment ...
+@pytest.mark.parametrize("value", ["false", "False", "FALSE", "no", "0", "", None])
+def test_testing_switched_off(value, monkeypatch):
+    """The `TESTING` variable is off for "false", "no", "0", or if empty or not set."""
+    if value is None:
+        monkeypatch.delenv("TESTING", raising=False)
+    else:
+        monkeypatch.setenv("TESTING", value)
 
-    ... when not testing.
-    """
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", None)
-    monkeypatch.setenv("TESTING", "true")
-
-    # Prevent that a warning is emitted for a missing `DATABASE_URI`
-    uri = "postgresql://user:password@localhost/db"
-    monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
-
-    with warnings.catch_warnings(record=True) as record:
-        warnings.simplefilter("always")
-        configuration.make_config(env)
-
-    assert len(record) == 0
+    assert configuration.is_testing() is False
 
 
-@pytest.mark.parametrize("env", envs)
-def test_no_r_libs_path_set_without_testing_env_var(env, monkeypatch):
-    """Package emits a warning if no R_LIBS is set in the environment ...
+@pytest.mark.parametrize("value", ["on", "off", "ture", "2"])
+def test_testing_with_an_unknown_value(value, monkeypatch):
+    """A typo must not silently select the wrong configuration."""
+    monkeypatch.setenv("TESTING", value)
 
-    ... when not testing.
-    """
-    monkeypatch.setattr(configuration.Config, "R_LIBS_PATH", None)
-    monkeypatch.delenv("TESTING", raising=False)
-
-    # Prevent that a warning is emitted for a missing `DATABASE_URI`
-    uri = "postgresql://user:password@localhost/db"
-    monkeypatch.setattr(configuration.ProductionConfig, "DATABASE_URI", uri)
-
-    with pytest.warns(UserWarning, match='no "R_LIBS"'):
-        configuration.make_config(env)
+    with pytest.raises(ValueError, match="`TESTING` must be"):
+        configuration.is_testing()
 
 
 def test_random_testing_schema():

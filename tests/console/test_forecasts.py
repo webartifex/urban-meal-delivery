@@ -218,25 +218,33 @@ class TestTacticalHeuristic:
         assert result.exit_code == 0
         assert not load_forecasts()
 
-    def test_from_after_to(self, cli):
-        """The first day must not be after the last one."""
+    @pytest.mark.usefixtures("_busy_and_quiet_pixel")
+    def test_pixel_with_only_pre_orders(
+        self,
+        cli,
+        db_session,
+        grid,
+        make_address,
+        make_restaurant,
+        make_order,
+        load_forecasts,
+    ):
+        """Scheduled `Order`s are no demand, so there is nothing to predict."""
+        pre_order_pixel = db.Pixel(id=3, grid=grid, n_x=2, n_y=0)
+        db_session.add(pre_order_pixel)
+        address = make_address()
+        address.pixels.append(pre_order_pixel)
+        restaurant = make_restaurant(address=address)
+        db_session.add(make_order(restaurant=restaurant, scheduled=True))
+        db_session.commit()
+
         result = cli.invoke(
             forecasts.tactical_heuristic,
-            ["--city", "paris", "--from", "2016-10-02", "--to", "2016-10-01"],
+            ["--city", "paris", "--model", "hsma"],
         )
 
-        assert result.exit_code == 1
-        assert '"--from" must not be after "--to"' in result.output
-
-    def test_short_training_horizon_without_a_model(self, cli):
-        """The heuristic only works for 7 and 8 weeks."""
-        result = cli.invoke(
-            forecasts.tactical_heuristic,
-            ["--city", "paris", "--train-horizon", "6"],
-        )
-
-        assert result.exit_code == 1
-        assert 'requires "--model"' in result.output
+        assert result.exit_code == 0
+        assert {row.pixel_id for row in load_forecasts()} == {1}
 
     @pytest.mark.r
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")
@@ -266,7 +274,15 @@ class TestTacticalHeuristic:
         assert after[-1].start_at == missing.start_at
 
     @pytest.mark.usefixtures("_busy_and_quiet_pixel")
-    @pytest.mark.parametrize("model", [None, "hets", "trivial"])
+    @pytest.mark.parametrize(
+        "model",
+        [
+            # Without a model and with "hets", the command calls R
+            pytest.param(None, marks=pytest.mark.r),
+            pytest.param("hets", marks=pytest.mark.r),
+            "trivial",
+        ],
+    )
     def test_skip_existing_forecasts(self, cli, monkeypatch, model):
         """Do not even look at the `Forecast`s already in the database."""
         args = ["--city", "paris"]
@@ -284,23 +300,6 @@ class TestTacticalHeuristic:
 
         assert cli.invoke(forecasts.tactical_heuristic, args).exit_code == 0
         assert not calls
-
-    def test_offset_not_shorter_than_time_step(self, cli):
-        """An offset of 45 minutes does not work with 30-minute time steps."""
-        result = cli.invoke(
-            forecasts.tactical_heuristic,
-            ["--city", "paris", "--time-step", "30", "--offset", "45"],
-        )
-
-        assert result.exit_code == 1
-        assert '"--offset" must be shorter than "--time-step"' in result.output
-
-    def test_forget_the_city(self, cli):
-        """There is no default for the city."""
-        result = cli.invoke(forecasts.tactical_heuristic)
-
-        assert result.exit_code == 2
-        assert "Missing option '--city'" in result.output
 
     @pytest.mark.usefixtures("db_session")
     def test_no_city(self, cli):
@@ -322,3 +321,47 @@ class TestTacticalHeuristic:
 
         assert result.exit_code == 1
         assert "Paris has no grid" in result.output
+
+
+class TestInvalidOptions:
+    """Test the `tactical-forecasts` command with invalid options.
+
+    The command stops before it uses the database.
+    """
+
+    def test_from_after_to(self, cli):
+        """The first day must not be after the last one."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--from", "2016-10-02", "--to", "2016-10-01"],
+        )
+
+        assert result.exit_code == 1
+        assert '"--from" must not be after "--to"' in result.output
+
+    def test_short_training_horizon_without_a_model(self, cli):
+        """The heuristic only works for 7 and 8 weeks."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--train-horizon", "6"],
+        )
+
+        assert result.exit_code == 1
+        assert 'requires "--model"' in result.output
+
+    def test_offset_not_shorter_than_time_step(self, cli):
+        """An offset of 45 minutes does not work with 30-minute time steps."""
+        result = cli.invoke(
+            forecasts.tactical_heuristic,
+            ["--city", "paris", "--time-step", "30", "--offset", "45"],
+        )
+
+        assert result.exit_code == 1
+        assert '"--offset" must be shorter than "--time-step"' in result.output
+
+    def test_forget_the_city(self, cli):
+        """There is no default for the city."""
+        result = cli.invoke(forecasts.tactical_heuristic)
+
+        assert result.exit_code == 2
+        assert "Missing option '--city'" in result.output

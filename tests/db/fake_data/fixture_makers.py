@@ -73,7 +73,7 @@ def make_restaurant(make_address):
 
 @pytest.fixture
 def make_order(make_address, make_courier, make_customer, make_restaurant):
-    """Replaces `OrderFactory.build()`: Create a `Order`."""
+    """Replaces `*OrderFactory.build()`: Create an `Order`."""
     # Identifiers start at 1 in every test, independent of the test order
     factories.AdHocOrderFactory.reset_sequence(1)
 
@@ -86,7 +86,7 @@ def make_order(make_address, make_courier, make_customer, make_restaurant):
             scheduled: if an `Order` is a pre-order
             restaurant: who receives the `Order`; defaults to a new `Restaurant`
             courier: who delivered the `Order`; defaults to a new `Courier`
-            **kwargs: additional keyword arguments forwarded to the `OrderFactory`
+            **kwargs: additional keyword arguments forwarded to the `*OrderFactory`
 
         Returns:
             order
@@ -125,7 +125,7 @@ def make_replay_order(make_order, simulation):
     def func(*, scheduled=False, order=None, **kwargs):
         """Create a new `ReplayedOrder`.
 
-        Each `ReplayOrder` is made by a new `Customer` with a unique `Address`.
+        Each `ReplayedOrder` is made by a new `Customer` with a unique `Address`.
 
         Args:
             scheduled: if an `Order` is a pre-order

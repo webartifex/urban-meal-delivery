@@ -66,7 +66,7 @@ class TestInvalidArguments:
     @pytest.mark.parametrize("nt", [-99, -1, 0, 1, 99, 125])
     def test_nt_not_at_least_the_default(self, vertical_no_demand, nt):
         """`nt` must be odd and `>= default_nt`."""
-        # `default_nt` becomes 161
+        # `default_nt` becomes 127
         default_nt = math.ceil(
             (1.5 * test_config.VERTICAL_FREQUENCY_LONG) / (1 - (1.5 / NS)),
         )

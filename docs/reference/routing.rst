@@ -1,0 +1,4 @@
+Routing
+=======
+
+.. automodule:: velofy.routing

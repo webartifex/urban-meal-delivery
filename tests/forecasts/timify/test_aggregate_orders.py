@@ -218,8 +218,10 @@ class TestAggregateOrders:
         )
         db_session.add(ad_hoc_order)
 
+        # The first scheduled delivery is at 11:45
+        # => From noon on, all quarters of an hour are valid
         scheduled_hour = random.randint(
-            pkg_config.SERVICE_START,
+            pkg_config.SERVICE_START + 1,
             pkg_config.SERVICE_END - 1,
         )
 

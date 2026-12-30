@@ -168,14 +168,19 @@ class TestRelateTo:
         with pytest.raises(RuntimeError, match="once"):
             location.relate_to(origin)
 
-    def test_call_relate_to_with_far_away_other(
-        self,
-        location,
-        faraway_location,
-    ):
-        """The `other` origin must be in the same UTM zone."""
-        with pytest.raises(ValueError, match="must be in the same zone"):
-            location.relate_to(faraway_location)
+    @pytest.mark.parametrize(
+        ["latitude", "longitude", "zone"],
+        [(47.99, 2.35, "31T"), (48.85, -0.01, "30U")],
+    )
+    def test_relate_to_origin_in_another_zone(self, origin, latitude, longitude, zone):
+        """`.x` and `.y` are measured in the UTM zone of the `other` origin."""
+        outlier = utils.Location(latitude, longitude)
+        assert outlier.zone == zone  # sanity check
+
+        outlier.relate_to(origin)
+
+        # South of or west of the `city`'s southwest corner
+        assert outlier.x < 0 or outlier.y < 0
 
     def test_access_x_without_origin(self, location):
         """`.relate_to()` must be called before `.x` can be accessed."""

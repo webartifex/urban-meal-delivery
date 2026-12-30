@@ -67,7 +67,7 @@ class GooglePath(meta.Base):
 
     In contrast, a `GooglePath` costs an API call,
     which is why we always cache it in the database to be able to re-use it.
-    `GooglePlath` is the reference to benchmark OSRM against.
+    `GooglePath` is the reference to benchmark OSRM against.
 
     As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
@@ -186,7 +186,7 @@ class GooglePath(meta.Base):
             name="google_data_are_complete",
         ),
         sa.CheckConstraint(
-            "json_array_length(directions) >= 2",
+            "2 <= json_array_length(directions)",
             name="directions_have_a_start_and_an_end",
         ),
     )
@@ -396,6 +396,12 @@ class GooglePath(meta.Base):
         self.bicycle_duration = round(float(duration.removesuffix("s")))
 
         points = utils.decode_polyline(route["polyline"]["encodedPolyline"])
+
+        # A route of 0 meters has only one point
+        # => It is both the start and the end
+        if len(points) == 1:
+            points *= 2
+
         self._directions = [list(point) for point in points]
 
         self._forget_waypoints()

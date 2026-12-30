@@ -7,6 +7,7 @@ Reference
    reference/configuration
    reference/database
    reference/forecasts
+   reference/routing
 
 The command line interface is described in the README of the `repository`_.
 

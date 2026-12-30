@@ -9,8 +9,8 @@ Example:
     >>> notre_dame = db.Address(latitude=48.8530, longitude=2.3499)
     >>> eiffel_tower = db.Address(latitude=48.8584, longitude=2.2945)
     >>> network = Network("Paris")
-    >>> network.path(notre_dame, eiffel_tower)
-    <Path: 5072 meters in 1373 seconds>
+    >>> network.path(notre_dame, eiffel_tower)  # The numbers depend on the map
+    <Path: ... meters in ... seconds>
 
 See:
     https://project-osrm.org/
@@ -48,6 +48,8 @@ class Path:
     duration: float
 
     # Along the streets, from the start to the end
+    # => Without an origin, so `Location.relate_to()` must set one first
+    #    before their `.x` and `.y` can be used
     waypoints: list[utils.Location]
 
     def __repr__(self) -> str:
@@ -89,7 +91,7 @@ class Network:
 
         # OSRM only says that some files are missing
         if not path.with_suffix(".osrm.mldgr").exists():
-            msg = f'no network for {city_name} in the "OSRM_PATH" folder'
+            msg = f"no network for {city_name} in the `OSRM_PATH` folder"
             raise FileNotFoundError(msg)
 
         self._city_name = city_name

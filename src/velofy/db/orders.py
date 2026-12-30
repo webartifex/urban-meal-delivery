@@ -304,14 +304,14 @@ class Order(meta.Base):
             name="either_ad_hoc_or_scheduled_order",
         ),
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS TRUE
                 AND
                 (
-                    EXTRACT(HOUR FROM placed_at) < 11
+                    EXTRACT(HOUR FROM placed_at) < {meta.FIRST_HOUR}
                     OR
-                    22 < EXTRACT(HOUR FROM placed_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM placed_at)
                 )
             )
             """,
@@ -319,22 +319,22 @@ class Order(meta.Base):
         ),
         # The first scheduled delivery is at 11:45 and the last one before 23:00
         sa.CheckConstraint(
-            """
+            f"""
             NOT (
                 ad_hoc IS FALSE
                 AND
                 (
                     (
-                        EXTRACT(HOUR FROM scheduled_delivery_at) <= 11
+                        EXTRACT(HOUR FROM scheduled_delivery_at) <= {meta.FIRST_HOUR}
                         AND
                         NOT (
-                            EXTRACT(HOUR FROM scheduled_delivery_at) = 11
+                            EXTRACT(HOUR FROM scheduled_delivery_at) = {meta.FIRST_HOUR}
                             AND
                             EXTRACT(MINUTE FROM scheduled_delivery_at) = 45
                         )
                     )
                     OR
-                    22 < EXTRACT(HOUR FROM scheduled_delivery_at)
+                    {meta.LAST_HOUR} < EXTRACT(HOUR FROM scheduled_delivery_at)
                 )
             )
             """,
@@ -407,11 +407,11 @@ class Order(meta.Base):
         ),
         sa.CheckConstraint(
             """
-            0 <= utilization
+            1 <= utilization
             AND
             utilization <= 100
             """,
-            name="utilization_from_0_to_100",
+            name="utilization_from_1_to_100",
         ),
         # A set value always has its `*_corrected` flag
         # => A missing value may only be flagged as corrected
@@ -960,10 +960,19 @@ class Order(meta.Base):
     def path(self) -> routing.Path:
         """The path by OSRM from `.pickup_address` to `.delivery_address`.
 
+        Like the ones of a `GooglePath`, its `.waypoints`
+        relate to `.pickup_address.city.southwest`.
+
         Cached because the underlying addresses never change.
         """
-        network = self.pickup_address.city.network
-        return network.path(self.pickup_address, self.delivery_address)
+        city = self.pickup_address.city
+        path = city.network.path(self.pickup_address, self.delivery_address)
+
+        # OSRM knows nothing about the `city` => Set the origin here
+        for waypoint in path.waypoints:
+            waypoint.relate_to(city.southwest)
+
+        return path
 
     # == Methods ==
 

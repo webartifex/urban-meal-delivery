@@ -18,7 +18,7 @@ Further sessions run on demand with `uv run nox -s <session>`:
 - "ci-check-format": Ensure the "format" session changes nothing
 - "ci-check-history": Ensure a feature branch contains no merge commits
 - "ci-check-uv-versions": Ensure all places specify the same `uv` version
-- "ci-docs": Build the documentation with `spinx` for publication
+- "ci-docs": Build the documentation with `sphinx` for publication
 - "ci-install-pythons": Install all supported Pythons and pin the main one
 - "ci-test-matrix": List the test sessions for the CI matrix as JSON
 - "deps-audit": Check dependencies for known vulnerabilities
@@ -49,6 +49,7 @@ import typing as t
 import urllib.parse
 
 import nox
+import platformdirs
 from packaging import specifiers as pkg_specifiers
 from packaging import version as pkg_version
 
@@ -163,7 +164,7 @@ SUPPORTED_PYTHONS = load_supported_python_versions()
 # of this file, and satisfy "requires-python" in pyproject.toml
 MAIN_PYTHON = "3.14"
 
-# All `SUPPORTED_VERSIONS` except the `MAIN_PYTHON`
+# All `SUPPORTED_PYTHONS` except the `MAIN_PYTHON`
 # => One "test-with" session each, also used in the "ci-test-matrix" session
 NON_MAIN_PYTHONS = tuple(py for py in SUPPORTED_PYTHONS if py != MAIN_PYTHON)
 
@@ -412,7 +413,7 @@ def create_develop_environment(session: nox.Session) -> None:
     it is used as the location of the environment instead of ".venv".
 
     Then, `uv run` only uses that environment
-    with "UV_PROJECT_ENVIRONMENT" set to the same location.
+    with `UV_PROJECT_ENVIRONMENT` set to the same location.
     """
     location, *further_args = session.posargs or (".venv",)
 
@@ -484,7 +485,7 @@ def audit_dependencies(session: nox.Session) -> None:
 
 @nox.session(name="ci-docs", python=MAIN_PYTHON)
 def build_docs_for_ci(session: nox.Session) -> None:
-    """Build the documentation with `spinx` for publication.
+    """Build the documentation with `sphinx` for publication.
 
     Unlike the "docs" session, external links are not checked
     and Sphinx's internal files go elsewhere.
@@ -766,6 +767,7 @@ def initialize_project(session: nox.Session) -> None:
     - Configure `git blame`
     - Check out the papers (i.e., the `git` submodules)
     - Trust the notebooks
+    - Repair the permissions of the cache `nox` uses to find Pythons
     """
     # Without a ".python-version" file, `uv` picks the newest installed Python
     session.run("uv", "python", "pin", MAIN_PYTHON)
@@ -793,6 +795,16 @@ def initialize_project(session: nox.Session) -> None:
         "trust",
         *sorted(pathlib.Path("notebooks").glob("*.ipynb")),
     )
+
+    # `python-discovery` (used by `nox`) only caches in folders
+    # that neither the group nor others can write to
+    # => Repair folders created with a `umask` like 0002
+    if os.name == "posix":
+        cache = pathlib.Path(platformdirs.user_cache_dir("nox")) / "python-discovery"
+        if cache.is_dir():
+            for path in (cache, *cache.rglob("*")):
+                if not path.is_symlink():
+                    path.chmod(path.stat().st_mode & ~0o022)
 
 
 @nox.session(name="clean-cwd", python=MAIN_PYTHON, venv_backend="none")
@@ -865,15 +877,19 @@ def verify_database_objects(session: nox.Session) -> None:
     should be, possibly after applying some `alembic` migrations.
 
     The "live" database is specified either with the environment
-    variable "DATABASE_URI" or as the only positional argument:
+    variable `DATABASE_URI` or as the only positional argument:
     `uv run nox -s verify-db-objects -- DATABASE_URI`
+
+    An argument stays in the history of the shell. So, a `DATABASE_URI`
+    with a password should come from the environment or the ".env" file,
+    or the password from a "~/.pgpass" file.
     """
     start(session)
 
     live_db_uri, *further_args = session.posargs or (os.getenv("DATABASE_URI"),)
 
     if not live_db_uri or further_args:
-        session.error('must provide "DATABASE_URI" and nothing else')
+        session.error("must provide `DATABASE_URI` and nothing else")
 
     install_pinned(session, ".", "sqlalchemy-diff")
 
@@ -988,7 +1004,12 @@ def do_not_reuse(session: nox.Session, *, raise_error: bool = True) -> None:
 def start(session: nox.Session) -> None:
     """Show generic info about a session."""
     if session.posargs:
-        session.debug(f"Received extra arguments: {session.posargs}")
+        # An argument may be a database URI with a password => Never show it
+        shown = [
+            re.sub(r"(://[^:/@\s]+):[^@/\s]+@", r"\1:***@", arg)
+            for arg in session.posargs
+        ]
+        session.debug(f"Received extra arguments: {shown}")
 
     session.debug("Some generic information about the environment")
 
@@ -1078,6 +1099,10 @@ def run_pytest(
         *TEST_DEPENDENCIES,
         *extra_dependencies,
     )
+
+    # As `pytest-env` does for `pytest`,
+    # keep `velofy` from loading the production configuration
+    session.env["TESTING"] = "true"
 
     # Install missing R packages before the tests
     # => Compiling them would exceed the tests' timeout

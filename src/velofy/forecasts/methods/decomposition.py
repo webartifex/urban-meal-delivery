@@ -32,7 +32,7 @@ def stl(  # noqa: C901,PLR0912,PLR0913,PLR0915
     This is a Python wrapper around the corresponding R function.
 
     See:
-        https://otexts.com/fpp3/stl.html
+        https://otexts.com/fpp3/decomposition.html#sec-stl
         https://www.nniiem.ru/file/news/2016/stl-statistical-model.pdf
         https://www.rdocumentation.org/packages/stats/topics/stl
 

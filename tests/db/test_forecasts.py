@@ -110,6 +110,27 @@ class TestConstraints:
         ):
             db_session.commit()
 
+    @pytest.mark.parametrize("hour", [11, 22])
+    def test_valid_start_at_in_the_first_and_last_operating_hour(
+        self,
+        db_session,
+        forecast,
+        hour,
+    ):
+        """Insert an instance with valid data.
+
+        The hours are not taken from the settings on purpose
+        => The test fails if the settings and the migrations disagree.
+        """
+        forecast.start_at = dt.datetime(
+            forecast.start_at.year,
+            forecast.start_at.month,
+            forecast.start_at.day,
+            hour,
+        )
+        db_session.add(forecast)
+        db_session.commit()
+
     def test_invalid_start_at_not_quarter_of_hour(self, db_session, forecast):
         """Insert an instance with invalid data."""
         forecast.start_at += dt.timedelta(minutes=1)
@@ -163,7 +184,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="training_horizon_must_be_positive",
+            match="train_horizon_must_be_positive",
         ):
             db_session.commit()
 
@@ -371,7 +392,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci80_upper_bound_greater_than_lower_bound(self, db_session, forecast):
+    def test_ci80_lower_bound_above_upper_bound(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low80 is not None
         assert forecast.high80 is not None
@@ -393,7 +414,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_upper_bound_greater_than_lower_bound(self, db_session, forecast):
+    def test_ci95_lower_bound_above_upper_bound(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low95 is not None
         assert forecast.high95 is not None
@@ -415,7 +436,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_is_wider_than_ci80_at_low_end(self, db_session, forecast):
+    def test_ci95_narrower_than_ci80_at_low_end(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.low80 is not None
         assert forecast.low95 is not None
@@ -430,7 +451,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    def test_ci95_is_wider_than_ci80_at_high_end(self, db_session, forecast):
+    def test_ci95_narrower_than_ci80_at_high_end(self, db_session, forecast):
         """Insert an instance with invalid data."""
         assert forecast.high80 is not None
         assert forecast.high95 is not None

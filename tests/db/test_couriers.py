@@ -68,7 +68,7 @@ class TestConstraints:
         courier.capacity = -1
         db_session.add(courier)
 
-        with pytest.raises(sa_exc.IntegrityError, match="capacity_under_200_liters"):
+        with pytest.raises(sa_exc.IntegrityError, match="capacity_up_to_200_liters"):
             db_session.commit()
 
     def test_too_much_capacity(self, db_session, courier):
@@ -76,7 +76,7 @@ class TestConstraints:
         courier.capacity = 999
         db_session.add(courier)
 
-        with pytest.raises(sa_exc.IntegrityError, match="capacity_under_200_liters"):
+        with pytest.raises(sa_exc.IntegrityError, match="capacity_up_to_200_liters"):
             db_session.commit()
 
     def test_negative_pay_per_hour(self, db_session, courier):

@@ -8,7 +8,6 @@ import sqlalchemy as sa
 
 from velofy import config as pkg_config
 from velofy import db
-from velofy.forecasts import models
 
 
 class OrderHistory:
@@ -81,7 +80,7 @@ class OrderHistory:
 
         return self._data
 
-    def aggregate_orders(self) -> pd.DataFrame:  # pragma: no cover
+    def aggregate_orders(self) -> pd.DataFrame:
         """Generate and load all order totals from the database."""
         placed_at = db.Order.placed_at
 
@@ -169,18 +168,19 @@ class OrderHistory:
             "start_at"s with at least one order
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         start_ats = pd.DatetimeIndex(intra_pixel[intra_pixel["n_orders"] > 0].index)
 
-        # Sanity check: Without an `Order`, the `Pixel` should not exist
+        # Sanity check: `.totals` only has `Pixel`s with an ad-hoc `Order`
+        # => A `Pixel` with only pre-orders fails the lookup above already
         if start_ats.empty:  # pragma: no cover
             msg = "no orders in the pixel"
             raise RuntimeError(msg)
@@ -197,7 +197,7 @@ class OrderHistory:
             minimum "start_at" from when orders take place
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         return self._start_ats_with_orders(pixel_id).min().to_pydatetime()
@@ -212,7 +212,7 @@ class OrderHistory:
             maximum "start_at" from when orders take place
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid
             RuntimeError: if the pixel has no orders
         """
         return self._start_ats_with_orders(pixel_id).max().to_pydatetime()
@@ -245,14 +245,14 @@ class OrderHistory:
                 (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_at` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
@@ -312,14 +312,14 @@ class OrderHistory:
             training time series, frequency, actual order counts on `predict_day`
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_day` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_day >= pkg_config.CUTOFF_DAY.date():  # pragma: no cover
@@ -386,14 +386,14 @@ class OrderHistory:
                 (the latter as a one-element `pd.Series`)
 
         Raises:
-            LookupError: if `pixel_id` is not in the grid,
+            LookupError: if `pixel_id` has no ad-hoc orders in the grid,
                 or `predict_at` is not in `.totals`
             RuntimeError: if the time series slice is not entirely in `.totals`
         """
         try:
             intra_pixel = self.totals.loc[pixel_id]
         except KeyError:
-            msg = "the `pixel_id` is not in the `grid`"
+            msg = "the `pixel_id` has no ad-hoc orders in the `grid`"
             raise LookupError(msg) from None
 
         if predict_at >= pkg_config.CUTOFF_DAY:  # pragma: no cover
@@ -476,52 +476,3 @@ class OrderHistory:
         n_days = 7 * train_horizon
 
         return round(float(training_ts.sum()) / n_days, 1)
-
-    def choose_tactical_model(
-        self,
-        pixel_id: int,
-        *,
-        predict_day: dt.date,
-        train_horizon: int,
-    ) -> models.ForecastingModelABC:
-        """Choose the most promising forecasting `*Model` for tactical purposes.
-
-        The best model depends on the average daily demand (ADD)
-        and the length of the training horizon.
-        The rules are deduced from "Table 1: Top-3 models by ..." in the article
-        "Real-time demand forecasting for an urban delivery platform".
-        It is the first research paper published for this `velofy` project.
-
-        See:
-            https://code.webartifex.de/alexander/velofy-forecasting/src/branch/main/paper.pdf
-            https://www.sciencedirect.com/science/article/pii/S1366554520307936
-
-        Args:
-            pixel_id: pixel for which a forecasting `*Model` is chosen
-            predict_day: day for which demand is to be predicted with the `*Model`
-            train_horizon: weeks available for training the `*Model`
-
-        Returns:
-            most promising forecasting `*Model`
-
-        Raises:
-            RuntimeError: if no rule matches the ADD and the `train_horizon`
-        """
-        add = self.avg_daily_demand(
-            pixel_id=pixel_id,
-            predict_day=predict_day,
-            train_horizon=train_horizon,
-        )
-
-        # The rules below hold for 7 and 8 weeks only
-        if train_horizon in {7, 8}:
-            if add >= 10:  # = "high" or "medium demand"
-                return models.HorizontalETSModel(order_history=self)
-            elif add >= pkg_config.NO_DEMAND_LIMIT:  # = "low demand"
-                return models.HorizontalSMAModel(order_history=self)
-
-            # = "no demand"
-            return models.TrivialModel(order_history=self)
-
-        msg = "no rule for the given average daily demand and training horizon"
-        raise RuntimeError(msg)

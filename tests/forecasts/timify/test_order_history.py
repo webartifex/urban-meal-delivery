@@ -90,7 +90,7 @@ class TestMethods:
         """Test `OrderHistory.first_order_at()` with bad input."""
         with pytest.raises(
             LookupError,
-            match="`pixel_id` is not in the `grid`",
+            match="`pixel_id` has no ad-hoc orders in the `grid`",
         ):
             order_history.first_order_at(-1)
 
@@ -105,6 +105,6 @@ class TestMethods:
         """Test `OrderHistory.last_order_at()` with bad input."""
         with pytest.raises(
             LookupError,
-            match="`pixel_id` is not in the `grid`",
+            match="`pixel_id` has no ad-hoc orders in the `grid`",
         ):
             order_history.last_order_at(-1)

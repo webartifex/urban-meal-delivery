@@ -141,14 +141,26 @@ class Location:
 
         To prevent semantic errors in calculations based on the `.x` and `.y`
         properties, the `other` origin may only be set once.
+
+        If `self` is in another UTM zone, it is projected into the zone of `other`.
         """
         if self._normalized_easting is not None:
             msg = "the `other` origin may only be set once"
             raise RuntimeError(msg)
 
+        # Eastings and northings of different zones are not comparable
+        # => Project `self` into the zone of `other`
         if self.zone != other.zone:
-            msg = "`other` must be in the same zone, including the band"
-            raise ValueError(msg)
+            zone, band = other.zone_details
+            easting, northing, *_ = utm.from_latlon(
+                self._latitude,
+                self._longitude,
+                force_zone_number=zone,
+                force_zone_letter=band,
+            )
 
-        self._normalized_easting = self.easting - other.easting
-        self._normalized_northing = self.northing - other.northing
+        else:
+            easting, northing = self._easting, self._northing
+
+        self._normalized_easting = int(easting) - other.easting
+        self._normalized_northing = int(northing) - other.northing

@@ -23,11 +23,39 @@ All other Python software, including `Python`_ itself, is automatically installe
 
 In addition, the following must be set up outside of `uv`_:
 
-- `R`_ with the "forecast" and "zoo" packages
-  (see the "notebooks/00_r_dependencies.ipynb" notebook)
+- `R`_ with its header files (see below)
 - a `PostgreSQL`_ server with the ``createdb`` and ``dropdb`` command line tools
-- the ``DATABASE_URI`` and ``R_LIBS`` environment variables
-  (the latter as an absolute path to a project-local folder)
+- the ``DATABASE_URI`` environment variable
+
+
+R
+~
+
+Some forecasting methods are the original functions from R's "forecast" package,
+as cited in the research papers.
+Python calls them via `rpy2`_, which starts R inside the Python process.
+
+`rpy2`_ is compiled against R when `uv`_ installs it.
+So, R must be installed first, for example, on Debian:
+
+.. code-block:: console
+
+   $ sudo apt install r-base r-base-dev libcurl4-openssl-dev libxml2-dev patchelf
+
+The R package "forecast" needs no manual setup.
+Its version is pinned (see ``R_PACKAGES`` in "src/velofy/init_r.py").
+R only looks for it in the project's ".cache/r_libs" folder.
+
+If it is missing there or has another version,
+it is compiled into that folder the first time it is needed,
+together with all the R packages it needs.
+They all come from a copy of `CRAN`_ as of a fixed day.
+This takes several minutes and happens only once,
+unless the ".cache/" folder is deleted.
+
+R packages installed system-wide (e.g., via ``apt``)
+or in the personal R library in the home folder are never used.
+Only the packages that are a part of R itself come from the system.
 
 
 Installation
@@ -47,7 +75,10 @@ which we also refer to as the **local** or the **develop** environment here.
 
 .. code-block:: console
 
-   $ uv sync
+   $ uv sync --all-extras --locked
+
+``--all-extras`` adds what the notebooks with the analyses need,
+and ``--locked`` installs the versions pinned in the "uv.lock" file.
 
 
 First Steps
@@ -93,6 +124,7 @@ You can use them to choose among the different tasks you want to achieve.
    and not before committing or on the CI server.
 
 
+.. _cran: https://cran.r-project.org/
 .. _git: https://git-scm.com/
 .. _nox: https://nox.thea.codes/en/stable/
 .. _pip: https://pip.pypa.io/en/stable/
@@ -101,5 +133,6 @@ You can use them to choose among the different tasks you want to achieve.
 .. _python: https://docs.python.org/3/
 .. _r: https://www.r-project.org/
 .. _repository: https://code.webartifex.de/alexander/velofy
+.. _rpy2: https://rpy2.github.io/
 .. _uv: https://docs.astral.sh/uv/
 .. _virtual environment: https://docs.python.org/3/tutorial/venv.html

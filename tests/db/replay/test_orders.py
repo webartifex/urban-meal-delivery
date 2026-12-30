@@ -29,7 +29,7 @@ class TestSpecialMethods:
 class TestConstraints:
     """Test the database constraints defined in `ReplayedOrder`."""
 
-    def test_insert_into_into_database(self, db_session, replayed_order):
+    def test_insert_into_database(self, db_session, replayed_order):
         """Insert an instance into the (empty) database."""
         assert (
             db_session.scalar(sa.select(sa.func.count()).select_from(db.ReplayedOrder))
@@ -214,7 +214,7 @@ class TestConstraints:
             db_session.commit()
 
     def test_scheduled_order_not_too_early(self, db_session, make_replay_order):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
         11.45 is the only time outside noon to 11 pm when a scheduled order is allowed.
         """
@@ -380,16 +380,16 @@ class TestConstraints:
             "restaurant_confirmed_at",
             "restaurant_ready_at",
             "dispatch_at",
-            "courier_id",
+            "courier",  # not `.courier_id`
             "courier_notified_at",
             "courier_accepted_at",
             "reached_pickup_at",
         ],
     )
     def test_simulated_cancellation(self, db_session, replayed_order, column):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
-        Cancelled orders may have missing timestamps
+        Cancelled orders may have missing timestamps.
         """
         replayed_order.cancelled_at = replayed_order.pickup_at
 
@@ -402,6 +402,9 @@ class TestConstraints:
 
         db_session.add(replayed_order)
         db_session.commit()
+
+        # The value is really missing in the database
+        assert getattr(replayed_order, column) is None
 
     @pytest.mark.parametrize(
         "column",
@@ -471,7 +474,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    @pytest.mark.parametrize("utilization", [-1, 101])
+    @pytest.mark.parametrize("utilization", [0, 101])
     def test_utilization_out_of_range(self, db_session, replayed_order, utilization):
         """Insert an instance with invalid data."""
         replayed_order.utilization = utilization
@@ -479,7 +482,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="utilization_from_0_to_100",
+            match="utilization_from_1_to_100",
         ):
             db_session.commit()
 
@@ -581,7 +584,7 @@ class TestConstraints:
         """
         smaller, bigger = comparison.split(" < ")
 
-        assert smaller is not None
+        assert getattr(replayed_order, smaller) is not None
 
         violating_timestamp = getattr(replayed_order, smaller) - dt.timedelta(seconds=1)
         setattr(replayed_order, bigger, violating_timestamp)

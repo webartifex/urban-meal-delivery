@@ -28,6 +28,28 @@ def random_schema_name() -> str:
     return f"temp_{name}"
 
 
+def is_testing() -> bool:
+    """Check if the `TESTING` environment variable is switched on.
+
+    Returns:
+        testing: `True` for "true", "yes", or "1";
+            `False` for "false", "no", "0", or if not set
+
+    Raises:
+        ValueError: if `TESTING` has another value
+    """
+    value = os.getenv("TESTING", "").strip().lower()
+
+    if value in {"1", "true", "yes"}:
+        return True
+
+    if value in {"0", "false", "no", ""}:
+        return False
+
+    msg = '`TESTING` must be either "true" or "false"'
+    raise ValueError(msg)
+
+
 class Config:
     """Configuration that applies in all situations."""
 
@@ -51,6 +73,8 @@ class Config:
     STUDY_END = dt.date(2016, 12, 4)
 
     # Operating hours of the platform
+    # => `CHECK` constraints in the database enforce them as well;
+    #    so, a change needs a migration (see `nox -s verify-db-objects`)
     SERVICE_START = 11
     SERVICE_END = 23
 
@@ -75,9 +99,6 @@ class Config:
     # speaks of a pixel with "no demand"
     NO_DEMAND_LIMIT = 2.5
 
-    # The demand forecasting methods used in the simulations
-    FORECASTING_METHODS = ("hets", "rtarima")
-
     # Colors for the visualizations in `folium`
     RESTAURANT_COLOR = "red"
     CUSTOMER_COLOR = "blue"
@@ -101,8 +122,6 @@ class Config:
 
     ALEMBIC_TABLE = "alembic_version"
     ALEMBIC_TABLE_SCHEMA = "public"
-
-    R_LIBS_PATH = os.getenv("R_LIBS", "")
 
     def __repr__(self) -> str:
         return "<configuration>"
@@ -155,21 +174,13 @@ def make_config(env: str = "production") -> Config:
 
     # `pytest` sets `TESTING` and fails all "db" tests without a database anyway
     # => Warn only outside `pytest`
-    if not config.DATABASE_URI and not os.getenv("TESTING"):
+    if not config.DATABASE_URI and not is_testing():
         warnings.warn(
-            'bad configuration: no "DATABASE_URI" set in the environment',
-            stacklevel=2,
-        )
-
-    # The R packages live in a project-local folder for isolation and reproducibility
-    # => Its path must be set in the environment
-    if not config.R_LIBS_PATH and not os.getenv("TESTING"):
-        warnings.warn(
-            'bad configuration: no "R_LIBS" set in the environment',
+            "bad configuration: no `DATABASE_URI` set in the environment",
             stacklevel=2,
         )
 
     return config
 
 
-config = make_config("testing" if os.getenv("TESTING") else "production")
+config = make_config("testing" if is_testing() else "production")

@@ -183,7 +183,7 @@ class Pixel(meta.Base):
         return location
 
     @functools.cached_property
-    def restaurants(self) -> list[db.Restaurant]:  # pragma: no cover
+    def restaurants(self) -> list[db.Restaurant]:
         """The `Restaurant`s in the pixel.
 
         Cached because the underlying rows never change.

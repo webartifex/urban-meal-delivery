@@ -1,4 +1,4 @@
-"""Factory to create `Order` and `ReplayedOrder` instances."""
+"""Factory to create `ReplayedOrder` instances."""
 
 import datetime as dt
 
@@ -19,7 +19,6 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
 
     class Meta:
         model = db.ReplayedOrder
-        sqlalchemy_get_or_create = ("simulation_id", "order_id")
 
     # Generic columns
     # simulation -> set by the `make_replay_order` fixture for better control
@@ -33,11 +32,14 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     )
     cancelled_at = None
 
+    # The waiting times below resemble the ones of the real ad-hoc `Order`s
+    # => Roughly from their 5% quantile to a bit above their median
+
     # Restaurant-related columns
     estimated_prep_duration = 1200
     restaurant_notified_at = factory.LazyAttribute(
         lambda obj: (
-            obj.placed_at + utils.random_timespan(min_seconds=1, max_seconds=30)
+            obj.placed_at + utils.random_timespan(min_seconds=20, max_seconds=120)
             if obj.ad_hoc
             else obj.scheduled_delivery_at
             - utils.random_timespan(min_minutes=45, max_minutes=50)
@@ -46,21 +48,21 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     restaurant_confirmed_at = factory.LazyAttribute(
         lambda obj: (
             obj.restaurant_notified_at
-            + utils.random_timespan(min_seconds=1, max_seconds=60)
+            + utils.random_timespan(min_seconds=10, max_seconds=60)
         ),
     )
     restaurant_ready_at = factory.LazyAttribute(
         lambda obj: (
             obj.restaurant_confirmed_at
             + dt.timedelta(seconds=obj.estimated_prep_duration)
-            + utils.random_timespan(min_seconds=300, max_seconds=300)
+            + utils.random_timespan(min_seconds=5, max_seconds=180)
         ),
     )
 
     # Dispatch-related columns
     dispatch_at = factory.LazyAttribute(
         lambda obj: (
-            obj.actual.placed_at + utils.random_timespan(min_seconds=30, max_seconds=60)
+            obj.placed_at + utils.random_timespan(min_seconds=15, max_seconds=120)
             if obj.ad_hoc
             else obj.scheduled_delivery_at
             - utils.random_timespan(min_minutes=40, max_minutes=45)
@@ -76,13 +78,13 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     # courier -> set by the `make_replay_order` fixture for better control
     courier_notified_at = factory.LazyAttribute(
         lambda obj: (
-            obj.dispatch_at + utils.random_timespan(min_seconds=1, max_seconds=30)
+            obj.dispatch_at + utils.random_timespan(min_seconds=5, max_seconds=90)
         ),
     )
     courier_accepted_at = factory.LazyAttribute(
         lambda obj: (
             obj.courier_notified_at
-            + utils.random_timespan(min_seconds=1, max_seconds=60)
+            + utils.random_timespan(min_seconds=5, max_seconds=45)
         ),
     )
     utilization = None
@@ -91,31 +93,31 @@ class ReplayedOrderFactory(alchemy.SQLAlchemyModelFactory):
     reached_pickup_at = factory.LazyAttribute(
         lambda obj: (
             obj.restaurant_ready_at
-            + utils.random_timespan(min_seconds=1, max_seconds=60)
+            + utils.random_timespan(min_seconds=5, max_seconds=60)
         ),
     )
     pickup_at = factory.LazyAttribute(
         lambda obj: (
             obj.reached_pickup_at
-            + utils.random_timespan(min_seconds=30, max_seconds=60)
+            + utils.random_timespan(min_seconds=5, max_seconds=300)
         ),
     )
     left_pickup_at = factory.LazyAttribute(
         lambda obj: (
-            obj.pickup_at + utils.random_timespan(min_seconds=30, max_seconds=60)
+            obj.pickup_at + utils.random_timespan(min_seconds=15, max_seconds=180)
         ),
     )
 
     # Delivery-related columns
     reached_delivery_at = factory.LazyAttribute(
         lambda obj: (
-            obj.left_pickup_at + utils.random_timespan(min_minutes=5, max_minutes=10)
+            obj.left_pickup_at + utils.random_timespan(min_minutes=1, max_minutes=8)
         ),
     )
     delivery_at = factory.LazyAttribute(
         lambda obj: (
             obj.reached_delivery_at
-            + utils.random_timespan(min_seconds=30, max_seconds=60)
+            + utils.random_timespan(min_seconds=35, max_seconds=270)
         ),
     )
 

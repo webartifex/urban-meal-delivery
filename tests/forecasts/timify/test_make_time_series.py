@@ -230,7 +230,7 @@ class TestMakeVerticalTimeSeries:
         assert len(actuals_ts) == n_daily_time_steps
 
     @pytest.mark.parametrize("train_horizon", test_config.TRAIN_HORIZONS)
-    def test_frequency_is_number_number_of_weekly_time_steps(
+    def test_frequency_is_number_of_weekly_time_steps(
         self,
         order_history,
         good_pixel_id,
@@ -458,7 +458,7 @@ class TestMakeRealTimeTimeSeries:
         assert len(training_ts) == n_full_weeks + n_time_steps_before
 
     @pytest.mark.parametrize("train_horizon", test_config.TRAIN_HORIZONS)
-    def test_frequency_is_number_number_of_weekly_time_steps(
+    def test_frequency_is_number_of_weekly_time_steps(
         self,
         order_history,
         good_pixel_id,

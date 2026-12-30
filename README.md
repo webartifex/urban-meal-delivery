@@ -2,7 +2,7 @@
 
 This repository holds code
 analyzing the data of an undisclosed urban meal delivery platform
-operating in France from January 2016 to January 2017.
+operating in France for almost one year.
 The goal is to
 optimize the platform's delivery process involving independent couriers.
 
@@ -110,6 +110,9 @@ This [notebook](notebooks/13_study_period.ipynb) shows the analysis behind this 
 
 ### Shift & Capacity Planning
 
+This stage is future work:
+The demand forecasts are to be used to plan the couriers' shifts a week ahead.
+
 
 ## Database
 
@@ -174,8 +177,6 @@ The commands read their settings from environment variables
 or from an `.env` file in the project's root folder:
 
 - `DATABASE_URI`: the PostgreSQL database with the raw and cleaned data
-- `R_LIBS`: the folder with the [R](https://www.r-project.org/) packages,
-  which are needed for the forecasts (see [notebook](notebooks/00_r_dependencies.ipynb))
 - `GOOGLE_MAPS_API_KEY`: needed to fetch the paths
 - `OSRM_PATH`: the folder with the street maps for the routing
 
@@ -221,17 +222,18 @@ and all its dependencies
 in a [virtual environment](https://docs.python.org/3/tutorial/venv.html)
 with [uv](https://docs.astral.sh/uv/):
 
-`git clone ssh://git@git.webartifex.de/alexander/velofy.git`
+`git clone https://code.webartifex.de/alexander/velofy.git`
 
 and
 
-`uv sync --extra research`
+`uv sync --all-extras --locked`
 
-The `--extra` option is necessary as the non-develop dependencies
+The `--all-extras` option is necessary as the non-develop dependencies
 are structured in the [pyproject.toml](pyproject.toml) file
 into dependencies related to only the `velofy` source code package
 and dependencies used to run the [Jupyter](https://jupyter.org/) environment
 with the analyses.
+The `--locked` option installs the versions pinned in the [uv.lock](uv.lock) file.
 
 Contributions are welcome.
 Use the [issues](https://code.webartifex.de/alexander/velofy/issues) tab.

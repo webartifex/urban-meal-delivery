@@ -10,6 +10,7 @@ from sqlalchemy import exc as sa_exc
 from tests import config as test_config
 from velofy import db
 from velofy import routing
+from velofy.db import utils
 
 
 class TestSpecialMethods:
@@ -31,7 +32,7 @@ class TestSpecialMethods:
 class TestConstraints:
     """Test the database constraints defined in `Order`."""
 
-    def test_insert_ad_hoc_order_into_into_database(self, db_session, order):
+    def test_insert_ad_hoc_order_into_database(self, db_session, order):
         """Insert an instance into the (empty) database."""
         assert order.ad_hoc is True
 
@@ -42,7 +43,7 @@ class TestConstraints:
 
         assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
 
-    def test_insert_scheduled_order_into_into_database(self, db_session, pre_order):
+    def test_insert_scheduled_order_into_database(self, db_session, pre_order):
         """Insert an instance into the (empty) database."""
         assert pre_order.ad_hoc is False
 
@@ -87,7 +88,7 @@ class TestConstraints:
             db_session.execute(stmt)
 
     def test_change_a_referenced_pickup_address(self, db_session, order, make_address):
-        """Remove a record that is referenced with a FK.
+        """Change a record that is referenced with a FK.
 
         Each `Restaurant` may only have one `Address` in the dataset.
         """
@@ -101,7 +102,7 @@ class TestConstraints:
         with pytest.raises(sa_exc.IntegrityError, match="fk_orders_to_restaurants"):
             db_session.commit()
 
-    # No test for "fk_orders_to_addresses_on_pickup_address_id" as the
+    # No test for "fk_orders_to_addresses_via_pickup_address_id" as the
     # "fk_orders_to_restaurants_..." constraint already ensures its integrity
 
     def test_delete_a_referenced_delivery_address(self, db_session, order):
@@ -169,6 +170,13 @@ class TestConstraints:
         ):
             db_session.commit()
 
+    def test_ad_hoc_order_in_the_last_operating_hour(self, db_session, make_order):
+        """Insert an instance with valid data."""
+        order = make_order(placed_at=dt.datetime(*test_config.DATE, 22, 0))
+
+        db_session.add(order)
+        db_session.commit()
+
     def test_scheduled_order_way_too_early(self, db_session, make_order):
         """Insert an instance with invalid data."""
         pre_order = make_order(
@@ -200,7 +208,7 @@ class TestConstraints:
             db_session.commit()
 
     def test_scheduled_order_not_too_early(self, db_session, make_order):
-        """Insert an instance with invalid data.
+        """Insert an instance with valid data.
 
         11.45 is the only time outside noon to 11 pm when a scheduled order is allowed.
         """
@@ -215,6 +223,16 @@ class TestConstraints:
         db_session.commit()
 
         assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
+
+    def test_scheduled_order_in_the_last_operating_hour(self, db_session, make_order):
+        """Insert an instance with valid data."""
+        pre_order = make_order(
+            scheduled=True,
+            scheduled_delivery_at=dt.datetime(*test_config.DATE, 22, 45),
+        )
+
+        db_session.add(pre_order)
+        db_session.commit()
 
     def test_scheduled_order_too_late(self, db_session, make_order):
         """Insert an instance with invalid data."""
@@ -393,7 +411,7 @@ class TestConstraints:
         ):
             db_session.commit()
 
-    @pytest.mark.parametrize("utilization", [-1, 101])
+    @pytest.mark.parametrize("utilization", [0, 101])
     def test_utilization_out_of_range(self, db_session, order, utilization):
         """Insert an instance with invalid data."""
         order.utilization = utilization
@@ -401,7 +419,7 @@ class TestConstraints:
 
         with pytest.raises(
             sa_exc.IntegrityError,
-            match="utilization_from_0_to_100",
+            match="utilization_from_1_to_100",
         ):
             db_session.commit()
 
@@ -702,7 +720,7 @@ class TestConstraints:
         """
         smaller, bigger = comparison.split(" < ")
 
-        assert smaller is not None
+        assert getattr(order, smaller) is not None
 
         violating_timestamp = getattr(order, smaller) - dt.timedelta(seconds=1)
         setattr(order, bigger, violating_timestamp)
@@ -765,7 +783,7 @@ class TestConstraints:
 class TestProperties:
     """Test properties in `Order`.
 
-    The `order` fixture uses the defaults specified in `factories.OrderFactory`
+    The `order` fixture uses the defaults specified in `factories.AdHocOrderFactory`
     and provided by the `make_order` fixture.
     """
 
@@ -788,7 +806,7 @@ class TestProperties:
                 return routing.Path(
                     distance=1000,
                     duration=300,
-                    waypoints=[],
+                    waypoints=[utils.Location(48.85, 2.35)],
                 )
 
         # The real `Network` needs a map, which the CI does not have
@@ -802,6 +820,10 @@ class TestProperties:
 
         # The order matters because of one-way streets
         assert calls == [(order.pickup_address, order.delivery_address)]
+
+        # Like the ones of a `GooglePath`, the waypoints relate to the city
+        assert first.waypoints[0].x > 0
+        assert first.waypoints[0].y > 0
 
     def test_is_ad_hoc(self, order):
         """Test `Order.scheduled` property."""
@@ -846,7 +868,7 @@ class TestProperties:
 
     def test_is_not_corrected(self, order):
         """Test `Order.corrected` property."""
-        # By default, the `OrderFactory` sets all `.*_corrected` attributes to `False`
+        # The `AdHocOrderFactory` sets all `.*_corrected` attributes to `False`
         result = order.corrected
 
         assert result is False
@@ -1140,7 +1162,7 @@ class TestProperties:
 
     def test_ad_hoc_order_cannot_be_early(self, order):
         """Test `Order.delivery_early` property."""
-        # By default, the `OrderFactory` creates ad-hoc orders
+        # The `order` fixture is an ad-hoc order
         with pytest.raises(AttributeError, match="scheduled"):
             int(order.delivery_early)
 
@@ -1181,13 +1203,13 @@ class TestProperties:
             int(order.delivery_early)
 
     def test_ad_hoc_order_cannot_be_late(self, order):
-        """Test Order.delivery_late property."""
-        # By default, the `OrderFactory` creates ad-hoc orders
+        """Test `Order.delivery_late` property."""
+        # The `order` fixture is an ad-hoc order
         with pytest.raises(AttributeError, match="scheduled"):
             int(order.delivery_late)
 
     def test_scheduled_order_delivered_late(self, make_order):
-        """Test `Order.delivery_early` property."""
+        """Test `Order.delivery_late` property."""
         order = make_order(scheduled=True)
         # Schedule the order to a lot earlier
         order.scheduled_delivery_at -= dt.timedelta(hours=2)
@@ -1197,7 +1219,7 @@ class TestProperties:
         assert bool(result) is True
 
     def test_scheduled_order_not_delivered_late(self, make_order):
-        """Test `Order.delivery_early` property."""
+        """Test `Order.delivery_late` property."""
         order = make_order(scheduled=True)
         # Schedule the order to a lot later
         order.scheduled_delivery_at += dt.timedelta(hours=2)
