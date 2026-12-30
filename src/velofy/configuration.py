@@ -120,6 +120,12 @@ class Config:
     # The PostgreSQL schema that holds the tables with the cleaned data
     CLEAN_SCHEMA = os.getenv("CLEAN_SCHEMA") or "clean"
 
+    # The PostgreSQL schema that holds the tables mapping the original data
+    # to the cleaned data, which the data cleaning notebooks create
+    # => The tables in this schema mainly show
+    #    how the original data were deduplicated
+    INTERIM_SCHEMA = os.getenv("INTERIM_SCHEMA") or "interim"
+
     ALEMBIC_TABLE = "alembic_version"
     ALEMBIC_TABLE_SCHEMA = "public"
 

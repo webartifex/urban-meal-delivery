@@ -21,17 +21,22 @@ from velofy import db
 
 
 def _without_sanity_checks(errors: dict[str, t.Any]) -> dict[str, t.Any]:
-    """Drop the foreign keys from the `CLEAN_SCHEMA` into the `ORIGINAL_SCHEMA`.
+    """Drop the foreign keys from the `CLEAN_SCHEMA` into other schemas.
 
-    The migrations create them to ensure the cleaned data still refer to
-    the original data. The ORM models do not know the original tables.
+    The migrations create foreign keys into the `ORIGINAL_SCHEMA` to ensure
+    the cleaned data still refer to the original data. The data cleaning
+    notebooks create the ones into the `INTERIM_SCHEMA` to ensure each
+    cleaned record is mapped to its original ones, even after deduplication.
+
+    The ORM models do not know the tables in these two schemas.
     """
+    other_schemas = (velofy.config.ORIGINAL_SCHEMA, velofy.config.INTERIM_SCHEMA)
     foreign_keys = {}
     for table, entry in errors.get("foreign_keys", {}).items():
         live_only = [
             fk
             for fk in entry.get("live_only", [])
-            if fk["referred_schema"] != velofy.config.ORIGINAL_SCHEMA
+            if fk["referred_schema"] not in other_schemas
         ]
         rest = {key: value for key, value in entry.items() if key != "live_only"}
         if live_only:

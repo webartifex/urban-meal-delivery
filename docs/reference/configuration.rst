@@ -28,6 +28,11 @@ A variable in the environment wins over the one in the file.
     The PostgreSQL schema with the cleaned data.
     Defaults to "clean".
 
+``INTERIM_SCHEMA``
+    The PostgreSQL schema with the tables that map the original data
+    to the cleaned data. The data cleaning notebooks create them.
+    Defaults to "interim".
+
 The test suite uses three more:
 
 ``TESTING``
