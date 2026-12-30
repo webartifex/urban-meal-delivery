@@ -122,7 +122,7 @@ def write_report(lines: list[tuple[str, bool]]) -> None:
     # that have passed since the pinned version was released on PyPI,
     # if > {PKG_CONSIDERED_OLD} year(s).
     #
-    # The purpose of these information is to judge whether
+    # The purpose of this information is to judge whether
     # time should be invested to upgrade further dependencies,
     # which likely requires rewriting some of the code.
     #
