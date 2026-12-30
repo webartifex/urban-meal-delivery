@@ -79,7 +79,7 @@ repos:
           - --quiet
           - --output-file=requirements.txt
 
-  # Generic checks that the "local" tools can not cover
+  # Generic checks that the "local" tools cannot cover
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
