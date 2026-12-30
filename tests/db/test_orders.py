@@ -170,6 +170,13 @@ class TestConstraints:
         ):
             db_session.commit()
 
+    def test_ad_hoc_order_in_the_last_operating_hour(self, db_session, make_order):
+        """Insert an instance with valid data."""
+        order = make_order(placed_at=dt.datetime(*test_config.DATE, 22, 0))
+
+        db_session.add(order)
+        db_session.commit()
+
     def test_scheduled_order_way_too_early(self, db_session, make_order):
         """Insert an instance with invalid data."""
         pre_order = make_order(
@@ -216,6 +223,16 @@ class TestConstraints:
         db_session.commit()
 
         assert db_session.scalar(sa.select(sa.func.count()).select_from(db.Order)) == 1
+
+    def test_scheduled_order_in_the_last_operating_hour(self, db_session, make_order):
+        """Insert an instance with valid data."""
+        pre_order = make_order(
+            scheduled=True,
+            scheduled_delivery_at=dt.datetime(*test_config.DATE, 22, 45),
+        )
+
+        db_session.add(pre_order)
+        db_session.commit()
 
     def test_scheduled_order_too_late(self, db_session, make_order):
         """Insert an instance with invalid data."""

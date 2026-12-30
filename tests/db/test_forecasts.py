@@ -110,6 +110,27 @@ class TestConstraints:
         ):
             db_session.commit()
 
+    @pytest.mark.parametrize("hour", [11, 22])
+    def test_valid_start_at_in_the_first_and_last_operating_hour(
+        self,
+        db_session,
+        forecast,
+        hour,
+    ):
+        """Insert an instance with valid data.
+
+        The hours are not taken from the settings on purpose
+        => The test fails if the settings and the migrations disagree.
+        """
+        forecast.start_at = dt.datetime(
+            forecast.start_at.year,
+            forecast.start_at.month,
+            forecast.start_at.day,
+            hour,
+        )
+        db_session.add(forecast)
+        db_session.commit()
+
     def test_invalid_start_at_not_quarter_of_hour(self, db_session, forecast):
         """Insert an instance with invalid data."""
         forecast.start_at += dt.timedelta(minutes=1)
