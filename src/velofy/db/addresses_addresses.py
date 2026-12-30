@@ -67,7 +67,7 @@ class GooglePath(meta.Base):
 
     In contrast, a `GooglePath` costs an API call,
     which is why we always cache it in the database to be able to re-use it.
-    `GooglePlath` is the reference to benchmark OSRM against.
+    `GooglePath` is the reference to benchmark OSRM against.
 
     As the couriers are on bicycles, the paths are modeled as
     a symmetric graph (i.e., same distance in both directions).
